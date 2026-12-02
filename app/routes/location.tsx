@@ -59,7 +59,7 @@ function Location() {
         console.error("Error getting location:", error);
         setLocationError("Vi kunne ikke finde din placering. Prøv igen, eller søg efter din by herunder.");
         setIsLocating(false);
-      }
+      },
     );
   };
 
@@ -72,7 +72,7 @@ function Location() {
     setIsSearching(true);
     try {
       const response = await fetch(
-        `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}&addressdetails=1&limit=5`
+        `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}&addressdetails=1&limit=5`,
       );
       const data: SearchResult[] = await response.json();
       setSearchResults(data.filter((result) => result.address.city || result.address.town || result.address.village));
@@ -85,7 +85,7 @@ function Location() {
 
   const getAddress = async (location: { lat: number; lng: number }) => {
     const response = await fetch(
-      `https://nominatim.openstreetmap.org/reverse?format=json&lat=${location.lat}&lon=${location.lng}&accept-language=da_DK`
+      `https://nominatim.openstreetmap.org/reverse?format=json&lat=${location.lat}&lon=${location.lng}&accept-language=da_DK`,
     );
     const address = await response.json();
     if (address.address) {
@@ -214,14 +214,10 @@ function Location() {
             </div>
 
             <div className="flex items-center justify-between">
-              <Button type="button" variant="ghost"  onClick={() => navigate({ to: "/interests" })}>
+              <Button type="button" variant="ghost" onClick={() => navigate({ to: "/interests" })}>
                 Tilbage
               </Button>
-              <Button variant="dark"
-                type="submit"
-                disabled={!coordinates}
-                className="px-6"
-              >
+              <Button variant="dark" type="submit" disabled={!coordinates} className="px-6">
                 Videre
                 <ArrowRight className="ml-2 h-4 w-4" />
               </Button>

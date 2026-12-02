@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite dev --host=gobuddy.localhost --port=3002",
+    "dev:host": "vite dev --host --port=3002",
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview",
