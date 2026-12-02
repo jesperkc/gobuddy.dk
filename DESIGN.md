@@ -183,6 +183,7 @@ Same page structure as the directory: cream background, no white header band, no
 - **Empty**: a white card with a centered icon circle, "Ingen buddies med … endnu" and a line that invites the visitor. Signed-in users also get an outline "Redigér dine interesser" button
 - **Relaterede interesser**: up to 6 interests from `interest_relations` (score ≥ 0.5), shown as `h-10` pill links with a green icon. They turn `bg-gray-900 text-white` on hover
 - **Not found**: a white card with "Interessen blev ikke fundet" and a dark "Se alle interesser" pill
+- **404 page** (`NotFound`, registered as the router's default not-found component): same white card with "Siden blev ikke fundet" and a dark "Gå til forsiden" pill, inside `DefaultLayout`
 
 **Resume pill**: when the onboarding store holds progress, a `bg-white/85` pill above the hero headline links to the next unfinished step (`getOnboardingResume`).
 
