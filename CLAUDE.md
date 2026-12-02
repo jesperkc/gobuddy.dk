@@ -17,6 +17,16 @@ npm run test:ui      # Playwright tests with UI debugger
 npm run types        # Regenerate Supabase TypeScript types into database.types.ts
 ```
 
+## Setup of a fresh checkout / worktree
+
+```bash
+npm ci                      # install dependencies
+cp <main-checkout>/.env .   # copy env files (.env, .env.test) from the main checkout; they are gitignored
+npx vite dev --port <port> --strictPort   # dev server on a given port (plain `npm run dev` is fixed to 3002)
+```
+
+Validation, matching `factory/checks.sh`: `npm run build` plus `npx eslint <changed files>`. Full `npm run lint` and `tsc` have pre-existing errors on `main`, so don't treat them as a baseline. Playwright (`npm test`) needs live Supabase credentials and port 3002; don't run it in a factory job.
+
 ## Architecture
 
 **Framework:** Client-rendered single-page app: Vite + React 18 + TypeScript with TanStack Router. Configured in `vite.config.ts`; entry is `index.html` → `src/main.tsx`.
@@ -57,3 +67,20 @@ npm run types        # Regenerate Supabase TypeScript types into database.types.
 **Maps:** Leaflet/React-Leaflet for location display. OpenStreetMap Nominatim API for geocoding.
 
 **Database types:** Auto-generated from Supabase schema into `database.types.ts`. Regenerate with `npm run types`.
+
+<!-- claude-reflect: learned rules (saved from the band; edit freely) -->
+## Learned rules
+- When running the dev:host script, print both network URLs so the user can quickly open them from a phone.
+<!-- end claude-reflect -->
+
+## Software factory
+
+`/factory run` builds every open GitHub issue labeled `factory` through
+intake → spec → build → gate → review → approve, one PR per issue. State is in
+`factory/jobs/` (gitignored); `factory/bin/job` is its only writer. Checks:
+`factory/checks.sh`. Dashboard: `cd factory && python3 -m http.server`, then
+open http://localhost:8000/dashboard.html.
+
+Each job works in its own git worktree, a full checkout of the repo at
+`.worktrees/<job-id>` (gitignored). A tool run from the repo root that doesn't
+read `.gitignore` sees those copies too; exclude `.worktrees/` in its config.
