@@ -54,3 +54,7 @@ storybook-static
 
 # Supabase CLI local state
 supabase/.temp/
+
+# Software factory
+/factory/jobs/
+/.worktrees/
