@@ -36,9 +36,7 @@ flowchart LR
     S["src/store/*<br/>Zustand: onboarding, userProfile,<br/>emailVerification, events, activityPosts"]
     X["src/contexts/AuthContext"]
     LIB["src/lib/*<br/>supabase client, ssr-utils, track"]
-  end
-  subgraph SSR["TanStack Start (node-server)"]
-    API["app/routes/api/*"]
+    API["app/routes/api/*<br/>client-side modules"]
   end
   subgraph Supabase
     AUTH["Auth"]
@@ -61,7 +59,7 @@ flowchart LR
 ```
 
 Rules of thumb:
-- Browser-only code goes through `src/lib/ssr-utils.ts` (`isBrowser`, `useClientEffect`, `ClientOnly`) to avoid hydration mismatches.
+- The app is a client-rendered single-page app (Vite + TanStack Router, entry `index.html` → `src/main.tsx`); there is no server runtime or SSR. Existing code wraps browser APIs with `src/lib/ssr-utils.ts` (`isBrowser`, `useClientEffect`, `ClientOnly`).
 - Anything needing the secret key (create/delete user, Strava code exchange) is an Edge Function, never client code.
 - `app/routeTree.gen.ts` is generated. Do not edit it.
 
