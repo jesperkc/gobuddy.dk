@@ -1,3 +1,5 @@
+// Danish first names used by the generate-users Edge Function to seed fake test profiles.
+
 export const maleFirstnames = [
   "Anders",
   "Mikkel",
