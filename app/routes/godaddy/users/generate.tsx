@@ -49,7 +49,7 @@ const GenerateUsers = () => {
     setSuccess(null);
 
     try {
-      // Call server-side function (client-side with server capabilities)
+      // Calls the generate-users Edge Function, which holds the Claude key
       const result = await generateUsersServerSide(gender, city, userCount);
 
       if (result.error) {

@@ -23,7 +23,7 @@ Optional, only when working on those features:
 |---|---|
 | Admin pages (`/godaddy/*`) | An account with the admin role |
 | Strava integration | `VITE_STRAVA_CLIENT_ID`, Strava API app with callback domain = `VITE_APP_URL`, `STRAVA_CLIENT_SECRET` as a Supabase secret |
-| Admin user generation | `VITE_CLAUDE_KEY` (semi-public, browser-shipped; do not reuse) |
+| Admin user generation | `CLAUDE_KEY` as a Supabase secret (used by the `generate-users` Edge Function) |
 | Edge Functions | `supabase secrets set --env-file=...` with `SB_SECRET_KEY`, `STRAVA_CLIENT_SECRET`, `STRAVA_WEBHOOK_VERIFY_TOKEN`, `CLAUDE_KEY` |
 
 ## 2. How the pieces fit

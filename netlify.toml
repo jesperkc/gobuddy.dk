@@ -12,8 +12,7 @@
 #   - VITE_STRAVA_CLIENT_ID           public OAuth client id
 #   - VITE_SENTRY_DSN                 public Sentry DSN (send-only)
 #
-# Do NOT add VITE_CLAUDE_KEY here. It is a sensitive API key (shipped to the
-# browser via dangerouslyAllowBrowser) and should keep tripping the scanner as a
-# standing warning that it is exposed.
+# Never set a Claude/Anthropic key in Netlify. The Edge Functions read it from
+# the Supabase secret CLAUDE_KEY; any VITE_ variable ends up in the browser bundle.
 [build.environment]
   SECRETS_SCAN_OMIT_KEYS = "VITE_APP_URL,VITE_SUPABASE_URL,VITE_SUPABASE_PUBLISHABLE_KEY,VITE_STRAVA_CLIENT_ID,VITE_SENTRY_DSN"
