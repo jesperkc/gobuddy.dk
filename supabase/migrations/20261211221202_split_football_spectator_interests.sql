@@ -50,9 +50,11 @@ where a.slug = 'fodbold'
   and b.slug in ('superligaen', 'a-ligaen', 'herre-fodboldlandsholdet', 'kvinde-fodboldlandsholdet')
 on conflict (interest_id_a, interest_id_b) do nothing;
 
--- A Superliga fan is shown national team matches as related, and so on.
+-- A Superliga fan is shown national team matches as related, and so on (0.6).
+-- A-Ligaen is only loosely related (0.4, below the 0.5 at which matches are shown):
+-- following men's football says little about following the women's league.
 insert into public.interest_relations (interest_id_a, interest_id_b, score, source)
-select a.interest_id, b.interest_id, 0.6, 'manual'
+select a.interest_id, b.interest_id, case when 'a-ligaen' in (a.slug, b.slug) then 0.4 else 0.6 end, 'manual'
 from public.interests a, public.interests b
 where a.slug in ('superligaen', 'a-ligaen', 'herre-fodboldlandsholdet', 'kvinde-fodboldlandsholdet')
   and b.slug in ('superligaen', 'a-ligaen', 'herre-fodboldlandsholdet', 'kvinde-fodboldlandsholdet')
