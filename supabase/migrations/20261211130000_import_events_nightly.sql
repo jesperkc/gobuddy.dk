@@ -6,6 +6,10 @@
 alter table public.events
   add column source_starts_at timestamptz check (source_starts_at is null or kind = 'official');
 
+-- Shown to everyone instead of only people nearby, e.g. national team matches.
+alter table public.events
+  add column nationwide boolean not null default false check (not nationwide or kind = 'official');
+
 -- Outcome of the latest run per source, shown to admins. Written by the function.
 create table public.event_imports (
   source text primary key,
@@ -45,7 +49,7 @@ create extension if not exists pg_net;
 
 -- 04:17 UTC is early morning in Denmark all year. An odd minute avoids the rush on the hour.
 select cron.schedule(
-  'import-superliga',
+  'import-football',
   '17 4 * * *',
   $$
   select net.http_post(
@@ -54,7 +58,7 @@ select cron.schedule(
       'Content-Type', 'application/json',
       'x-import-secret', (select decrypted_secret from vault.decrypted_secrets where name = 'import_events_secret')
     ),
-    body := '{"source": "superliga"}'::jsonb,
+    body := '{"source": "football"}'::jsonb,
     timeout_milliseconds := 120000
   );
   $$

@@ -1,7 +1,7 @@
 // Imports big events from an external source. Called every night by the
-// `import-superliga` cron job, and by "Hent kampe nu" on /godaddy/events.
+// `import-football` cron job, and by "Hent kampe nu" on /godaddy/events.
 //
-// POST { source: "superliga" }
+// POST { source: "football" }
 //   → 200 { added, moved, skipped } | 4xx/5xx { error }
 //
 // The outcome is also saved in `event_imports`, so admins can see that a
@@ -9,7 +9,7 @@
 //
 // Auth: an admin's JWT, or the cron job's secret in x-import-secret. The secret
 // lives in Vault and is created by the migration, so there is nothing to set up.
-// Optional secret: THESPORTSDB_KEY (see _shared/event-sources.ts).
+// Requires the HIGHLIGHTLY_KEY secret (see _shared/event-sources.ts).
 // Deploy: supabase functions deploy import-events --no-verify-jwt
 // (the cron job has no JWT; this function checks every caller itself)
 
@@ -50,11 +50,10 @@ Deno.serve(async (req) => {
     try {
       const result = await syncEvents(admin, SOURCES[source], {
         fetch,
-        sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
         now: new Date(),
         secret: (name) => Deno.env.get(name),
       });
-      const problem = result.skipped.length ? `Mangler stadionets placering: ${result.skipped.join(", ")}` : null;
+      const problem = result.skipped.length ? `Vi kender ikke stadionets placering, så opret selv: ${result.skipped.join(", ")}` : null;
       await report({ added: result.added, moved: result.moved, problem });
       return json(200, result);
     } catch (err) {

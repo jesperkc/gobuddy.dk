@@ -1,10 +1,10 @@
 // Brings the official events from one external source up to date: adds new ones
 // and moves the ones the source has moved. Runs unattended, so it never undoes
-// an admin's edits: hidden and cancelled events stay that way, and title, time
-// and description are only touched as described below.
+// an admin's edits: hidden and cancelled events stay that way, and time, venue
+// and description are only touched as described in changesFor.
 
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.39.7";
-import type { EventSource, ImportCandidate, SourceContext } from "./event-sources.ts";
+import { type EventSource, type ImportCandidate, type SourceContext, type Venue, VENUE_TBD } from "./event-sources.ts";
 
 export const TBD_TEXT = "Den endelige dato og det endelige tidspunkt er ikke fastlagt endnu.";
 export const POSTPONED_TEXT = "Kampen er udsat. Vi opdaterer datoen, når den nye er kendt.";
@@ -13,7 +13,7 @@ const NOTICES: (string | null)[] = [TBD_TEXT, POSTPONED_TEXT];
 export interface SyncResult {
   added: number;
   moved: number;
-  /** Titles we could not add because the venue's position is unknown. */
+  /** Titles we could not add because we don't know where they are played. */
   skipped: string[];
 }
 
@@ -22,14 +22,26 @@ interface ExistingEvent {
   external_id: string;
   source_starts_at: string | null;
   description: string | null;
+  venue_name: string | null;
+  cancelled_at: string | null;
 }
+
+const venueFields = (v: Venue) => ({
+  venue_name: v.name,
+  // Until the stadium is known the country says it all
+  place_name: v.name === VENUE_TBD ? v.place : `${v.name}, ${v.place}`,
+  latitude: v.latitude,
+  longitude: v.longitude,
+});
 
 const noticeFor = (c: ImportCandidate) =>
   c.schedule === "tbd" ? TBD_TEXT : c.schedule === "postponed" ? POSTPONED_TEXT : null;
 
 /** What to change on an event we already have. Empty when it is up to date. */
-export function changesFor(c: ImportCandidate, existing: ExistingEvent): Record<string, string | null> {
-  const changes: Record<string, string | null> = {};
+export function changesFor(c: ImportCandidate, existing: ExistingEvent): Record<string, string | number | null> {
+  if (c.schedule === "cancelled") return existing.cancelled_at ? {} : { cancelled_at: new Date().toISOString() };
+
+  const changes: Record<string, string | number | null> = {};
   // Compare with what the source said last time, not with starts_at: an admin may have corrected that
   const moved = !existing.source_starts_at || new Date(c.starts_at).getTime() !== new Date(existing.source_starts_at).getTime();
   if (moved && c.schedule !== "postponed") {
@@ -37,23 +49,23 @@ export function changesFor(c: ImportCandidate, existing: ExistingEvent): Record<
     changes.source_starts_at = c.starts_at;
   }
   // Only replace our own notices, never a description an admin has written
-  const stillTbd = c.schedule === "unknown" && !moved && existing.description === TBD_TEXT;
-  const notice = stillTbd ? TBD_TEXT : noticeFor(c);
+  const notice = noticeFor(c);
   const ours = NOTICES.includes(existing.description) || (existing.description === null && c.schedule === "postponed");
   if (ours && existing.description !== notice) changes.description = notice;
+  // The stadium has been announced since last time
+  if (existing.venue_name === VENUE_TBD && c.venue && c.venue.name !== VENUE_TBD) Object.assign(changes, venueFields(c.venue));
   return changes;
 }
 
 export async function syncEvents(db: SupabaseClient, source: EventSource, ctx: SourceContext): Promise<SyncResult> {
   const { data, error } = await db
     .from("events")
-    .select("event_id, external_id, source_starts_at, description, starts_at")
+    .select("event_id, external_id, source_starts_at, description, venue_name, cancelled_at")
     .eq("source", source.id);
   if (error) throw error;
-  const existing = new Map((data as (ExistingEvent & { starts_at: string })[]).map((e) => [e.external_id, e]));
-  const current = [...existing.values()].filter((e) => new Date(e.starts_at) > ctx.now || e.description === POSTPONED_TEXT);
+  const existing = new Map((data as ExistingEvent[]).map((e) => [e.external_id, e]));
 
-  const candidates = await source.fetch(ctx, current.map((e) => e.external_id));
+  const candidates = await source.fetch(ctx);
 
   let moved = 0;
   for (const c of candidates) {
@@ -66,14 +78,14 @@ export async function syncEvents(db: SupabaseClient, source: EventSource, ctx: S
     if (changes.starts_at) moved++;
   }
 
-  const fresh = candidates.filter((c) => !existing.has(c.external_id) && c.schedule !== "postponed");
+  const fresh = candidates.filter((c) => !existing.has(c.external_id) && (c.schedule === "fixed" || c.schedule === "tbd"));
   const added = fresh.filter((c) => c.venue);
-  if (added.length > 0) await addEvents(db, added);
+  if (added.length > 0) await addEvents(db, source.id, added);
 
-  return { added: added.length, moved, skipped: fresh.filter((c) => !c.venue).map((c) => `${c.title} (${c.venue_label})`) };
+  return { added: added.length, moved, skipped: fresh.filter((c) => !c.venue).map((c) => c.title) };
 }
 
-async function addEvents(db: SupabaseClient, candidates: ImportCandidate[]): Promise<void> {
+async function addEvents(db: SupabaseClient, sourceId: string, candidates: ImportCandidate[]): Promise<void> {
   const slugs = [...new Set(candidates.map((c) => c.interest_slug))];
   const { data: interests, error: interestsError } = await db.from("interests").select("interest_id, slug").in("slug", slugs);
   if (interestsError) throw interestsError;
@@ -95,15 +107,13 @@ async function addEvents(db: SupabaseClient, candidates: ImportCandidate[]): Pro
     .insert(
       candidates.map((c) => ({
         kind: "official",
-        source: c.source,
+        source: sourceId,
         external_id: c.external_id,
         creator_id: admin.user_id,
         title: c.title,
         description: noticeFor(c),
-        venue_name: c.venue!.name,
-        place_name: `${c.venue!.name}, ${c.venue!.place}`,
-        latitude: c.venue!.latitude,
-        longitude: c.venue!.longitude,
+        ...venueFields(c.venue!),
+        nationwide: c.nationwide,
         starts_at: c.starts_at,
         source_starts_at: c.starts_at,
       })),

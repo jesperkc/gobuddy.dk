@@ -9,7 +9,7 @@ import { EventCard } from "@/components/EventCard";
 import { InterestBadge } from "@/components/InterestBadge";
 import { Map } from "@/components/Map";
 import { ExternalEventLink, OfficialBadge } from "@/components/OfficialEventCard";
-import { type EventWithDetails, formatEventDate, isHidden, useEventsStore } from "@/store/events";
+import { type EventWithDetails, formatEventDate, isHidden, useEventsStore, VENUE_TBD } from "@/store/events";
 import { useChatPopupStore } from "@/store/chatPopup";
 import { requireVerifiedEmail, useEmailVerificationStore } from "@/store/emailVerification";
 import type { UserProfile } from "@/store/userProfile";
@@ -245,9 +245,11 @@ export function OfficialEventDetail({ event, profile, isOpen, busy, onJoin, onLe
             </div>
           )}
 
-          <div className="isolate mt-5 h-44 overflow-hidden rounded-xl border border-gray-100">
-            <Map coords={{ lat: event.latitude, lng: event.longitude }} />
-          </div>
+          {event.venue_name !== VENUE_TBD && (
+            <div className="isolate mt-5 h-44 overflow-hidden rounded-xl border border-gray-100">
+              <Map coords={{ lat: event.latitude, lng: event.longitude }} />
+            </div>
+          )}
 
           {isAdmin && (
             <Link

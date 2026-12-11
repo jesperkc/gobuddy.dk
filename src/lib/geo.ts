@@ -1,6 +1,10 @@
 /** What counts as "nearby" for people and big events. */
 export const NEARBY_RADIUS_KM = 50;
 
+/** Whether a big event is worth showing at this distance. null = we don't know where the viewer is. */
+export const isWithinReach = (event: { nationwide?: boolean }, km: number | null) =>
+  !!event.nationwide || km === null || km <= NEARBY_RADIUS_KM;
+
 /**
  * Haversine formula for calculating distance between two lat/lng coordinates.
  * Returns distance in kilometers.

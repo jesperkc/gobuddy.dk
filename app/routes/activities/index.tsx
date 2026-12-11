@@ -7,7 +7,7 @@ import { ProtectedRoute, type AuthedProps } from "../../../src/components/Protec
 import { isOfficial, useEventsStore } from "../../../src/store/events";
 import { EventCard } from "../../../src/components/EventCard";
 import { Button } from "../../../src/components/ui/button";
-import { haversineDistance, NEARBY_RADIUS_KM } from "../../../src/lib/geo";
+import { haversineDistance, isWithinReach, NEARBY_RADIUS_KM } from "../../../src/lib/geo";
 import { SectionHeader } from "../../../src/components/SectionHeader";
 import { Skeleton } from "../../../src/components/ui/skeleton";
 
@@ -33,10 +33,7 @@ function EventsPage({ profile }: AuthedProps) {
     () => events.filter(isOfficial).sort((a, b) => (a.event_date ?? "").localeCompare(b.event_date ?? "")),
     [events],
   );
-  const nearbyOfficial = official.filter((e) => {
-    const km = getDistance(e.latitude, e.longitude);
-    return km === null || km <= NEARBY_RADIUS_KM;
-  });
+  const nearbyOfficial = official.filter((e) => isWithinReach(e, getDistance(e.latitude, e.longitude)));
   const visibleOfficial = showAllOfficial ? official : nearbyOfficial;
   const meetups = events.filter((e) => !isOfficial(e));
   const titleById = new Map(official.map((e) => [e.event_id, e.title]));

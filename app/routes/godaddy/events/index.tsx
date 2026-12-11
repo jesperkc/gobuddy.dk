@@ -110,7 +110,7 @@ const OfficialEvents = () => {
         .select("*, event_participants (profile_id)")
         .eq("kind", "official")
         .order("starts_at", { ascending: true }),
-      supabase.from("event_imports").select("*").eq("source", "superliga").maybeSingle(),
+      supabase.from("event_imports").select("*").eq("source", "football").maybeSingle(),
     ]);
     setFailed(!!error);
     setEvents((data as unknown as Row[]) ?? []);
@@ -120,7 +120,7 @@ const OfficialEvents = () => {
   const importNow = async () => {
     setImporting(true);
     const { data, error } = await supabase.functions.invoke<{ added: number; moved: number }>("import-events", {
-      body: { source: "superliga" },
+      body: { source: "football" },
     });
     // What went wrong is saved with the run, so load() shows it
     if (error || !data) toast.error("Kunne ikke hente kampene");
@@ -158,7 +158,7 @@ const OfficialEvents = () => {
 
         <div className="text-sm text-gray-500">
           <p>
-            Superliga-kampe hentes automatisk hver morgen.{" "}
+            Superliga-kampe og landskampe hentes automatisk hver morgen.{" "}
             {lastImport
               ? `Senest ${new Date(lastImport.ran_at).toLocaleString("da-DK", { dateStyle: "long", timeStyle: "short" })}: ${lastImport.added} nye, ${lastImport.moved} flyttet.`
               : "De er ikke hentet endnu."}

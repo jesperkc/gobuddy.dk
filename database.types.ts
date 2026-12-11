@@ -339,6 +339,7 @@ export type Database = {
           latitude: number
           longitude: number
           max_participants: number | null
+          nationwide: boolean
           parent_event_id: string | null
           place_name: string
           slug: string
@@ -369,6 +370,7 @@ export type Database = {
           latitude: number
           longitude: number
           max_participants?: number | null
+          nationwide?: boolean
           parent_event_id?: string | null
           place_name: string
           slug?: string
@@ -399,6 +401,7 @@ export type Database = {
           latitude?: number
           longitude?: number
           max_participants?: number | null
+          nationwide?: boolean
           parent_event_id?: string | null
           place_name?: string
           slug?: string

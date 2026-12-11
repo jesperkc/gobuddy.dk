@@ -40,6 +40,7 @@ export function OfficialEventForm({ event }: { event?: EventWithDetails }) {
   );
   const [interests, setInterests] = useState<InterestOption[]>([]);
   const [interestSearch, setInterestSearch] = useState("");
+  const [nationwide, setNationwide] = useState(!!event?.nationwide);
   const [visible, setVisible] = useState(!event?.hidden_at);
   const [saving, setSaving] = useState(false);
 
@@ -92,6 +93,7 @@ export function OfficialEventForm({ event }: { event?: EventWithDetails }) {
         event_url: eventUrl.trim() || null,
         external_url: ticketUrl.trim() || null,
         image_url: imageUrl,
+        nationwide,
         hidden_at: visible ? null : (event?.hidden_at ?? new Date().toISOString()),
       };
 
@@ -264,6 +266,13 @@ export function OfficialEventForm({ event }: { event?: EventWithDetails }) {
       </div>
 
       <div className="space-y-5 border-t border-gray-100 pt-5">
+        <div className="space-y-1">
+          <div className="flex items-center gap-3">
+            <Switch id="nationwide" checked={nationwide} onCheckedChange={setNationwide} />
+            <Label htmlFor="nationwide">Vis i hele landet</Label>
+          </div>
+          <p className="text-xs text-gray-500">Ellers vises den først for brugere inden for 50 km. Brug det fx til landskampe.</p>
+        </div>
         <div className="flex items-center gap-3">
           <Switch id="visible" checked={visible} onCheckedChange={setVisible} />
           <Label htmlFor="visible">Synlig for brugerne</Label>

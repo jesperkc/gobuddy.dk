@@ -22,6 +22,8 @@ export interface EventWithDetails {
   image_url: string | null;
   /** Set when an admin has hidden the event from users. */
   hidden_at: string | null;
+  /** Shown to everyone, not only to people nearby. */
+  nationwide: boolean;
   creator_id: string;
   slug: string;
   title: string;
@@ -101,6 +103,9 @@ interface EventsState {
 export function isEventExpired(event: EventWithDetails, today: string): boolean {
   return event.date_type === "specific" && !!event.event_date && event.event_date < today;
 }
+
+/** Imported events have this venue, and a position somewhere in the host country, until the stadium is announced. */
+export const VENUE_TBD = "Stadion ikke offentliggjort";
 
 export const isOfficial = (event: Pick<EventWithDetails, "kind">) => event.kind === "official";
 
