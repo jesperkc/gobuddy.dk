@@ -1,6 +1,7 @@
 import { Loader2, MapPin, Search } from "lucide-react";
 import { useRef, useState, useCallback, useEffect } from "react";
-import { MapContainer, TileLayer, useMap } from "react-leaflet";
+import { MapContainer, useMap } from "react-leaflet";
+import { OpenFreeMapLayer } from "./OpenFreeMapLayer";
 import { InputWithIcon } from "./ui/input-width-icon";
 import { shortPlaceName } from "@/lib/places";
 
@@ -206,10 +207,7 @@ export function ActivityLocationPicker({
             <img src="/location-icon.svg" alt="" className="w-16 h-16" />
           </div>
           <MapContainer center={coordinates} zoom={13} className="h-full w-full">
-            <TileLayer
-              attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-              url="https://tiles.stadiamaps.com/tiles/outdoors/{z}/{x}/{y}{r}.png"
-            />
+            <OpenFreeMapLayer />
             <MapController coords={coordinates} onDragEnd={handleDragEnd} />
           </MapContainer>
         </div>
