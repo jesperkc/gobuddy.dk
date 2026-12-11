@@ -1,5 +1,5 @@
 // External sources of big events, each turned into the same ImportCandidate
-// shape so the admin import page and the database don't care where an event
+// shape so the sync (sync-events.ts) and the database don't care where an event
 // came from. Add a source here and to SOURCES.
 //
 // No Deno APIs in this file, so it can be run and tested in node as well.
@@ -8,12 +8,10 @@ export interface ImportCandidate {
   source: string;
   external_id: string;
   title: string;
-  /** Heading the import page groups by, e.g. "Runde 18". */
-  group: string;
-  /** ISO timestamp. With time_tbd only the date means something, and it may still move. */
   starts_at: string;
-  time_tbd: boolean;
-  /** null when we don't know where the venue is; the admin then adds the event by hand. */
+  /** "tbd": date and time may still move. "postponed": starts_at no longer holds. "unknown": the source can't say. */
+  schedule: "fixed" | "tbd" | "postponed" | "unknown";
+  /** null when we don't know where the venue is. Such events are skipped and reported. */
   venue: { name: string; place: string; latitude: number; longitude: number } | null;
   venue_label: string;
   interest_slug: string;
@@ -25,6 +23,16 @@ export interface SourceContext {
   now: Date;
   /** Reads an optional secret. */
   secret: (name: string) => string | undefined;
+}
+
+/**
+ * Returns the source's upcoming events. `knownIds` are events we already have
+ * and still care about: the source must report on those too, wherever they moved.
+ */
+export interface EventSource {
+  /** Stored in events.source */
+  id: string;
+  fetch: (ctx: SourceContext, knownIds: string[]) => Promise<ImportCandidate[]>;
 }
 
 /** An expected failure with a message the admin can act on. */
@@ -39,6 +47,7 @@ export class SourceError extends Error {}
 
 const SUPERLIGA_ID = "4340";
 const MAX_ROUNDS = 6;
+const MAX_LOOKUPS = 10;
 const PAUSE_MS = 2000;
 /** This many matches of a round at the same moment is a placeholder, not a schedule. */
 const PLACEHOLDER_MATCHES = 4;
@@ -81,52 +90,61 @@ const STADIUMS: Record<string, { name: string; place: string; latitude: number; 
   "24120": { name: "Vejlby Stadion", place: "Aarhus", latitude: 56.19249, longitude: 10.21022 },
 };
 
-async function fetchSuperliga(ctx: SourceContext): Promise<ImportCandidate[]> {
+async function fetchSuperliga(ctx: SourceContext, knownIds: string[]): Promise<ImportCandidate[]> {
   const key = ctx.secret("THESPORTSDB_KEY") || "123";
   const get = async (path: string): Promise<SportsDbEvent[]> => {
     const res = await ctx.fetch(`https://www.thesportsdb.com/api/v1/json/${key}/${path}`);
     if (res.status === 429) throw new SourceError("TheSportsDB har fået for mange forespørgsler. Prøv igen om et par minutter.");
     if (!res.ok) throw new SourceError(`TheSportsDB svarede med en fejl (${res.status}). Prøv igen senere.`);
     const body = await res.json().catch(() => null);
-    return body?.events ?? [];
+    if (!body) throw new SourceError("TheSportsDB svarede med noget, vi ikke kan læse. Prøv igen senere.");
+    return body.events ?? [];
+  };
+
+  const candidates = new Map<string, ImportCandidate>();
+  const add = (m: SportsDbEvent, schedule: ImportCandidate["schedule"]) => {
+    if (!m.strTimestamp) return;
+    // Timestamps are UTC without a zone
+    const startsAt = new Date(m.strTimestamp.replace(/(Z|\+00:00)?$/, "Z"));
+    if (Number.isNaN(startsAt.getTime()) || startsAt <= ctx.now) return;
+    const venue = STADIUMS[m.idVenue ?? ""] ?? null;
+    candidates.set(m.idEvent, {
+      source: "thesportsdb",
+      external_id: m.idEvent,
+      title: `${teamName(m.strHomeTeam)} – ${teamName(m.strAwayTeam)}`,
+      starts_at: startsAt.toISOString(),
+      schedule: m.strPostponed === "yes" ? "postponed" : schedule,
+      venue,
+      venue_label: venue?.name ?? m.strVenue ?? "ukendt stadion",
+      interest_slug: "fodboldkampe",
+    });
   };
 
   const [next] = await get(`eventsnextleague.php?id=${SUPERLIGA_ID}`);
-  if (!next) return [];
+  if (next) {
+    const firstRound = Number(next.intRound);
+    for (let round = firstRound; round < firstRound + MAX_ROUNDS; round++) {
+      await ctx.sleep(PAUSE_MS);
+      const matches = await get(`eventsround.php?id=${SUPERLIGA_ID}&r=${round}&s=${encodeURIComponent(next.strSeason)}`);
+      if (matches.length === 0) break; // not drawn yet
 
-  const candidates: ImportCandidate[] = [];
-  const firstRound = Number(next.intRound);
-  for (let round = firstRound; round < firstRound + MAX_ROUNDS; round++) {
-    await ctx.sleep(PAUSE_MS);
-    const matches = await get(`eventsround.php?id=${SUPERLIGA_ID}&r=${round}&s=${encodeURIComponent(next.strSeason)}`);
-    if (matches.length === 0) break; // not drawn yet
-
-    const perMoment = new Map<string, number>();
-    for (const m of matches) if (m.strTimestamp) perMoment.set(m.strTimestamp, (perMoment.get(m.strTimestamp) ?? 0) + 1);
-
-    for (const m of matches) {
-      if (!m.strTimestamp || m.strPostponed === "yes") continue;
-      // Timestamps are UTC without a zone
-      const startsAt = new Date(m.strTimestamp.replace(/(Z|\+00:00)?$/, "Z"));
-      if (Number.isNaN(startsAt.getTime()) || startsAt <= ctx.now) continue;
-      candidates.push({
-        source: "thesportsdb",
-        external_id: m.idEvent,
-        title: `${teamName(m.strHomeTeam)} – ${teamName(m.strAwayTeam)}`,
-        group: `Runde ${round}`,
-        starts_at: startsAt.toISOString(),
-        time_tbd: perMoment.get(m.strTimestamp)! >= PLACEHOLDER_MATCHES,
-        venue: STADIUMS[m.idVenue ?? ""] ?? null,
-        venue_label: STADIUMS[m.idVenue ?? ""]?.name ?? m.strVenue ?? "Ukendt stadion",
-        interest_slug: "fodboldkampe",
-      });
+      const perMoment = new Map<string | null, number>();
+      for (const m of matches) perMoment.set(m.strTimestamp, (perMoment.get(m.strTimestamp) ?? 0) + 1);
+      for (const m of matches) add(m, perMoment.get(m.strTimestamp)! >= PLACEHOLDER_MATCHES ? "tbd" : "fixed");
     }
   }
-  return candidates;
+
+  // Matches moved away from their round, e.g. a postponed one that got a new date
+  for (const id of knownIds.filter((id) => !candidates.has(id)).slice(0, MAX_LOOKUPS)) {
+    await ctx.sleep(PAUSE_MS);
+    const [match] = await get(`lookupevent.php?id=${encodeURIComponent(id)}`);
+    if (match) add(match, "unknown");
+  }
+  return [...candidates.values()];
 }
 
 // ---------------------------------------------------------------------------
 
-export const SOURCES: Record<string, (ctx: SourceContext) => Promise<ImportCandidate[]>> = {
-  superliga: fetchSuperliga,
+export const SOURCES: Record<string, EventSource> = {
+  superliga: { id: "thesportsdb", fetch: fetchSuperliga },
 };

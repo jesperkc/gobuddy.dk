@@ -42,7 +42,6 @@ import { Route as ActivitiesSlugIndexRouteImport } from './routes/activities/$sl
 import { Route as ActivitiesSlugRedigerRouteImport } from './routes/activities/$slug/rediger'
 import { Route as GodaddyEventsIndexRouteImport } from './routes/godaddy/events/index'
 import { Route as GodaddyEventsCreateRouteImport } from './routes/godaddy/events/create'
-import { Route as GodaddyEventsImportRouteImport } from './routes/godaddy/events/import'
 import { Route as GodaddyInterestsIndexRouteImport } from './routes/godaddy/interests/index'
 import { Route as GodaddyInterestsCreateRouteImport } from './routes/godaddy/interests/create'
 import { Route as GodaddyInterestsRelationsRouteImport } from './routes/godaddy/interests/relations'
@@ -217,11 +216,6 @@ const GodaddyEventsCreateRoute = GodaddyEventsCreateRouteImport.update({
   path: '/events/create',
   getParentRoute: () => GodaddyRouteRoute,
 } as any)
-const GodaddyEventsImportRoute = GodaddyEventsImportRouteImport.update({
-  id: '/events/import',
-  path: '/events/import',
-  getParentRoute: () => GodaddyRouteRoute,
-} as any)
 const GodaddyInterestsIndexRoute = GodaddyInterestsIndexRouteImport.update({
   id: '/interests/',
   path: '/interests/',
@@ -297,7 +291,6 @@ export interface FileRoutesByFullPath {
   '/interesser/': typeof InteresserIndexRoute
   '/activities/$slug/rediger': typeof ActivitiesSlugRedigerRoute
   '/godaddy/events/create': typeof GodaddyEventsCreateRoute
-  '/godaddy/events/import': typeof GodaddyEventsImportRoute
   '/godaddy/interests/create': typeof GodaddyInterestsCreateRoute
   '/godaddy/interests/relations': typeof GodaddyInterestsRelationsRoute
   '/godaddy/users/create': typeof GodaddyUsersCreateRoute
@@ -340,7 +333,6 @@ export interface FileRoutesByTo {
   '/interesser': typeof InteresserIndexRoute
   '/activities/$slug/rediger': typeof ActivitiesSlugRedigerRoute
   '/godaddy/events/create': typeof GodaddyEventsCreateRoute
-  '/godaddy/events/import': typeof GodaddyEventsImportRoute
   '/godaddy/interests/create': typeof GodaddyInterestsCreateRoute
   '/godaddy/interests/relations': typeof GodaddyInterestsRelationsRoute
   '/godaddy/users/create': typeof GodaddyUsersCreateRoute
@@ -385,7 +377,6 @@ export interface FileRoutesById {
   '/interesser/': typeof InteresserIndexRoute
   '/activities/$slug/rediger': typeof ActivitiesSlugRedigerRoute
   '/godaddy/events/create': typeof GodaddyEventsCreateRoute
-  '/godaddy/events/import': typeof GodaddyEventsImportRoute
   '/godaddy/interests/create': typeof GodaddyInterestsCreateRoute
   '/godaddy/interests/relations': typeof GodaddyInterestsRelationsRoute
   '/godaddy/users/create': typeof GodaddyUsersCreateRoute
@@ -431,7 +422,6 @@ export interface FileRouteTypes {
     | '/interesser/'
     | '/activities/$slug/rediger'
     | '/godaddy/events/create'
-    | '/godaddy/events/import'
     | '/godaddy/interests/create'
     | '/godaddy/interests/relations'
     | '/godaddy/users/create'
@@ -474,7 +464,6 @@ export interface FileRouteTypes {
     | '/interesser'
     | '/activities/$slug/rediger'
     | '/godaddy/events/create'
-    | '/godaddy/events/import'
     | '/godaddy/interests/create'
     | '/godaddy/interests/relations'
     | '/godaddy/users/create'
@@ -518,7 +507,6 @@ export interface FileRouteTypes {
     | '/interesser/'
     | '/activities/$slug/rediger'
     | '/godaddy/events/create'
-    | '/godaddy/events/import'
     | '/godaddy/interests/create'
     | '/godaddy/interests/relations'
     | '/godaddy/users/create'
@@ -795,13 +783,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GodaddyEventsCreateRouteImport
       parentRoute: typeof GodaddyRouteRoute
     }
-    '/godaddy/events/import': {
-      id: '/godaddy/events/import'
-      path: '/events/import'
-      fullPath: '/godaddy/events/import'
-      preLoaderRoute: typeof GodaddyEventsImportRouteImport
-      parentRoute: typeof GodaddyRouteRoute
-    }
     '/godaddy/interests/': {
       id: '/godaddy/interests/'
       path: '/interests'
@@ -866,7 +847,6 @@ interface GodaddyRouteRouteChildren {
   GodaddyDesignSystemRoute: typeof GodaddyDesignSystemRoute
   GodaddyIndexRoute: typeof GodaddyIndexRoute
   GodaddyEventsCreateRoute: typeof GodaddyEventsCreateRoute
-  GodaddyEventsImportRoute: typeof GodaddyEventsImportRoute
   GodaddyInterestsCreateRoute: typeof GodaddyInterestsCreateRoute
   GodaddyInterestsRelationsRoute: typeof GodaddyInterestsRelationsRoute
   GodaddyUsersCreateRoute: typeof GodaddyUsersCreateRoute
@@ -883,7 +863,6 @@ const GodaddyRouteRouteChildren: GodaddyRouteRouteChildren = {
   GodaddyDesignSystemRoute: GodaddyDesignSystemRoute,
   GodaddyIndexRoute: GodaddyIndexRoute,
   GodaddyEventsCreateRoute: GodaddyEventsCreateRoute,
-  GodaddyEventsImportRoute: GodaddyEventsImportRoute,
   GodaddyInterestsCreateRoute: GodaddyInterestsCreateRoute,
   GodaddyInterestsRelationsRoute: GodaddyInterestsRelationsRoute,
   GodaddyUsersCreateRoute: GodaddyUsersCreateRoute,

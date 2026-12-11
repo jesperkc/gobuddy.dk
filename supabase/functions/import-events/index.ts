@@ -1,48 +1,70 @@
-// Looks up big events at an external source for /godaddy/events/import.
+// Imports big events from an external source. Called every night by the
+// `import-superliga` cron job, and by "Hent kampe nu" on /godaddy/events.
 //
 // POST { source: "superliga" }
-//   → 200 { candidates: ImportCandidate[] } | 4xx/5xx { error }
+//   → 200 { added, moved, skipped } | 4xx/5xx { error }
 //
-// Only returns the candidates. The admin picks which ones to add, and the page
-// saves them itself (RLS lets admins write official events).
+// The outcome is also saved in `event_imports`, so admins can see that a
+// nightly run failed.
 //
-// Auth: the caller's JWT must belong to a user with role 'admin'.
+// Auth: an admin's JWT, or the cron job's secret in x-import-secret. The secret
+// lives in Vault and is created by the migration, so there is nothing to set up.
 // Optional secret: THESPORTSDB_KEY (see _shared/event-sources.ts).
-// Deploy: supabase functions deploy import-events
+// Deploy: supabase functions deploy import-events --no-verify-jwt
+// (the cron job has no JWT; this function checks every caller itself)
 
-import { corsHeaders, json, requireAdmin } from "../_shared/admin-auth.ts";
-import { type ImportCandidate, SourceError, SOURCES } from "../_shared/event-sources.ts";
+import { createClient, type SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.39.7";
+import { corsHeaders, env, json, requireAdmin } from "../_shared/admin-auth.ts";
+import { SourceError, SOURCES } from "../_shared/event-sources.ts";
+import { syncEvents } from "../_shared/sync-events.ts";
 
-// Sources are slow on purpose (rate limits), so keep answers while the instance lives.
-const CACHE_MS = 30 * 60 * 1000;
-const cache = new Map<string, { at: number; candidates: ImportCandidate[] }>();
+type Auth = { ok: true; admin: SupabaseClient } | { ok: false; res: Response };
+
+async function authorize(req: Request): Promise<Auth> {
+  const secret = req.headers.get("x-import-secret");
+  if (!secret) return requireAdmin(req);
+  const admin = createClient(env("SUPABASE_URL"), env("SB_SECRET_KEY"));
+  const { data, error } = await admin.rpc("is_import_secret", { candidate: secret });
+  if (error) throw error;
+  return data === true ? { ok: true, admin } : { ok: false, res: json(401, { error: "Invalid secret" }) };
+}
 
 Deno.serve(async (req) => {
   try {
     if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
     if (req.method !== "POST") return json(405, { error: "POST required" });
 
-    const auth = await requireAdmin(req);
+    const auth = await authorize(req);
     if (!auth.ok) return auth.res;
+    const { admin } = auth;
 
     const body = await req.json().catch(() => null);
     const source = typeof body?.source === "string" ? body.source : "";
     if (!Object.hasOwn(SOURCES, source)) return json(400, { error: "Ukendt kilde" });
 
-    const hit = cache.get(source);
-    if (hit && Date.now() - hit.at < CACHE_MS) return json(200, { candidates: hit.candidates });
+    const report = async (fields: { added: number; moved: number; problem: string | null }) => {
+      const { error } = await admin.from("event_imports").upsert({ source, ran_at: new Date().toISOString(), ...fields });
+      if (error) console.error("Could not save import status:", error);
+    };
 
-    const candidates = await SOURCES[source]({
-      fetch,
-      sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
-      now: new Date(),
-      secret: (name) => Deno.env.get(name),
-    });
-    cache.set(source, { at: Date.now(), candidates });
-    return json(200, { candidates });
+    try {
+      const result = await syncEvents(admin, SOURCES[source], {
+        fetch,
+        sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+        now: new Date(),
+        secret: (name) => Deno.env.get(name),
+      });
+      const problem = result.skipped.length ? `Mangler stadionets placering: ${result.skipped.join(", ")}` : null;
+      await report({ added: result.added, moved: result.moved, problem });
+      return json(200, result);
+    } catch (err) {
+      console.error("import-events failed:", err);
+      const problem = err instanceof SourceError ? err.message : "Kunne ikke hente kampene.";
+      await report({ added: 0, moved: 0, problem });
+      return json(502, { error: problem });
+    }
   } catch (err) {
-    if (err instanceof SourceError) return json(502, { error: err.message });
     console.error("import-events failed:", err);
-    return json(500, { error: "Kunne ikke hente begivenheder" });
+    return json(500, { error: "Kunne ikke hente kampene." });
   }
 });
