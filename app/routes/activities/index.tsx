@@ -1,13 +1,14 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { PageTitle } from "@/components/PageTitle";
-import { useEffect } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Plus, Frown } from "lucide-react";
 import { DefaultLayout } from "../../../src/components/AppShell";
 import { ProtectedRoute, type AuthedProps } from "../../../src/components/ProtectedRoute";
-import { useEventsStore } from "../../../src/store/events";
+import { isOfficial, useEventsStore } from "../../../src/store/events";
 import { EventCard } from "../../../src/components/EventCard";
 import { Button } from "../../../src/components/ui/button";
-import { haversineDistance } from "../../../src/lib/geo";
+import { haversineDistance, NEARBY_RADIUS_KM } from "../../../src/lib/geo";
+import { SectionHeader } from "../../../src/components/SectionHeader";
 import { Skeleton } from "../../../src/components/ui/skeleton";
 
 function EventsPage({ profile }: AuthedProps) {
@@ -24,6 +25,21 @@ function EventsPage({ profile }: AuthedProps) {
     if (myLat == null || myLng == null) return null;
     return haversineDistance(myLat, myLng, lat, lng);
   };
+
+  const [showAllOfficial, setShowAllOfficial] = useState(false);
+
+  // Soonest first. Without a position we can't tell what is near, so show everything.
+  const official = useMemo(
+    () => events.filter(isOfficial).sort((a, b) => (a.event_date ?? "").localeCompare(b.event_date ?? "")),
+    [events],
+  );
+  const nearbyOfficial = official.filter((e) => {
+    const km = getDistance(e.latitude, e.longitude);
+    return km === null || km <= NEARBY_RADIUS_KM;
+  });
+  const visibleOfficial = showAllOfficial ? official : nearbyOfficial;
+  const meetups = events.filter((e) => !isOfficial(e));
+  const titleById = new Map(official.map((e) => [e.event_id, e.title]));
 
   return (
     <DefaultLayout
@@ -66,17 +82,46 @@ function EventsPage({ profile }: AuthedProps) {
           </div>
         )}
 
-        {!loading && events.length > 0 && (
-          <div className="grid gap-4 sm:grid-cols-2">
-            {events.map((event, i) => (
-              <EventCard
-                key={event.event_id}
-                event={event}
-                distanceKm={getDistance(event.latitude, event.longitude)}
-                index={i}
-              />
-            ))}
-          </div>
+        {!loading && official.length > 0 && (
+          <section className="pb-4">
+            <SectionHeader title={showAllOfficial ? "Store begivenheder i hele landet" : "Store begivenheder i nærheden"} />
+            {visibleOfficial.length > 0 ? (
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {visibleOfficial.map((event, i) => (
+                  <EventCard
+                    key={event.event_id}
+                    event={event}
+                    distanceKm={getDistance(event.latitude, event.longitude)}
+                    index={i}
+                  />
+                ))}
+              </div>
+            ) : (
+              <p className="text-gray-500">Der er ingen store begivenheder inden for {NEARBY_RADIUS_KM} km lige nu.</p>
+            )}
+            {nearbyOfficial.length < official.length && (
+              <Button variant="outline" className="mt-4" onClick={() => setShowAllOfficial((v) => !v)}>
+                {showAllOfficial ? "Vis kun i nærheden" : `Vis alle (${official.length})`}
+              </Button>
+            )}
+          </section>
+        )}
+
+        {!loading && meetups.length > 0 && (
+          <section>
+            {official.length > 0 && <SectionHeader title="Aktiviteter fra buddies" />}
+            <div className="grid gap-4 sm:grid-cols-2">
+              {meetups.map((event, i) => (
+                <EventCard
+                  key={event.event_id}
+                  event={event}
+                  distanceKm={getDistance(event.latitude, event.longitude)}
+                  index={i}
+                  parentTitle={event.parent_event_id ? titleById.get(event.parent_event_id) : undefined}
+                />
+              ))}
+            </div>
+          </section>
         )}
       </div>
     </DefaultLayout>

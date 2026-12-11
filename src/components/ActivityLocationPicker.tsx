@@ -27,6 +27,8 @@ interface ActivityLocationPickerProps {
   placeName: string;
   setPlaceName: (name: string) => void;
   setCoordinates: (coords: { lat: number; lng: number }) => void;
+  /** Shown above the map. */
+  hint?: string;
 }
 
 function MapController({
@@ -73,6 +75,7 @@ export function ActivityLocationPicker({
   placeName,
   setPlaceName,
   setCoordinates,
+  hint = "Flyt kortet, så nålen står præcis hvor I mødes.",
 }: ActivityLocationPickerProps) {
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [searchResults, setSearchResults] = useState<SearchResult[]>([]);
@@ -194,7 +197,7 @@ export function ActivityLocationPicker({
       {addressHint && <p className="text-xs text-gray-500 line-clamp-2 break-words -mt-1">{addressHint}</p>}
 
       {coordinates && (
-        <p className="text-xs text-gray-500">Flyt kortet, så nålen står præcis hvor I mødes.</p>
+        <p className="text-xs text-gray-500">{hint}</p>
       )}
       {coordinates && (
         <div className="relative h-[250px] w-full rounded-lg overflow-hidden border border-gray-100">

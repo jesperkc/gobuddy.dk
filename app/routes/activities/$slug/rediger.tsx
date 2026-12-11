@@ -10,7 +10,7 @@ import {
   type EventFormInitialData,
   type InterestOption,
 } from "../../../../src/components/EventForm";
-import { useEventsStore, type EventWithDetails } from "../../../../src/store/events";
+import { isOfficial, useEventsStore, type EventWithDetails } from "../../../../src/store/events";
 import { supabase } from "../../../../src/lib/supabase";
 import { Skeleton } from "../../../../src/components/ui/skeleton";
 
@@ -102,7 +102,8 @@ function EditEventPage({ user }: AuthedProps) {
     );
   }
 
-  if (user?.id !== event.creator_id) {
+  // Official events are edited in /godaddy/events, also by the admin who created them.
+  if (user?.id !== event.creator_id || isOfficial(event)) {
     return (
       <DefaultLayout>
         <div className="text-center text-gray-400">

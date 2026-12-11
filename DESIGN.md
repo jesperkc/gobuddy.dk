@@ -155,6 +155,8 @@ White surfaces with very light borders:
 
 **Event Cards** are content-stacked: title in `text-gray-900`, date/location/participants in `text-gray-500` with lucide icons, interest badges in `bg-blue-50 text-blue-700` pills, creator name in `text-gray-400`. Grid: `grid-cols-1 sm:grid-cols-2`.
 
+**Official Event Cards** (`OfficialEventCard`, rendered by `EventCard` for concerts, matches etc.): same content stack, with an optional 16:9 image on top, an `OfficialBadge` ("Stor begivenhed", `rounded-full bg-gray-900 text-white`), up to three lines of description, and `text-blue-700` external links at the bottom. The title link covers the whole card; external links sit above it. Grid on `/activities`: `sm:grid-cols-2 lg:grid-cols-3`.
+
 ### Hero Interest Picker (landing page)
 
 `HeroInterestPicker` is the landing page's primary entry into signup. It asks "Hvad dyrker du?" before anything else.

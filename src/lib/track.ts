@@ -7,7 +7,8 @@ const SESSION_KEY = "gobuddy-session";
 function getSessionId(): string {
   let id = safeSessionStorage.getItem(SESSION_KEY);
   if (!id) {
-    id = crypto.randomUUID();
+    // randomUUID only exists on https and localhost, not when the dev server is opened from a phone
+    id = crypto.randomUUID?.() ?? `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
     safeSessionStorage.setItem(SESSION_KEY, id);
   }
   return id;

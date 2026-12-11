@@ -1,3 +1,6 @@
+/** What counts as "nearby" for people and big events. */
+export const NEARBY_RADIUS_KM = 50;
+
 /**
  * Haversine formula for calculating distance between two lat/lng coordinates.
  * Returns distance in kilometers.

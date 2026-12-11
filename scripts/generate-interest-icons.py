@@ -70,6 +70,7 @@ SLUG_TO_ICON_NAME = {
     "vandring": "hiking",
     "windsurfing": "windsurfing",
     "yoga": "yoga",
+    "koncerter": "concert",
 }
 
 # Each value is the inner SVG markup (without the <svg> wrapper).
@@ -205,6 +206,9 @@ ICONS = {
 
   # Yoga: seated lotus with arms raised
   "yoga": '<circle cx="12" cy="4.5" r="1.75"/><path d="M12 7.5v6"/><path d="M12 9l-4-2.5-1.5-3.5M12 9l4-2.5 1.5-3.5"/><path d="M12 13.5c-2.5 0-6 .8-7.5 3 1.5 2 5 3 7.5 3s6-1 7.5-3c-1.5-2.2-5-3-7.5-3z"/>',
+
+  # Concerts: two beamed notes
+  "koncerter": '<circle cx="6.5" cy="17.5" r="2.75"/><circle cx="17" cy="15.5" r="2.75"/><path d="M9.25 17.5V6l10.5-2v11.5"/><path d="M9.25 10l10.5-2"/>',
 }
 
 for slug, inner in ICONS.items():

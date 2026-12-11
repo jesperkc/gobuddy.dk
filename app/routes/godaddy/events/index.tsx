@@ -1,0 +1,169 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useCallback, useEffect, useState } from "react";
+import { CalendarDays, Eye, EyeOff, Plus } from "lucide-react";
+import { toast } from "sonner";
+import { AdminShell } from "@/components/AdminShell";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import { dateLocal } from "@/lib/localDate";
+import { supabase } from "@/lib/supabase";
+import { type EventWithDetails, formatEventDate, isEventExpired } from "@/store/events";
+
+type Row = EventWithDetails & { event_participants: { profile_id: string }[] };
+
+function status(event: Row): { label: string; className: string } {
+  if (event.cancelled_at) return { label: "Aflyst", className: "bg-red-50 text-red-700" };
+  if (event.hidden_at) return { label: "Skjult", className: "bg-yellow-100 text-yellow-900" };
+  if (isEventExpired(event, dateLocal())) return { label: "Afholdt", className: "bg-gray-100 text-gray-700" };
+  return { label: "Synlig", className: "bg-green-100 text-green-800" };
+}
+
+function EventRow({ event, onChange }: { event: Row; onChange: () => void }) {
+  const [busy, setBusy] = useState(false);
+  const { label, className } = status(event);
+  const going = event.event_participants.length;
+
+  const update = async (fields: { hidden_at?: string | null; cancelled_at?: string | null }, done: string) => {
+    setBusy(true);
+    // .select() so a write that RLS silently filtered out shows up as an error
+    const { error } = await supabase.from("events").update(fields).eq("event_id", event.event_id).select("event_id").single();
+    setBusy(false);
+    if (error) {
+      toast.error("Kunne ikke opdatere begivenheden");
+      return;
+    }
+    toast.success(done);
+    onChange();
+  };
+
+  const cancel = () => {
+    const who = going ? ` ${going} fra GoBuddy er tilmeldt og får ikke automatisk besked.` : "";
+    if (!confirm(`Vil du aflyse "${event.title}"?${who}`)) return;
+    update({ cancelled_at: new Date().toISOString() }, "Begivenheden er aflyst");
+  };
+
+  return (
+    <li className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:p-5">
+      {event.image_url ? (
+        <img src={event.image_url} alt="" className="aspect-video w-full rounded-xl object-cover sm:w-32" loading="lazy" />
+      ) : (
+        <div className="hidden aspect-video w-32 items-center justify-center rounded-xl bg-gray-100 text-gray-400 sm:flex">
+          <CalendarDays className="h-6 w-6" aria-hidden="true" />
+        </div>
+      )}
+      <div className="min-w-0 flex-1">
+        <div className="flex flex-wrap items-center gap-2">
+          <Link to="/activities/$slug" params={{ slug: event.slug }} className="font-semibold text-gray-900 hover:text-blue-800">
+            {event.title}
+          </Link>
+          <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${className}`}>{label}</span>
+        </div>
+        <p className="text-sm text-gray-500 first-letter:capitalize">
+          {formatEventDate(event)} · {event.venue_name}
+        </p>
+        <p className="text-sm text-gray-500">{going} tilmeldt</p>
+      </div>
+      <div className="flex flex-wrap gap-2">
+        <Button
+          size="sm"
+          variant="outline"
+          disabled={busy}
+          onClick={() =>
+            event.hidden_at
+              ? update({ hidden_at: null }, "Begivenheden er synlig igen")
+              : update({ hidden_at: new Date().toISOString() }, "Begivenheden er skjult for brugerne")
+          }
+        >
+          {event.hidden_at ? <Eye /> : <EyeOff />}
+          {event.hidden_at ? "Vis" : "Skjul"}
+        </Button>
+        <Button size="sm" variant="outline" asChild>
+          <Link to="/godaddy/events/$eventId/edit" params={{ eventId: event.event_id }}>
+            Rediger
+          </Link>
+        </Button>
+        {event.cancelled_at ? (
+          <Button size="sm" variant="ghost" disabled={busy} onClick={() => update({ cancelled_at: null }, "Aflysningen er fortrudt")}>
+            Fortryd aflysning
+          </Button>
+        ) : (
+          <Button size="sm" variant="ghost" className="text-red-700" disabled={busy} onClick={cancel}>
+            Aflys
+          </Button>
+        )}
+      </div>
+    </li>
+  );
+}
+
+const OfficialEvents = () => {
+  const [events, setEvents] = useState<Row[] | null>(null);
+  const [failed, setFailed] = useState(false);
+
+  const load = useCallback(async () => {
+    const { data, error } = await supabase
+      .from("events")
+      .select("*, event_participants (profile_id)")
+      .eq("kind", "official")
+      .order("starts_at", { ascending: true });
+    setFailed(!!error);
+    setEvents((data as unknown as Row[]) ?? []);
+  }, []);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  const today = dateLocal();
+  const upcoming = events?.filter((e) => !isEventExpired(e, today)) ?? [];
+  const past = events?.filter((e) => isEventExpired(e, today)).reverse() ?? [];
+
+  return (
+    <AdminShell title="Begivenheder">
+      <div className="space-y-8">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <p className="max-w-xl text-gray-600">Koncerter, kampe og andre store begivenheder, som brugerne kan melde sig til og finde en at følges med.</p>
+          <Button variant="dark" asChild>
+            <Link to="/godaddy/events/create">
+              <Plus />
+              Opret begivenhed
+            </Link>
+          </Button>
+        </div>
+
+        {events === null && <Skeleton className="h-64 rounded-2xl" />}
+        {failed && <p className="text-red-700">Kunne ikke hente begivenhederne.</p>}
+
+        {events && !failed && (
+          <section>
+            <h2 className="mb-3 text-lg font-medium">Kommende ({upcoming.length})</h2>
+            {upcoming.length === 0 ? (
+              <p className="rounded-2xl bg-gray-50 p-6 text-gray-600">Ingen kommende begivenheder endnu.</p>
+            ) : (
+              <ul className="divide-y divide-gray-100 rounded-2xl border border-gray-100 bg-white">
+                {upcoming.map((e) => (
+                  <EventRow key={e.event_id} event={e} onChange={load} />
+                ))}
+              </ul>
+            )}
+          </section>
+        )}
+
+        {past.length > 0 && (
+          <section>
+            <h2 className="mb-3 text-lg font-medium">Tidligere ({past.length})</h2>
+            <ul className="divide-y divide-gray-100 rounded-2xl border border-gray-100 bg-white">
+              {past.map((e) => (
+                <EventRow key={e.event_id} event={e} onChange={load} />
+              ))}
+            </ul>
+          </section>
+        )}
+      </div>
+    </AdminShell>
+  );
+};
+
+export const Route = createFileRoute("/godaddy/events/")({
+  component: OfficialEvents,
+});
