@@ -26,6 +26,8 @@ import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as ProfileEditRouteImport } from './routes/profile-edit'
 import { Route as SignupRouteImport } from './routes/signup'
 import { Route as ActivitiesIndexRouteImport } from './routes/activities/index'
+import { Route as ActivitiesBuddiesRouteImport } from './routes/activities/buddies'
+import { Route as ActivitiesOfficialRouteImport } from './routes/activities/official'
 import { Route as ActivitiesOpretRouteImport } from './routes/activities/opret'
 import { Route as ApiGenerateRelationsRouteImport } from './routes/api/generate-relations'
 import { Route as ApiGenerateUsersRouteImport } from './routes/api/generate-users'
@@ -134,6 +136,16 @@ const SignupRoute = SignupRouteImport.update({
 const ActivitiesIndexRoute = ActivitiesIndexRouteImport.update({
   id: '/activities/',
   path: '/activities/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ActivitiesBuddiesRoute = ActivitiesBuddiesRouteImport.update({
+  id: '/activities/buddies',
+  path: '/activities/buddies',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ActivitiesOfficialRoute = ActivitiesOfficialRouteImport.update({
+  id: '/activities/official',
+  path: '/activities/official',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ActivitiesOpretRoute = ActivitiesOpretRouteImport.update({
@@ -276,6 +288,8 @@ export interface FileRoutesByFullPath {
   '/profile': typeof ProfileRoute
   '/profile-edit': typeof ProfileEditRoute
   '/signup': typeof SignupRoute
+  '/activities/buddies': typeof ActivitiesBuddiesRoute
+  '/activities/official': typeof ActivitiesOfficialRoute
   '/activities/opret': typeof ActivitiesOpretRoute
   '/api/generate-relations': typeof ApiGenerateRelationsRoute
   '/api/generate-users': typeof ApiGenerateUsersRoute
@@ -318,6 +332,8 @@ export interface FileRoutesByTo {
   '/profile': typeof ProfileRoute
   '/profile-edit': typeof ProfileEditRoute
   '/signup': typeof SignupRoute
+  '/activities/buddies': typeof ActivitiesBuddiesRoute
+  '/activities/official': typeof ActivitiesOfficialRoute
   '/activities/opret': typeof ActivitiesOpretRoute
   '/api/generate-relations': typeof ApiGenerateRelationsRoute
   '/api/generate-users': typeof ApiGenerateUsersRoute
@@ -362,6 +378,8 @@ export interface FileRoutesById {
   '/profile': typeof ProfileRoute
   '/profile-edit': typeof ProfileEditRoute
   '/signup': typeof SignupRoute
+  '/activities/buddies': typeof ActivitiesBuddiesRoute
+  '/activities/official': typeof ActivitiesOfficialRoute
   '/activities/opret': typeof ActivitiesOpretRoute
   '/api/generate-relations': typeof ApiGenerateRelationsRoute
   '/api/generate-users': typeof ApiGenerateUsersRoute
@@ -407,6 +425,8 @@ export interface FileRouteTypes {
     | '/profile'
     | '/profile-edit'
     | '/signup'
+    | '/activities/buddies'
+    | '/activities/official'
     | '/activities/opret'
     | '/api/generate-relations'
     | '/api/generate-users'
@@ -449,6 +469,8 @@ export interface FileRouteTypes {
     | '/profile'
     | '/profile-edit'
     | '/signup'
+    | '/activities/buddies'
+    | '/activities/official'
     | '/activities/opret'
     | '/api/generate-relations'
     | '/api/generate-users'
@@ -492,6 +514,8 @@ export interface FileRouteTypes {
     | '/profile'
     | '/profile-edit'
     | '/signup'
+    | '/activities/buddies'
+    | '/activities/official'
     | '/activities/opret'
     | '/api/generate-relations'
     | '/api/generate-users'
@@ -536,6 +560,8 @@ export interface RootRouteChildren {
   ProfileRoute: typeof ProfileRoute
   ProfileEditRoute: typeof ProfileEditRoute
   SignupRoute: typeof SignupRoute
+  ActivitiesBuddiesRoute: typeof ActivitiesBuddiesRoute
+  ActivitiesOfficialRoute: typeof ActivitiesOfficialRoute
   ActivitiesOpretRoute: typeof ActivitiesOpretRoute
   ApiGenerateRelationsRoute: typeof ApiGenerateRelationsRoute
   ApiGenerateUsersRoute: typeof ApiGenerateUsersRoute
@@ -669,6 +695,20 @@ declare module '@tanstack/react-router' {
       path: '/activities'
       fullPath: '/activities/'
       preLoaderRoute: typeof ActivitiesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/activities/buddies': {
+      id: '/activities/buddies'
+      path: '/activities/buddies'
+      fullPath: '/activities/buddies'
+      preLoaderRoute: typeof ActivitiesBuddiesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/activities/official': {
+      id: '/activities/official'
+      path: '/activities/official'
+      fullPath: '/activities/official'
+      preLoaderRoute: typeof ActivitiesOfficialRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/activities/opret': {
@@ -895,6 +935,8 @@ const rootRouteChildren: RootRouteChildren = {
   ProfileRoute: ProfileRoute,
   ProfileEditRoute: ProfileEditRoute,
   SignupRoute: SignupRoute,
+  ActivitiesBuddiesRoute: ActivitiesBuddiesRoute,
+  ActivitiesOfficialRoute: ActivitiesOfficialRoute,
   ActivitiesOpretRoute: ActivitiesOpretRoute,
   ApiGenerateRelationsRoute: ApiGenerateRelationsRoute,
   ApiGenerateUsersRoute: ApiGenerateUsersRoute,
