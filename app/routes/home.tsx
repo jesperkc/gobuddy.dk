@@ -9,7 +9,7 @@ import { isOfficial, useEventsStore } from "../../src/store/events";
 import { useActivityPostsStore } from "../../src/store/activityPosts";
 import { safeDate } from "../../src/lib/ssr-utils";
 import { supabase } from "../../src/lib/supabase";
-import { SCORE_MEDIUM } from "@/lib/interestRelations";
+import { useEventInterests } from "@/lib/useEventInterests";
 import { haversineDistance, isWithinReach, NEARBY_RADIUS_KM } from "../../src/lib/geo";
 import { BuddyCard, type BuddyProfile, type RawBuddyRow, mapBuddyRow } from "../../src/components/BuddyCard";
 import { EventCard } from "../../src/components/EventCard";
@@ -83,44 +83,7 @@ function HomePage({ user, profile }: AuthedProps) {
     fetchFeedPosts(undefined, 20);
   }, [fetchFeedPosts, verified]);
 
-  const interestKey = useMemo(
-    () =>
-      (profile?.user_interests ?? [])
-        .filter((i) => !i.is_non_interest)
-        .map((i) => i.interest_id)
-        .sort()
-        .join(","),
-    [profile?.user_interests],
-  );
-
-  const myInterestIds = useMemo(() => {
-    if (!interestKey) return new Set<string>();
-    return new Set(interestKey.split(","));
-  }, [interestKey]);
-
-  // Interests close to mine: someone who plays football probably wants to know about
-  // a match too. Ones I have said no to are left out.
-  const [relatedInterestIds, setRelatedInterestIds] = useState<Set<string>>(new Set());
-  const nonInterestKey = (profile?.user_interests ?? [])
-    .filter((i) => i.is_non_interest)
-    .map((i) => i.interest_id)
-    .join(",");
-
-  useEffect(() => {
-    if (!interestKey) {
-      setRelatedInterestIds(new Set());
-      return;
-    }
-    let stale = false;
-    supabase.rpc("get_related_interests", { my_ids: interestKey.split(","), min_score: SCORE_MEDIUM }).then(({ data }) => {
-      if (stale) return;
-      const no = new Set(nonInterestKey.split(","));
-      setRelatedInterestIds(new Set(((data ?? []) as { related_id: string }[]).map((r) => r.related_id).filter((id) => !no.has(id))));
-    });
-    return () => {
-      stale = true;
-    };
-  }, [interestKey, nonInterestKey]);
+  const { myInterestIds, matchesMyInterests } = useEventInterests(profile?.user_interests);
 
   const myLat = profile?.latitude;
   const myLng = profile?.longitude;
@@ -219,14 +182,11 @@ function HomePage({ user, profile }: AuthedProps) {
       .filter(({ event, distance }) => {
         if (!isOfficial(event)) return true;
         const isNear = isWithinReach(event, distance);
-        const isRelevant = event.event_interests.some(
-          ({ interests: i }) => myInterestIds.has(i.interest_id) || relatedInterestIds.has(i.interest_id),
-        );
-        return isNear && isRelevant && ++officialCount <= MAX_OFFICIAL_EVENTS;
+        return isNear && matchesMyInterests(event) && ++officialCount <= MAX_OFFICIAL_EVENTS;
       })
       .slice(0, 4)
       .map(({ event }) => event);
-  }, [events, myLat, myLng, myInterestIds, relatedInterestIds]);
+  }, [events, myLat, myLng, matchesMyInterests]);
 
   function getBuddyDistance(buddy: BuddyProfile): number | null {
     if (myLat == null || myLng == null || buddy.latitude == null || buddy.longitude == null) return null;
