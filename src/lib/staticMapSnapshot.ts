@@ -1,5 +1,5 @@
 import type { Map as MaplibreMap } from "maplibre-gl";
-import { OPENFREEMAP_STYLE } from "@/lib/openFreeMap";
+import { OPENFREEMAP_STYLE, loadMaplibre } from "@/lib/openFreeMap";
 
 /**
  * Renders small static map pictures with one shared, hidden MapLibre map, so a
@@ -17,7 +17,7 @@ let queue: Promise<unknown> = Promise.resolve();
 const cache = new Map<string, Promise<string>>();
 
 function getRenderer(): Promise<MaplibreMap> {
-  renderer ??= import("maplibre-gl").then(async ({ Map }) => {
+  renderer ??= loadMaplibre().then(async ({ Map }) => {
     const container = document.createElement("div");
     Object.assign(container.style, {
       position: "fixed",
