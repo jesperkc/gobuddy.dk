@@ -321,6 +321,7 @@ export type Database = {
       }
       events: {
         Row: {
+          away_team_id: number | null
           cancelled_at: string | null
           competition: string | null
           created_at: string
@@ -335,6 +336,7 @@ export type Database = {
           external_id: string | null
           external_url: string | null
           hidden_at: string | null
+          home_team_id: number | null
           image_url: string | null
           kind: string
           latitude: number
@@ -353,6 +355,7 @@ export type Database = {
           venue_name: string | null
         }
         Insert: {
+          away_team_id?: number | null
           cancelled_at?: string | null
           competition?: string | null
           created_at?: string
@@ -367,6 +370,7 @@ export type Database = {
           external_id?: string | null
           external_url?: string | null
           hidden_at?: string | null
+          home_team_id?: number | null
           image_url?: string | null
           kind?: string
           latitude: number
@@ -385,6 +389,7 @@ export type Database = {
           venue_name?: string | null
         }
         Update: {
+          away_team_id?: number | null
           cancelled_at?: string | null
           competition?: string | null
           created_at?: string
@@ -399,6 +404,7 @@ export type Database = {
           external_id?: string | null
           external_url?: string | null
           hidden_at?: string | null
+          home_team_id?: number | null
           image_url?: string | null
           kind?: string
           latitude?: number
@@ -418,11 +424,25 @@ export type Database = {
         }
         Relationships: [
           {
+            foreignKeyName: "events_away_team_id_fkey"
+            columns: ["away_team_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "events_creator_id_fkey"
             columns: ["creator_id"]
             isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["profile_id"]
+          },
+          {
+            foreignKeyName: "events_home_team_id_fkey"
+            columns: ["home_team_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
           },
           {
             foreignKeyName: "events_parent_event_id_fkey"
@@ -807,6 +827,36 @@ export type Database = {
             referencedColumns: ["profile_id"]
           },
         ]
+      }
+      teams: {
+        Row: {
+          color: string | null
+          country_code: string | null
+          crest_hidden: boolean
+          crest_path: string | null
+          id: number
+          kind: string
+          name: string
+        }
+        Insert: {
+          color?: string | null
+          country_code?: string | null
+          crest_hidden?: boolean
+          crest_path?: string | null
+          id: number
+          kind: string
+          name: string
+        }
+        Update: {
+          color?: string | null
+          country_code?: string | null
+          crest_hidden?: boolean
+          crest_path?: string | null
+          id?: number
+          kind?: string
+          name?: string
+        }
+        Relationships: []
       }
       user_interests: {
         Row: {

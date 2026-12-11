@@ -1,3 +1,4 @@
+import type { Tables } from "database.types";
 import { create } from "zustand";
 import { supabase } from "../lib/supabase";
 import { dateLocal } from "../lib/localDate";
@@ -7,6 +8,14 @@ export type TimeOfDay = "morgen" | "formiddag" | "eftermiddag" | "aften";
 
 /** "meetup" = arranged by a user. "official" = a big public event (concert, match) added by an admin. */
 export type EventKind = "meetup" | "official";
+
+/** One side of an imported match. Drawn by MatchHero. */
+export type MatchTeam = Pick<Tables<"teams">, "kind" | "color" | "country_code" | "crest_path" | "crest_hidden">;
+
+export interface MatchTeams {
+  home: MatchTeam;
+  away: MatchTeam;
+}
 
 export interface EventWithDetails {
   event_id: string;
@@ -26,6 +35,9 @@ export interface EventWithDetails {
   nationwide: boolean;
   /** League or tournament. Only matches have one. */
   competition: string | null;
+  /** Both set for imported matches, otherwise null. */
+  home_team: MatchTeam | null;
+  away_team: MatchTeam | null;
   creator_id: string;
   slug: string;
   title: string;
@@ -67,8 +79,14 @@ export interface EventWithDetails {
   }[];
 }
 
+const TEAM_FIELDS = "kind, color, country_code, crest_path, crest_hidden";
+
+/** Both teams of a match, for MatchHero. */
+export const TEAMS_SELECT = `home_team:teams!home_team_id (${TEAM_FIELDS}), away_team:teams!away_team_id (${TEAM_FIELDS})`;
+
 const EVENT_SELECT = `
   *,
+  ${TEAMS_SELECT},
   creator:profiles!creator_id (profile_id, first_name, slug),
   event_interests (
     interests (interest_id, interest_da, icon)
@@ -113,6 +131,11 @@ export const VENUE_TBD = "Stadion ikke offentliggjort";
 export const hasPosition = (event: Pick<EventWithDetails, "latitude" | "longitude">) => event.latitude !== 0 || event.longitude !== 0;
 
 export const isOfficial = (event: Pick<EventWithDetails, "kind">) => event.kind === "official";
+
+/** The teams to draw a picture of. Null when it isn't a match, or when an admin has picked an image. */
+export function matchArtTeams(event: Pick<EventWithDetails, "image_url" | "home_team" | "away_team">): MatchTeams | null {
+  return !event.image_url && event.home_team && event.away_team ? { home: event.home_team, away: event.away_team } : null;
+}
 
 /** Admins can read hidden events too, but those only belong in /godaddy/events. */
 export const isHidden = (event: Pick<EventWithDetails, "hidden_at">) => !!event.hidden_at;

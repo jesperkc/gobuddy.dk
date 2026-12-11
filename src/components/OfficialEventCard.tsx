@@ -1,10 +1,11 @@
 import type React from "react";
 import { Link } from "@tanstack/react-router";
 import { Calendar, ExternalLink, MapPin, Ticket, Trophy, Users } from "lucide-react";
-import { type EventWithDetails, formatEventDate, hasPosition, VENUE_TBD } from "@/store/events";
+import { type EventWithDetails, formatEventDate, hasPosition, matchArtTeams, VENUE_TBD } from "@/store/events";
 import { formatDistance } from "@/lib/geo";
 import { cn } from "@/lib/utils";
 import { InterestBadge } from "@/components/InterestBadge";
+import { MatchArt } from "@/components/MatchHero";
 
 /** Marks a concert, match or other big event, as opposed to something a buddy arranged. */
 export function OfficialBadge({ className }: { className?: string }) {
@@ -39,6 +40,7 @@ interface OfficialEventCardProps {
 
 export function OfficialEventCard({ event, distanceKm, index = 0 }: OfficialEventCardProps) {
   const going = event.event_participants.length;
+  const teams = matchArtTeams(event);
 
   return (
     // The title link covers the whole card, so the external links can sit on top of it
@@ -46,15 +48,19 @@ export function OfficialEventCard({ event, distanceKm, index = 0 }: OfficialEven
       className="card-reveal relative flex flex-col overflow-hidden rounded-2xl border border-gray-100 bg-white hover:shadow-lg hover:-translate-y-1 transition-all duration-200"
       style={{ animationDelay: `${index * 60}ms` }}
     >
-      {event.image_url && (
+      {(event.image_url || teams) && (
         <div className="relative">
-          <img src={event.image_url} alt="" className="aspect-video w-full object-cover" loading="lazy" />
+          {teams ? (
+            <MatchArt {...teams} className="aspect-video w-full" crestsClassName="pt-4" crestClassName="size-20 lg:size-24" />
+          ) : (
+            <img src={event.image_url!} alt="" className="aspect-video w-full object-cover" loading="lazy" />
+          )}
           <OfficialBadge className="absolute left-3 top-3" />
         </div>
       )}
 
       <div className="p-5">
-        {!event.image_url && <OfficialBadge className="mb-3" />}
+        {!event.image_url && !teams && <OfficialBadge className="mb-3" />}
         <h3 className="text-lg font-semibold text-gray-900 mb-2">
           <Link to="/activities/$slug" params={{ slug: event.slug }} className="no-underline text-inherit after:absolute after:inset-0">
             {event.title}

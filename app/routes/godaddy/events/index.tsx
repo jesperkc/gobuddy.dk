@@ -4,11 +4,12 @@ import { useCallback, useEffect, useState } from "react";
 import { CalendarDays, Download, Eye, EyeOff, Plus } from "lucide-react";
 import { toast } from "sonner";
 import { AdminShell } from "@/components/AdminShell";
+import { MatchArt } from "@/components/MatchHero";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { dateLocal } from "@/lib/localDate";
 import { supabase } from "@/lib/supabase";
-import { type EventWithDetails, formatEventDate, isEventExpired } from "@/store/events";
+import { type EventWithDetails, formatEventDate, isEventExpired, matchArtTeams, TEAMS_SELECT } from "@/store/events";
 
 type Row = EventWithDetails & { event_participants: { profile_id: string }[] };
 
@@ -23,6 +24,7 @@ function EventRow({ event, onChange }: { event: Row; onChange: () => void }) {
   const [busy, setBusy] = useState(false);
   const { label, className } = status(event);
   const going = event.event_participants.length;
+  const teams = matchArtTeams(event);
 
   const update = async (fields: { hidden_at?: string | null; cancelled_at?: string | null }, done: string) => {
     setBusy(true);
@@ -47,6 +49,8 @@ function EventRow({ event, onChange }: { event: Row; onChange: () => void }) {
     <li className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:p-5">
       {event.image_url ? (
         <img src={event.image_url} alt="" className="aspect-video w-full rounded-xl object-cover sm:w-32" loading="lazy" />
+      ) : teams ? (
+        <MatchArt {...teams} className="aspect-video w-full rounded-xl sm:w-32" crestClassName="size-20 sm:size-9" />
       ) : (
         <div className="hidden aspect-video w-32 items-center justify-center rounded-xl bg-gray-100 text-gray-400 sm:flex">
           <CalendarDays className="h-6 w-6" aria-hidden="true" />
@@ -108,7 +112,7 @@ const OfficialEvents = () => {
     const [{ data, error }, { data: lastRun }] = await Promise.all([
       supabase
         .from("events")
-        .select("*, event_participants (profile_id)")
+        .select(`*, ${TEAMS_SELECT}, event_participants (profile_id)`)
         .eq("kind", "official")
         .order("starts_at", { ascending: true }),
       supabase.from("event_imports").select("*").eq("source", "football").maybeSingle(),
