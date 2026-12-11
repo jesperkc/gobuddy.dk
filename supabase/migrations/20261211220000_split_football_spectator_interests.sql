@@ -11,14 +11,15 @@ values
   ('Kvinde fodboldlandsholdet', 'Women''s national football team', 'kvinde-fodboldlandsholdet', 'football', 'oplevelser')
 on conflict (slug) do nothing;
 
--- Everyone who had Fodboldkampe gets all four, so nobody loses matches they saw before.
--- A "no thanks" to Fodboldkampe becomes a "no thanks" to all four.
+-- Everyone who had Fodboldkampe gets the three that cover the matches they saw before.
+-- Kvindeligaen is new, so it is left for them to pick (Jesper, 2026-12-11).
+-- A "no thanks" to Fodboldkampe becomes a "no thanks" to the three.
 insert into public.user_interests (profile_id, interest_id, description, is_non_interest)
 select ui.profile_id, n.interest_id, ui.description, ui.is_non_interest
 from public.user_interests ui
 join public.interests old on old.interest_id = ui.interest_id and old.slug = 'fodboldkampe'
 cross join public.interests n
-where n.slug in ('superligaen', 'kvindeligaen', 'herre-fodboldlandsholdet', 'kvinde-fodboldlandsholdet')
+where n.slug in ('superligaen', 'herre-fodboldlandsholdet', 'kvinde-fodboldlandsholdet')
   and not exists (
     select 1 from public.user_interests have
     where have.profile_id = ui.profile_id and have.interest_id = n.interest_id
