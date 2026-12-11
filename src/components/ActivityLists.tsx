@@ -15,7 +15,7 @@ const PREVIEW_OFFICIAL = 3;
 
 function OfficialEventGrid({ events, getDistance }: { events: EventWithDetails[]; getDistance: Activities["getDistance"] }) {
   if (events.length === 0) {
-    return <p className="text-gray-500">Der er ingen store begivenheder inden for {NEARBY_RADIUS_KM} km, der passer til dine interesser, lige nu.</p>;
+    return <p className="text-gray-500">Der er ingen officielle begivenheder inden for {NEARBY_RADIUS_KM} km, der passer til dine interesser, lige nu.</p>;
   }
   return (
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -32,7 +32,7 @@ export function OfficialEventsSection({ activities: { official, myOfficial, getD
 
   return (
     <section>
-      <SectionHeader title={showAll ? "Alle store begivenheder" : "Store begivenheder for dig"} />
+      <SectionHeader title={showAll ? "Alle officielle begivenheder" : "Officielle begivenheder for dig"} />
       <OfficialEventGrid events={showAll ? official : myOfficial} getDistance={getDistance} />
       {myOfficial.length < official.length && (
         <Button variant="outline" className="mt-4" onClick={() => setShowAll((v) => !v)}>
@@ -47,7 +47,7 @@ export function OfficialEventsSection({ activities: { official, myOfficial, getD
 export function OfficialEventsPreview({ activities: { myOfficial, getDistance } }: { activities: Activities }) {
   return (
     <section>
-      <SectionHeader title="Store begivenheder for dig" to="/activities/official" />
+      <SectionHeader title="Officielle begivenheder for dig" to="/activities/official" />
       <OfficialEventGrid events={myOfficial.slice(0, PREVIEW_OFFICIAL)} getDistance={getDistance} />
     </section>
   );

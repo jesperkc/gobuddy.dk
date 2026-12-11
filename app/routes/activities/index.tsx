@@ -16,7 +16,7 @@ function EventsPage(props: AuthedProps) {
           <div>
             <PageTitle>Aktiviteter</PageTitle>
             <p className="text-gray-500 mt-1">
-              Se, hvad dine buddies laver, og find store begivenheder at tage til sammen
+              Se, hvad dine buddies laver, og find officielle begivenheder at tage til sammen
             </p>
           </div>
           <CreateActivityButton />

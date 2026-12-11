@@ -15,7 +15,7 @@ function OfficialEventsPage(props: AuthedProps) {
       header={
         <>
           <AllActivitiesLink />
-          <PageTitle>Store begivenheder</PageTitle>
+          <PageTitle>Officielle begivenheder</PageTitle>
           <p className="text-gray-500 mt-1">Kampe, koncerter og andre begivenheder, du kan tage til med en buddy</p>
         </>
       }
@@ -24,7 +24,7 @@ function OfficialEventsPage(props: AuthedProps) {
         {loading && <ActivitiesSkeleton />}
         {error && <p className="text-red-600 text-sm">{error}</p>}
         {!loading && !error && official.length === 0 && (
-          <ActivitiesEmpty title="Ingen store begivenheder lige nu" hint="Kig forbi igen senere." />
+          <ActivitiesEmpty title="Ingen officielle begivenheder lige nu" hint="Kig forbi igen senere." />
         )}
         {!loading && official.length > 0 && <OfficialEventsSection activities={activities} />}
       </div>

@@ -146,7 +146,7 @@ const OfficialEvents = () => {
     <AdminShell title="Begivenheder">
       <div className="space-y-8">
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <p className="max-w-xl text-gray-600">Koncerter, kampe og andre store begivenheder, som brugerne kan melde sig til og finde en at følges med.</p>
+          <p className="max-w-xl text-gray-600">Koncerter, kampe og andre officielle begivenheder, som brugerne kan melde sig til og finde en at følges med.</p>
           <div className="flex flex-wrap gap-2">
             <Button variant="outline" disabled={importing} onClick={importNow}>
               <Download />
