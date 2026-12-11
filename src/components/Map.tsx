@@ -1,4 +1,5 @@
-import { MapContainer, TileLayer, Marker, useMap, useMapEvents } from "react-leaflet";
+import { MapContainer, Marker, useMap, useMapEvents } from "react-leaflet";
+import { OpenFreeMapLayer } from "./OpenFreeMapLayer";
 import L from "leaflet";
 import { useEffect } from "react";
 
@@ -51,10 +52,7 @@ export const Map = ({
 }) => {
   return (
     <MapContainer center={coords} zoom={1} className="h-full w-full">
-      <TileLayer
-        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-        url="https://tiles.stadiamaps.com/tiles/outdoors/{z}/{x}/{y}{r}.png"
-      />
+      <OpenFreeMapLayer />
       {coords && coords.lng !== 0 && <Marker position={coords} icon={customIcon} />}
       <MapUpdater coords={coords} />
       {onClick && <ClickHandler onClick={onClick} />}
