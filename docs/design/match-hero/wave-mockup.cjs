@@ -1,5 +1,6 @@
 const { chromium } = require('playwright');const fs=require('fs');
-const F='/tmp/mock/node_modules/@fontsource-variable';
+// Run from the repo root: node docs/design/match-hero/wave-mockup.cjs
+const path=require('path');const F=path.resolve('node_modules/@fontsource-variable');const OUT=__dirname;
 const css=`@font-face{font-family:Inter;src:url(file://${F}/inter/files/inter-latin-wght-normal.woff2);font-weight:100 900}
 @font-face{font-family:Baloo;src:url(file://${F}/baloo-2/files/baloo-2-latin-wght-normal.woff2);font-weight:400 800}
 *{box-sizing:border-box;margin:0}body{font-family:Inter;background:#fff}
@@ -42,7 +43,7 @@ const page=(k,mob)=>{const m=M[k],W=mob?390:1280,H=mob?440:560,s=mob?100:220;
  :`<div class="info"><div style="max-width:1100px;margin:0 auto;padding:0 40px 36px;display:flex;align-items:flex-end;justify-content:space-between"><div><span class="pill">${m.pill}</span><h1 style="font-size:60px;margin-top:10px">${m.t}</h1><div style="font-size:18px;opacity:.92;margin-top:6px">${m.d}</div></div><span class="btn">Jeg skal med</span></div></div>`;
  return `<div class="hero" style="width:${W}px;height:${H}px">${fabric(W,H,m.L,m.R,k==='nat'?3:7)}${marks}<div class="fade"></div>${info}</div>`+(mob?`<div class="body" style="width:390px"><span class="btn" style="display:block;text-align:center">Jeg skal med</span><h2 style="margin-top:18px">Find en at følges med</h2><p>3 andre fra GoBuddy skal med.</p></div>`:'')};
 (async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:2000,height:800},deviceScaleFactor:1});
-fs.writeFileSync('/tmp/mockgen/w.html',`<style>${css}</style><div style="display:flex;gap:30px;width:max-content">
+const HTML=path.join(OUT,'.wave-mockup.html');fs.writeFileSync(HTML,`<style>${css}</style><div style="display:flex;gap:30px;width:max-content">
 <div style="display:flex;flex-direction:column;gap:30px">${page('nat',0)}${page('club',0)}</div><div>${page('nat',1)}</div><div>${page('club',1)}</div></div>`);
-await p.goto('file:///tmp/mockgen/w.html');await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(200);
-await p.screenshot({path:'/mnt/project-files/match-images/wavy.png',fullPage:true});await b.close()})();
+await p.goto('file://'+HTML);await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(200);
+await p.screenshot({path:path.join(OUT,'wavy-mockup.png'),fullPage:true});await b.close();fs.unlinkSync(HTML)})();
