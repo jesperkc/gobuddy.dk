@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useCallback, useEffect, useState } from "react";
-import { CalendarDays, Eye, EyeOff, Plus } from "lucide-react";
+import { CalendarDays, Download, Eye, EyeOff, Plus } from "lucide-react";
 import { toast } from "sonner";
 import { AdminShell } from "@/components/AdminShell";
 import { Button } from "@/components/ui/button";
@@ -123,12 +123,20 @@ const OfficialEvents = () => {
       <div className="space-y-8">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <p className="max-w-xl text-gray-600">Koncerter, kampe og andre store begivenheder, som brugerne kan melde sig til og finde en at følges med.</p>
-          <Button variant="dark" asChild>
-            <Link to="/godaddy/events/create">
-              <Plus />
-              Opret begivenhed
-            </Link>
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button variant="outline" asChild>
+              <Link to="/godaddy/events/import">
+                <Download />
+                Hent Superliga-kampe
+              </Link>
+            </Button>
+            <Button variant="dark" asChild>
+              <Link to="/godaddy/events/create">
+                <Plus />
+                Opret begivenhed
+              </Link>
+            </Button>
+          </div>
         </div>
 
         {events === null && <Skeleton className="h-64 rounded-2xl" />}
