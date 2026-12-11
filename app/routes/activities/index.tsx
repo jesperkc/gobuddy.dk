@@ -7,12 +7,14 @@ import { ProtectedRoute, type AuthedProps } from "../../../src/components/Protec
 import { isOfficial, useEventsStore } from "../../../src/store/events";
 import { EventCard } from "../../../src/components/EventCard";
 import { Button } from "../../../src/components/ui/button";
+import { useEventInterests } from "../../../src/lib/useEventInterests";
 import { haversineDistance, isWithinReach, NEARBY_RADIUS_KM } from "../../../src/lib/geo";
 import { SectionHeader } from "../../../src/components/SectionHeader";
 import { Skeleton } from "../../../src/components/ui/skeleton";
 
-function EventsPage({ profile }: AuthedProps) {
+function EventsPage({ user, profile }: AuthedProps) {
   const { events, loading, error, fetchEvents } = useEventsStore();
+  const { ready, matchesMyInterests } = useEventInterests(profile?.user_interests);
 
   useEffect(() => {
     fetchEvents();
@@ -33,8 +35,13 @@ function EventsPage({ profile }: AuthedProps) {
     () => events.filter(isOfficial).sort((a, b) => (a.event_date ?? "").localeCompare(b.event_date ?? "")),
     [events],
   );
-  const nearbyOfficial = official.filter((e) => isWithinReach(e, getDistance(e.latitude, e.longitude)));
-  const visibleOfficial = showAllOfficial ? official : nearbyOfficial;
+  // Nearby and something I'm into, plus the ones I have joined. One without interests could be for anyone.
+  const myOfficial = official.filter(
+    (e) =>
+      e.event_participants.some((p) => p.profile_id === user?.id) ||
+      (isWithinReach(e, getDistance(e.latitude, e.longitude)) && (e.event_interests.length === 0 || matchesMyInterests(e))),
+  );
+  const visibleOfficial = showAllOfficial ? official : myOfficial;
   const meetups = events.filter((e) => !isOfficial(e));
   const titleById = new Map(official.map((e) => [e.event_id, e.title]));
 
@@ -79,9 +86,9 @@ function EventsPage({ profile }: AuthedProps) {
           </div>
         )}
 
-        {!loading && official.length > 0 && (
+        {!loading && ready && official.length > 0 && (
           <section className="pb-4">
-            <SectionHeader title={showAllOfficial ? "Store begivenheder i hele landet" : "Store begivenheder i nærheden"} />
+            <SectionHeader title={showAllOfficial ? "Alle store begivenheder" : "Store begivenheder for dig"} />
             {visibleOfficial.length > 0 ? (
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {visibleOfficial.map((event, i) => (
@@ -94,11 +101,11 @@ function EventsPage({ profile }: AuthedProps) {
                 ))}
               </div>
             ) : (
-              <p className="text-gray-500">Der er ingen store begivenheder inden for {NEARBY_RADIUS_KM} km lige nu.</p>
+              <p className="text-gray-500">Der er ingen store begivenheder inden for {NEARBY_RADIUS_KM} km, der passer til dine interesser, lige nu.</p>
             )}
-            {nearbyOfficial.length < official.length && (
+            {myOfficial.length < official.length && (
               <Button variant="outline" className="mt-4" onClick={() => setShowAllOfficial((v) => !v)}>
-                {showAllOfficial ? "Vis kun i nærheden" : `Vis alle (${official.length})`}
+                {showAllOfficial ? "Vis kun dem for mig" : `Vis alle (${official.length})`}
               </Button>
             )}
           </section>

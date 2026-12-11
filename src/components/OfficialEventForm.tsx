@@ -254,7 +254,7 @@ export function OfficialEventForm({ event }: { event?: EventWithDetails }) {
 
       <div className="space-y-2">
         <Label htmlFor="interest-search">Interesser</Label>
-        <p className="text-xs text-gray-500">Bestemmer, hvem der ser begivenheden på forsiden.</p>
+        <p className="text-xs text-gray-500">Bestemmer, hvem der ser begivenheden på forsiden og under Aktiviteter.</p>
         <InputWithIcon
           id="interest-search"
           type="search"
