@@ -132,7 +132,7 @@ interface MatchArtProps extends MatchTeams {
   className?: string;
   /** Where the crests sit. Default: centred. */
   crestsClassName?: string;
-  /** The crests are 143 px wide, so show them at 120 px or less. */
+  /** Size of the crests. The files are 143 px wide, so they get softer above that. */
   crestClassName?: string;
 }
 
@@ -176,10 +176,10 @@ export function MatchHero({ event, home, away, children }: MatchTeams & { event:
         home={home}
         away={away}
         className="h-[26rem] w-full sm:h-[30rem]"
-        crestsClassName="mx-auto max-w-5xl items-start px-[12%] pt-10 sm:pt-14"
-        crestClassName="size-20 sm:size-[7.5rem]"
+        crestsClassName="mx-auto max-w-5xl items-start px-[12%] pt-10"
+        crestClassName="size-20 sm:size-36 lg:size-52"
       />
-      <div className="absolute inset-0 bg-linear-to-b from-transparent from-25% via-black/65 via-55% to-black/90 sm:from-35% sm:via-65%" />
+      <div className="absolute inset-0 bg-linear-to-b from-transparent from-25% via-black/65 via-55% to-black/90 sm:from-35% sm:via-65% lg:from-50% lg:via-72%" />
       <div className="absolute inset-x-0 bottom-0">
         <div className="mx-auto flex max-w-6xl flex-col gap-5 px-4 pb-6 text-white sm:flex-row sm:items-end sm:justify-between sm:px-6 sm:pb-9 lg:px-8">
           <div className="min-w-0">

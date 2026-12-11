@@ -51,7 +51,7 @@ export function OfficialEventCard({ event, distanceKm, index = 0 }: OfficialEven
       {(event.image_url || teams) && (
         <div className="relative">
           {teams ? (
-            <MatchArt {...teams} className="aspect-video w-full" crestsClassName="pt-4" />
+            <MatchArt {...teams} className="aspect-video w-full" crestsClassName="pt-4" crestClassName="size-20 lg:size-24" />
           ) : (
             <img src={event.image_url!} alt="" className="aspect-video w-full object-cover" loading="lazy" />
           )}
