@@ -104,7 +104,7 @@ export function EventForm({ onSubmit, submitting, myInterests, initialData, subm
 
   // Title/description — last, with auto-generated title
   const [title, setTitle] = useState(initialData?.title ?? "");
-  const [titleTouched, setTitleTouched] = useState(!!initialData);
+  const [titleTouched, setTitleTouched] = useState(!!initialData?.title);
   const [description, setDescription] = useState(initialData?.description ?? "");
 
   // Auto-generate title from selected interests + place

@@ -1,21 +1,23 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { ArrowLeft, Calendar, MapPin, Users, AlertTriangle, Pencil } from "lucide-react";
+import { ArrowLeft, Calendar, MapPin, Users, AlertTriangle, Pencil, Ticket } from "lucide-react";
 import { toast } from "sonner";
 import { DefaultLayout } from "../../../../src/components/AppShell";
 import { ProtectedRoute, type AuthedProps } from "../../../../src/components/ProtectedRoute";
-import { useEventsStore, formatEventDate, type EventWithDetails } from "../../../../src/store/events";
+import { useEventsStore, formatEventDate, isOfficial, type EventWithDetails } from "../../../../src/store/events";
 import { Button } from "../../../../src/components/ui/button";
 import { Avatar, AvatarFallback } from "../../../../src/components/ui/avatar";
 import { Map } from "../../../../src/components/Map";
 import { Skeleton } from "../../../../src/components/ui/skeleton";
 import { InterestBadge } from "../../../../src/components/InterestBadge";
+import { OfficialEventDetail } from "../../../../src/components/OfficialEventDetail";
 import { requireVerifiedEmail } from "../../../../src/store/emailVerification";
 
-function EventDetailPage({ user }: AuthedProps) {
+function EventDetailPage({ user, profile }: AuthedProps) {
   const { slug } = Route.useParams();
-  const { fetchEvent, joinEvent, leaveEvent, cancelEvent } = useEventsStore();
+  const { fetchEvent, fetchEventById, joinEvent, leaveEvent, cancelEvent } = useEventsStore();
   const [event, setEvent] = useState<EventWithDetails | null>(null);
+  const [parent, setParent] = useState<EventWithDetails | null>(null);
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState(false);
 
@@ -26,6 +28,12 @@ function EventDetailPage({ user }: AuthedProps) {
       setLoading(false);
     });
   }, [slug, fetchEvent]);
+
+  const parentId = event?.parent_event_id;
+  useEffect(() => {
+    setParent(null);
+    if (parentId) fetchEventById(parentId).then(setParent);
+  }, [parentId, fetchEventById]);
 
   if (loading) {
     return (
@@ -137,6 +145,33 @@ function EventDetailPage({ user }: AuthedProps) {
           <div className="rounded-lg bg-green-50 border border-green-200 p-3 mb-4 text-green-800 text-sm">
             {event.creator?.first_name ?? "Nogen"} har foreslået det her til dig. Sig ja, hvis tidspunktet passer.
           </div>
+        )}
+
+        {isOfficial(event) ? (
+          <OfficialEventDetail
+            event={event}
+            profile={profile}
+            isOpen={!isCancelled && !isPast}
+            busy={actionLoading}
+            onJoin={handleJoin}
+            onLeave={handleLeave}
+          />
+        ) : (
+        <>
+        {parent && (
+          <Link
+            to="/activities/$slug"
+            params={{ slug: parent.slug }}
+            className="flex items-center gap-3 rounded-2xl border border-gray-100 bg-white p-4 text-gray-700 hover:border-gray-300"
+          >
+            <Ticket className="h-5 w-5 shrink-0 text-gray-400" aria-hidden="true" />
+            <span>
+              I forbindelse med <span className="font-medium text-gray-900">{parent.title}</span>
+              <span className="block text-sm text-gray-500">
+                {formatEventDate(parent)} · {parent.venue_name}
+              </span>
+            </span>
+          </Link>
         )}
 
         {/* Meta */}
@@ -254,6 +289,8 @@ function EventDetailPage({ user }: AuthedProps) {
               ))}
             </div>
           </div>
+        )}
+        </>
         )}
       </div>
     </DefaultLayout>

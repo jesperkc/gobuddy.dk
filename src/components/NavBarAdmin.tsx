@@ -1,4 +1,4 @@
-import { Heart, LayoutDashboard, Palette, ScatterChart, User } from "lucide-react";
+import { CalendarDays, Heart, LayoutDashboard, Palette, ScatterChart, User } from "lucide-react";
 import { Navbar } from "./Navbar";
 const adminNavItems = [
   {
@@ -20,6 +20,11 @@ const adminNavItems = [
     label: "Interesser",
     href: "/godaddy/interests",
     icon: <Heart className="w-5 h-5" />,
+  },
+  {
+    label: "Begivenheder",
+    href: "/godaddy/events",
+    icon: <CalendarDays className="w-5 h-5" />,
   },
   {
     label: "Design System",

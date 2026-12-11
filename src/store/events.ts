@@ -1,11 +1,27 @@
 import { create } from "zustand";
 import { supabase } from "../lib/supabase";
+import { dateLocal } from "../lib/localDate";
 
 export type DateType = "specific" | "any" | "weekday" | "weekend" | "weekdays_custom";
 export type TimeOfDay = "morgen" | "formiddag" | "eftermiddag" | "aften";
 
+/** "meetup" = arranged by a user. "official" = a big public event (concert, match) added by an admin. */
+export type EventKind = "meetup" | "official";
+
 export interface EventWithDetails {
   event_id: string;
+  kind: EventKind;
+  /** The official event this meetup is arranged around, if any. */
+  parent_event_id: string | null;
+  // Official events only:
+  venue_name: string | null;
+  /** The event's own page. */
+  event_url: string | null;
+  /** Where to buy tickets. */
+  external_url: string | null;
+  image_url: string | null;
+  /** Set when an admin has hidden the event from users. */
+  hidden_at: string | null;
   creator_id: string;
   slug: string;
   title: string;
@@ -40,6 +56,9 @@ export interface EventWithDetails {
       profile_id: string;
       first_name: string | null;
       slug: string;
+      avatar_url?: string | null;
+      /** Only loaded for a single event (see fetchEvent). */
+      user_interests?: { interest_id: string; is_non_interest: boolean }[];
     } | null;
   }[];
 }
@@ -56,12 +75,21 @@ const EVENT_SELECT = `
   )
 `;
 
+/** The single-event page also shows photos and what people have in common. */
+const EVENT_DETAIL_SELECT = EVENT_SELECT.replace(
+  "profiles (profile_id, first_name, slug)",
+  "profiles (profile_id, first_name, slug, avatar_url, user_interests (interest_id, is_non_interest))",
+);
+
 interface EventsState {
   events: EventWithDetails[];
   loading: boolean;
   error: string | null;
   fetchEvents: () => Promise<void>;
   fetchEvent: (slug: string) => Promise<EventWithDetails | null>;
+  fetchEventById: (eventId: string) => Promise<EventWithDetails | null>;
+  /** Upcoming meetups arranged around an official event. */
+  fetchAttachedMeetups: (parentEventId: string) => Promise<EventWithDetails[]>;
   joinEvent: (eventId: string, profileId: string) => Promise<boolean>;
   leaveEvent: (eventId: string, profileId: string) => Promise<boolean>;
   cancelEvent: (eventId: string) => Promise<boolean>;
@@ -73,6 +101,11 @@ interface EventsState {
 export function isEventExpired(event: EventWithDetails, today: string): boolean {
   return event.date_type === "specific" && !!event.event_date && event.event_date < today;
 }
+
+export const isOfficial = (event: Pick<EventWithDetails, "kind">) => event.kind === "official";
+
+/** Admins can read hidden events too, but those only belong in /godaddy/events. */
+export const isHidden = (event: Pick<EventWithDetails, "hidden_at">) => !!event.hidden_at;
 
 export const useEventsStore = create<EventsState>((set, get) => ({
   events: [],
@@ -91,7 +124,7 @@ export const useEventsStore = create<EventsState>((set, get) => ({
       if (error) throw error;
 
       const today = new Date().toISOString().split("T")[0];
-      const filtered = (data as EventWithDetails[]).filter((e) => !isEventExpired(e, today));
+      const filtered = (data as EventWithDetails[]).filter((e) => !isEventExpired(e, today) && !isHidden(e));
 
       set({ events: filtered, loading: false });
     } catch (err: any) {
@@ -102,12 +135,30 @@ export const useEventsStore = create<EventsState>((set, get) => ({
   fetchEvent: async (slug: string) => {
     const { data, error } = await supabase
       .from("events")
-      .select(EVENT_SELECT)
+      .select(EVENT_DETAIL_SELECT)
       .eq("slug", slug)
       .single();
 
     if (error) return null;
-    return data as EventWithDetails;
+    return data as unknown as EventWithDetails;
+  },
+
+  fetchEventById: async (eventId: string) => {
+    const { data, error } = await supabase.from("events").select(EVENT_SELECT).eq("event_id", eventId).maybeSingle();
+    if (error) return null;
+    return data as EventWithDetails | null;
+  },
+
+  fetchAttachedMeetups: async (parentEventId: string) => {
+    const { data, error } = await supabase
+      .from("events")
+      .select(EVENT_SELECT)
+      .eq("parent_event_id", parentEventId)
+      .is("cancelled_at", null)
+      .order("event_date", { ascending: true });
+    if (error) return [];
+    const today = dateLocal();
+    return (data as EventWithDetails[]).filter((e) => !isEventExpired(e, today));
   },
 
   joinEvent: async (eventId: string, profileId: string) => {
@@ -187,6 +238,7 @@ export function formatEventDate(event: EventWithDetails): string {
             weekday: "long",
             day: "numeric",
             month: "long",
+            ...(d.getFullYear() !== new Date().getFullYear() && { year: "numeric" }),
           }),
         );
       }

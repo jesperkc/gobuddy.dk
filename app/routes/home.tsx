@@ -5,11 +5,12 @@ import { DefaultLayout } from "../../src/components/AppShell";
 import { PageTitle } from "@/components/PageTitle";
 import { ProtectedRoute, type AuthedProps } from "../../src/components/ProtectedRoute";
 import { useUserProfileStore } from "../../src/store/userProfile";
-import { useEventsStore } from "../../src/store/events";
+import { isOfficial, useEventsStore } from "../../src/store/events";
 import { useActivityPostsStore } from "../../src/store/activityPosts";
 import { safeDate } from "../../src/lib/ssr-utils";
 import { supabase } from "../../src/lib/supabase";
-import { haversineDistance } from "../../src/lib/geo";
+import { SCORE_MEDIUM } from "@/lib/interestRelations";
+import { haversineDistance, NEARBY_RADIUS_KM } from "../../src/lib/geo";
 import { BuddyCard, type BuddyProfile, type RawBuddyRow, mapBuddyRow } from "../../src/components/BuddyCard";
 import { EventCard } from "../../src/components/EventCard";
 import { ActivityPostCard } from "../../src/components/ActivityPostCard";
@@ -28,7 +29,8 @@ import { onHi5Unsent, sendHi5 } from "@/lib/hi5";
 import { trackOnce } from "@/lib/track";
 import { toast } from "sonner";
 
-const NEARBY_RADIUS_KM = 50;
+/** Keeps concerts and matches from crowding out what other buddies arrange. */
+const MAX_OFFICIAL_EVENTS = 2;
 
 function HomePage({ user, profile }: AuthedProps) {
   const { loadProfile } = useUserProfileStore();
@@ -95,6 +97,30 @@ function HomePage({ user, profile }: AuthedProps) {
     if (!interestKey) return new Set<string>();
     return new Set(interestKey.split(","));
   }, [interestKey]);
+
+  // Interests close to mine: someone who plays football probably wants to know about
+  // a match too. Ones I have said no to are left out.
+  const [relatedInterestIds, setRelatedInterestIds] = useState<Set<string>>(new Set());
+  const nonInterestKey = (profile?.user_interests ?? [])
+    .filter((i) => i.is_non_interest)
+    .map((i) => i.interest_id)
+    .join(",");
+
+  useEffect(() => {
+    if (!interestKey) {
+      setRelatedInterestIds(new Set());
+      return;
+    }
+    let stale = false;
+    supabase.rpc("get_related_interests", { my_ids: interestKey.split(","), min_score: SCORE_MEDIUM }).then(({ data }) => {
+      if (stale) return;
+      const no = new Set(nonInterestKey.split(","));
+      setRelatedInterestIds(new Set(((data ?? []) as { related_id: string }[]).map((r) => r.related_id).filter((id) => !no.has(id))));
+    });
+    return () => {
+      stale = true;
+    };
+  }, [interestKey, nonInterestKey]);
 
   const myLat = profile?.latitude;
   const myLng = profile?.longitude;
@@ -179,17 +205,28 @@ function HomePage({ user, profile }: AuthedProps) {
     }
   }
 
-  // Sort events by distance, take 4 nearest
+  // Sort events by distance, take 4 nearest. Official events only count when they are
+  // nearby and match (or are close to) one of my interests, and take at most MAX_OFFICIAL_EVENTS of the spots.
   const nearestEvents = useMemo(() => {
-    if (myLat == null || myLng == null) return events.slice(0, 4);
-    return [...events]
-      .sort((a, b) => {
-        const distA = haversineDistance(myLat, myLng, a.latitude, a.longitude);
-        const distB = haversineDistance(myLat, myLng, b.latitude, b.longitude);
-        return distA - distB;
+    const withDistance = events.map((event) => ({
+      event,
+      distance: myLat == null || myLng == null ? null : haversineDistance(myLat, myLng, event.latitude, event.longitude),
+    }));
+    if (myLat != null && myLng != null) withDistance.sort((a, b) => a.distance! - b.distance!);
+
+    let officialCount = 0;
+    return withDistance
+      .filter(({ event, distance }) => {
+        if (!isOfficial(event)) return true;
+        const isNear = distance === null || distance <= NEARBY_RADIUS_KM;
+        const isRelevant = event.event_interests.some(
+          ({ interests: i }) => myInterestIds.has(i.interest_id) || relatedInterestIds.has(i.interest_id),
+        );
+        return isNear && isRelevant && ++officialCount <= MAX_OFFICIAL_EVENTS;
       })
-      .slice(0, 4);
-  }, [events, myLat, myLng]);
+      .slice(0, 4)
+      .map(({ event }) => event);
+  }, [events, myLat, myLng, myInterestIds, relatedInterestIds]);
 
   function getBuddyDistance(buddy: BuddyProfile): number | null {
     if (myLat == null || myLng == null || buddy.latitude == null || buddy.longitude == null) return null;

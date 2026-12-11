@@ -40,7 +40,7 @@ function formatDateSeparator(dateStr: string) {
 }
 
 export function ChatPopup() {
-  const { isOpen, buddyId, buddyName, closeChat } = useChatPopupStore();
+  const { isOpen, buddyId, buddyName, draft, closeChat } = useChatPopupStore();
   const { user } = useAuth();
   const [messages, setMessages] = useState<Message[]>([]);
   const [newMessage, setNewMessage] = useState("");
@@ -68,6 +68,11 @@ export function ChatPopup() {
       prevBuddyIdRef.current = buddyId;
     }
   }, [buddyId]);
+
+  // Start from the suggested text, if the opener gave one (runs after the reset above)
+  useEffect(() => {
+    if (buddyId && draft) setNewMessage(draft);
+  }, [buddyId, draft]);
 
   // Escape key closes chat (the proposal dialog handles its own Escape)
   useEffect(() => {

@@ -305,15 +305,25 @@ export type Database = {
           event_date: string | null
           event_id: string
           event_time: string | null
+          event_url: string | null
           event_weekdays: number[] | null
+          external_id: string | null
+          external_url: string | null
+          hidden_at: string | null
+          image_url: string | null
+          kind: string
           latitude: number
           longitude: number
           max_participants: number | null
+          parent_event_id: string | null
           place_name: string
           slug: string
+          source: string | null
+          starts_at: string | null
           time_of_day: string[] | null
           title: string
           updated_at: string
+          venue_name: string | null
         }
         Insert: {
           cancelled_at?: string | null
@@ -324,15 +334,25 @@ export type Database = {
           event_date?: string | null
           event_id?: string
           event_time?: string | null
+          event_url?: string | null
           event_weekdays?: number[] | null
+          external_id?: string | null
+          external_url?: string | null
+          hidden_at?: string | null
+          image_url?: string | null
+          kind?: string
           latitude: number
           longitude: number
           max_participants?: number | null
+          parent_event_id?: string | null
           place_name: string
           slug?: string
+          source?: string | null
+          starts_at?: string | null
           time_of_day?: string[] | null
           title: string
           updated_at?: string
+          venue_name?: string | null
         }
         Update: {
           cancelled_at?: string | null
@@ -343,15 +363,25 @@ export type Database = {
           event_date?: string | null
           event_id?: string
           event_time?: string | null
+          event_url?: string | null
           event_weekdays?: number[] | null
+          external_id?: string | null
+          external_url?: string | null
+          hidden_at?: string | null
+          image_url?: string | null
+          kind?: string
           latitude?: number
           longitude?: number
           max_participants?: number | null
+          parent_event_id?: string | null
           place_name?: string
           slug?: string
+          source?: string | null
+          starts_at?: string | null
           time_of_day?: string[] | null
           title?: string
           updated_at?: string
+          venue_name?: string | null
         }
         Relationships: [
           {
@@ -360,6 +390,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["profile_id"]
+          },
+          {
+            foreignKeyName: "events_parent_event_id_fkey"
+            columns: ["parent_event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["event_id"]
           },
         ]
       }
