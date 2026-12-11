@@ -1,15 +1,16 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { ArrowLeft, Calendar, MapPin, Users, AlertTriangle, Pencil, Ticket } from "lucide-react";
+import { ArrowLeft, Calendar, Check, MapPin, Users, AlertTriangle, Pencil, Ticket } from "lucide-react";
 import { toast } from "sonner";
 import { DefaultLayout } from "../../../../src/components/AppShell";
 import { ProtectedRoute, type AuthedProps } from "../../../../src/components/ProtectedRoute";
-import { useEventsStore, formatEventDate, isOfficial, type EventWithDetails } from "../../../../src/store/events";
+import { useEventsStore, formatEventDate, isOfficial, matchArtTeams, type EventWithDetails } from "../../../../src/store/events";
 import { Button } from "../../../../src/components/ui/button";
 import { Avatar, AvatarFallback } from "../../../../src/components/ui/avatar";
 import { Map } from "../../../../src/components/Map";
 import { Skeleton } from "../../../../src/components/ui/skeleton";
 import { InterestBadge } from "../../../../src/components/InterestBadge";
+import { MatchHero } from "../../../../src/components/MatchHero";
 import { OfficialEventDetail } from "../../../../src/components/OfficialEventDetail";
 import { requireVerifiedEmail } from "../../../../src/store/emailVerification";
 
@@ -68,6 +69,8 @@ function EventDetailPage({ user, profile }: AuthedProps) {
   // A two-person event with one seat left is a personal invitation (see sendProposal).
   const isInvitation = event.max_participants === 2 && !isCreator && !isParticipant && !isFull && event.date_type === "specific";
   const interests = event.event_interests.map((ei) => ei.interests);
+  const isOpen = !isCancelled && !isPast;
+  const teams = matchArtTeams(event);
 
   const handleJoin = async () => {
     if (!user) return;
@@ -112,22 +115,47 @@ function EventDetailPage({ user, profile }: AuthedProps) {
     setActionLoading(false);
   };
 
+  const backLink = (
+    <Link to="/activities" className="inline-flex items-center gap-1 text-sm text-gray-500 hover:text-gray-700 mb-4">
+      <ArrowLeft className="h-4 w-4" />
+      Alle aktiviteter
+    </Link>
+  );
+
   return (
     <DefaultLayout
+      hero={
+        teams && (
+          <MatchHero event={event} {...teams}>
+            {isOpen &&
+              (isParticipant ? (
+                <p className="flex shrink-0 items-center justify-center gap-2 rounded-full bg-white/95 px-6 py-2.5 font-medium text-green-800">
+                  <Check className="h-4 w-4" aria-hidden="true" />
+                  Du skal med
+                </p>
+              ) : (
+                <Button
+                  size="lg"
+                  className="h-12 shrink-0 bg-green-500 text-base font-semibold text-green-950 hover:bg-green-400"
+                  onClick={handleJoin}
+                  disabled={actionLoading}
+                >
+                  Jeg skal med
+                </Button>
+              ))}
+          </MatchHero>
+        )
+      }
       header={
         <div>
-          <Link
-            to="/activities"
-            className="inline-flex items-center gap-1 text-sm text-gray-500 hover:text-gray-700 mb-4"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            Alle aktiviteter
-          </Link>
+          {backLink}
           <h1 className="text-2xl font-bold text-gray-900">{event.title}</h1>
         </div>
       }
     >
       <div className="space-y-6">
+        {teams && backLink}
+
         {/* Status banners */}
         {isCancelled && (
           <div className="rounded-lg bg-red-50 border border-red-200 p-3 mb-4 flex items-center gap-2 text-red-700 text-sm">
@@ -151,7 +179,8 @@ function EventDetailPage({ user, profile }: AuthedProps) {
           <OfficialEventDetail
             event={event}
             profile={profile}
-            isOpen={!isCancelled && !isPast}
+            isOpen={isOpen}
+            hideJoin={!!teams}
             busy={actionLoading}
             onJoin={handleJoin}
             onLeave={handleLeave}

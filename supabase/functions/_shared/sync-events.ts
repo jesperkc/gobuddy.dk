@@ -4,7 +4,7 @@
 // and description are only touched as described in changesFor.
 
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.39.7";
-import { type EventSource, type ImportCandidate, type SourceContext, type Venue, VENUE_TBD } from "./event-sources.ts";
+import { type EventSource, type ImportCandidate, type ImportTeam, type SourceContext, type Venue, VENUE_TBD } from "./event-sources.ts";
 
 export const TBD_TEXT = "Den endelige dato og det endelige tidspunkt er ikke fastlagt endnu.";
 export const POSTPONED_TEXT = "Kampen er udsat. Vi opdaterer datoen, når den nye er kendt.";
@@ -25,6 +25,8 @@ interface ExistingEvent {
   venue_name: string | null;
   cancelled_at: string | null;
   competition: string | null;
+  home_team_id: number | null;
+  away_team_id: number | null;
 }
 
 const venueFields = (v: Venue) => ({
@@ -57,18 +59,22 @@ export function changesFor(c: ImportCandidate, existing: ExistingEvent): Record<
   if (existing.venue_name === VENUE_TBD && c.venue && c.venue.name !== VENUE_TBD) Object.assign(changes, venueFields(c.venue));
   // Only fill it in, so an admin can call it something else
   if (!existing.competition && c.competition) changes.competition = c.competition;
+  // Admins don't edit these. They change when a placeholder opponent becomes a real one.
+  if (c.teams && c.teams.home.id !== existing.home_team_id) changes.home_team_id = c.teams.home.id;
+  if (c.teams && c.teams.away.id !== existing.away_team_id) changes.away_team_id = c.teams.away.id;
   return changes;
 }
 
 export async function syncEvents(db: SupabaseClient, source: EventSource, ctx: SourceContext): Promise<SyncResult> {
   const { data, error } = await db
     .from("events")
-    .select("event_id, external_id, source_starts_at, description, venue_name, cancelled_at, competition")
+    .select("event_id, external_id, source_starts_at, description, venue_name, cancelled_at, competition, home_team_id, away_team_id")
     .eq("source", source.id);
   if (error) throw error;
   const existing = new Map((data as ExistingEvent[]).map((e) => [e.external_id, e]));
 
   const candidates = await source.fetch(ctx);
+  await saveTeams(db, ctx, candidates.flatMap((c) => (c.teams ? [c.teams.home, c.teams.away] : [])));
 
   let moved = 0;
   for (const c of candidates) {
@@ -86,6 +92,48 @@ export async function syncEvents(db: SupabaseClient, source: EventSource, ctx: S
   if (added.length > 0) await addEvents(db, source.id, added);
 
   return { added: added.length, moved, skipped: fresh.filter((c) => !c.venue).map((c) => c.title) };
+}
+
+const CREST_BUCKET = "event-images";
+
+/** Must run before the events are saved, since they refer to the teams. */
+async function saveTeams(db: SupabaseClient, ctx: SourceContext, all: ImportTeam[]): Promise<void> {
+  const teams = [...new Map(all.map((t) => [t.id, t])).values()];
+  if (teams.length === 0) return;
+
+  // Leaves crest_path and crest_hidden alone
+  const { data, error } = await db
+    .from("teams")
+    .upsert(teams.map(({ id, name, kind, color, country_code }) => ({ id, name, kind, color, country_code })))
+    .select("id, crest_path, crest_hidden");
+  if (error) throw error;
+
+  const needsCrest = new Set(data.filter((t) => !t.crest_path && !t.crest_hidden).map((t) => t.id));
+  for (const team of teams) {
+    if (!team.crest_url || !needsCrest.has(team.id)) continue;
+    try {
+      await copyCrest(db, ctx, team.id, team.crest_url);
+    } catch (err) {
+      // The match is fine without a crest, and the next run tries again
+      console.error(`Could not copy the crest of ${team.name}:`, err);
+    }
+  }
+}
+
+/** Copies a crest, unchanged, into our own storage, so users' browsers never contact the source. */
+async function copyCrest(db: SupabaseClient, ctx: SourceContext, teamId: number, url: string): Promise<void> {
+  const res = await ctx.fetch(url, { signal: AbortSignal.timeout(10_000) });
+  if (!res.ok) throw new Error(`${url} answered ${res.status}`);
+  const type = res.headers.get("content-type")?.split(";")[0];
+  if (type !== "image/png") throw new Error(`${url} is ${type}, not a PNG`);
+
+  const path = `crests/${teamId}.png`;
+  const { error: uploadError } = await db.storage
+    .from(CREST_BUCKET)
+    .upload(path, await res.arrayBuffer(), { contentType: type, cacheControl: "31536000", upsert: true });
+  if (uploadError) throw uploadError;
+  const { error } = await db.from("teams").update({ crest_path: path }).eq("id", teamId);
+  if (error) throw error;
 }
 
 async function addEvents(db: SupabaseClient, sourceId: string, candidates: ImportCandidate[]): Promise<void> {
@@ -118,6 +166,8 @@ async function addEvents(db: SupabaseClient, sourceId: string, candidates: Impor
         ...venueFields(c.venue!),
         nationwide: c.nationwide,
         competition: c.competition,
+        home_team_id: c.teams?.home.id ?? null,
+        away_team_id: c.teams?.away.id ?? null,
         starts_at: c.starts_at,
         source_starts_at: c.starts_at,
       })),

@@ -20,12 +20,14 @@ interface OfficialEventDetailProps {
   /** Upcoming and not cancelled, so joining makes sense. */
   isOpen: boolean;
   busy: boolean;
+  /** The page already shows a join button, so only show how to undo it. */
+  hideJoin?: boolean;
   onJoin: () => void;
   onLeave: () => void;
 }
 
 /** Event page body for a concert, match, etc. The point is finding someone to go with, not selling tickets. */
-export function OfficialEventDetail({ event, profile, isOpen, busy, onJoin, onLeave }: OfficialEventDetailProps) {
+export function OfficialEventDetail({ event, profile, isOpen, busy, hideJoin = false, onJoin, onLeave }: OfficialEventDetailProps) {
   const { isAdmin } = useAuth();
   const { fetchAttachedMeetups } = useEventsStore();
   const openChat = useChatPopupStore((s) => s.openChat);
@@ -236,9 +238,11 @@ export function OfficialEventDetail({ event, profile, isOpen, busy, onJoin, onLe
                   </Button>
                 </div>
               ) : (
-                <Button variant="dark" size="lg" className="w-full" onClick={onJoin} disabled={busy}>
-                  Jeg skal med
-                </Button>
+                !hideJoin && (
+                  <Button variant="dark" size="lg" className="w-full" onClick={onJoin} disabled={busy}>
+                    Jeg skal med
+                  </Button>
+                )
               )}
               {event.external_url && (
                 <>
