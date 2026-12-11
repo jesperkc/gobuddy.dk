@@ -2,8 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { PageTitle } from "@/components/PageTitle";
 import { DefaultLayout } from "@/components/AppShell";
 import { ProtectedRoute, type AuthedProps } from "@/components/ProtectedRoute";
-import { ActivitiesEmpty, ActivitiesSkeleton, CreateActivityButton, MeetupGrid, OfficialEventsSection } from "@/components/ActivityLists";
-import { SectionHeader } from "@/components/SectionHeader";
+import { ActivitiesEmpty, ActivitiesSkeleton, CreateActivityButton, MeetupsPreview, OfficialEventsPreview } from "@/components/ActivityLists";
 import { useActivities } from "@/lib/useActivities";
 
 function EventsPage(props: AuthedProps) {
@@ -13,18 +12,18 @@ function EventsPage(props: AuthedProps) {
   return (
     <DefaultLayout
       header={
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-4">
           <div>
             <PageTitle>Aktiviteter</PageTitle>
             <p className="text-gray-500 mt-1">
-              Find og deltag i aktiviteter med andre buddies
+              Se, hvad dine buddies laver, og find store begivenheder at tage til sammen
             </p>
           </div>
           <CreateActivityButton />
         </div>
       }
     >
-      <div className="space-y-6">
+      <div className="space-y-10">
         {loading && <ActivitiesSkeleton />}
 
         {error && <p className="text-red-600 text-sm">{error}</p>}
@@ -33,14 +32,9 @@ function EventsPage(props: AuthedProps) {
           <ActivitiesEmpty title="Ingen aktiviteter endnu" hint="Vær den første til at oprette en!" />
         )}
 
-        {!loading && officialReady && official.length > 0 && <OfficialEventsSection activities={activities} linkToPage />}
+        {!loading && (meetups.length > 0 || official.length > 0) && <MeetupsPreview activities={activities} />}
 
-        {!loading && meetups.length > 0 && (
-          <section>
-            <SectionHeader title="Aktiviteter fra buddies" to="/activities/buddies" />
-            <MeetupGrid activities={activities} />
-          </section>
-        )}
+        {!loading && officialReady && official.length > 0 && <OfficialEventsPreview activities={activities} />}
       </div>
     </DefaultLayout>
   );

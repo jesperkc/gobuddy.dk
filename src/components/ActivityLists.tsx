@@ -7,34 +7,33 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { NEARBY_RADIUS_KM } from "@/lib/geo";
 import type { Activities } from "@/lib/useActivities";
+import type { EventWithDetails } from "@/store/events";
+
+/** How many of each kind the landing page shows. */
+const PREVIEW_MEETUPS = 4;
+const PREVIEW_OFFICIAL = 3;
+
+function OfficialEventGrid({ events, getDistance }: { events: EventWithDetails[]; getDistance: Activities["getDistance"] }) {
+  if (events.length === 0) {
+    return <p className="text-gray-500">Der er ingen store begivenheder inden for {NEARBY_RADIUS_KM} km, der passer til dine interesser, lige nu.</p>;
+  }
+  return (
+    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {events.map((event, i) => (
+        <EventCard key={event.event_id} event={event} distanceKm={getDistance(event)} index={i} />
+      ))}
+    </div>
+  );
+}
 
 /** Big official events: the ones for me, with a button to show all of them. */
-export function OfficialEventsSection({
-  activities: { official, myOfficial, getDistance },
-  linkToPage = false,
-}: {
-  activities: Activities;
-  /** Link the heading to /activities/official. */
-  linkToPage?: boolean;
-}) {
+export function OfficialEventsSection({ activities: { official, myOfficial, getDistance } }: { activities: Activities }) {
   const [showAll, setShowAll] = useState(false);
-  const visible = showAll ? official : myOfficial;
 
   return (
-    <section className="pb-4">
-      <SectionHeader
-        title={showAll ? "Alle store begivenheder" : "Store begivenheder for dig"}
-        to={linkToPage ? "/activities/official" : undefined}
-      />
-      {visible.length > 0 ? (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {visible.map((event, i) => (
-            <EventCard key={event.event_id} event={event} distanceKm={getDistance(event)} index={i} />
-          ))}
-        </div>
-      ) : (
-        <p className="text-gray-500">Der er ingen store begivenheder inden for {NEARBY_RADIUS_KM} km, der passer til dine interesser, lige nu.</p>
-      )}
+    <section>
+      <SectionHeader title={showAll ? "Alle store begivenheder" : "Store begivenheder for dig"} />
+      <OfficialEventGrid events={showAll ? official : myOfficial} getDistance={getDistance} />
       {myOfficial.length < official.length && (
         <Button variant="outline" className="mt-4" onClick={() => setShowAll((v) => !v)}>
           {showAll ? "Vis kun dem for mig" : `Vis alle (${official.length})`}
@@ -44,13 +43,23 @@ export function OfficialEventsSection({
   );
 }
 
+/** The next few big events for me, with a link to the rest. */
+export function OfficialEventsPreview({ activities: { myOfficial, getDistance } }: { activities: Activities }) {
+  return (
+    <section>
+      <SectionHeader title="Store begivenheder for dig" to="/activities/official" />
+      <OfficialEventGrid events={myOfficial.slice(0, PREVIEW_OFFICIAL)} getDistance={getDistance} />
+    </section>
+  );
+}
+
 /** Activities made by buddies. */
-export function MeetupGrid({ activities: { official, meetups, getDistance } }: { activities: Activities }) {
+export function MeetupGrid({ activities: { official, meetups, getDistance }, events = meetups }: { activities: Activities; events?: EventWithDetails[] }) {
   const titleById = new Map(official.map((e) => [e.event_id, e.title]));
 
   return (
     <div className="grid gap-4 sm:grid-cols-2">
-      {meetups.map((event, i) => (
+      {events.map((event, i) => (
         <EventCard
           key={event.event_id}
           event={event}
@@ -60,6 +69,24 @@ export function MeetupGrid({ activities: { official, meetups, getDistance } }: {
         />
       ))}
     </div>
+  );
+}
+
+/** The buddy activities closest to me, with a link to the rest. */
+export function MeetupsPreview({ activities }: { activities: Activities }) {
+  const { meetups, getDistance } = activities;
+  // Without a position every distance is 0, which keeps the newest first.
+  const nearest = [...meetups].sort((a, b) => (getDistance(a) ?? 0) - (getDistance(b) ?? 0)).slice(0, PREVIEW_MEETUPS);
+
+  return (
+    <section>
+      <SectionHeader title="Aktiviteter fra buddies" to="/activities/buddies" />
+      {nearest.length > 0 ? (
+        <MeetupGrid activities={activities} events={nearest} />
+      ) : (
+        <p className="text-gray-500">Ingen aktiviteter fra buddies endnu. Vær den første til at oprette en!</p>
+      )}
+    </section>
   );
 }
 
