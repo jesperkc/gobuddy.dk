@@ -69,7 +69,7 @@ const NO_POSITION = { latitude: 0, longitude: 0 };
 
 // ---------------------------------------------------------------------------
 // Danish football via Highlightly (https://highlightly.net/football-api/documentation/):
-// every match in Superligaen and Kvindeligaen, and every match of the men's and
+// every match in Superligaen and A-Ligaen (women's top league, called Kvindeligaen until 2025), and every match of the men's and
 // the women's national team, also abroad. Each query has its own interest, so
 // people can follow only what they care about.
 // Needs the HIGHLIGHTLY_KEY secret. The free plan allows 100 requests a day; a
@@ -77,7 +77,8 @@ const NO_POSITION = { latitude: 0, longitude: 0 };
 // abroad and one per upcoming women's national team match.
 
 const SUPERLIGA_ID = 102053;
-const KVINDELIGA_ID = 543722;
+/** Highlightly still calls it "Kvindeliga". */
+const A_LIGA_ID = 543722;
 const DENMARK_ID = 18655;
 const DENMARK_WOMEN_ID = 1514713;
 /** World Cup and Euro finals: "home" team says nothing about where the match is played. */
@@ -85,7 +86,7 @@ const FINALS_LEAGUE_IDS = [1635, 4188, 7592, 633077];
 /** Danish names by Highlightly league id. Others keep the name Highlightly uses. */
 const COMPETITIONS: Record<number, string> = {
   [SUPERLIGA_ID]: "Superliga",
-  [KVINDELIGA_ID]: "Kvindeligaen",
+  [A_LIGA_ID]: "A-Liga",
   1635: "VM",
   4188: "EM",
   5039: "Nations League",
@@ -104,7 +105,7 @@ const PAGE_SIZE = 100;
 const MAX_PAGES = 3;
 /**
  * This many Superliga matches at the same moment is a placeholder, not a schedule.
- * Not used for Kvindeligaen: its rounds often really are played at the same time.
+ * Not used for A-Ligaen: its rounds often really are played at the same time.
  */
 const PLACEHOLDER_MATCHES = 4;
 
@@ -156,7 +157,7 @@ const CLUBS: Record<number, Club & { color: string; stadium: Venue }> = {
   1764907: { name: "Silkeborg IF", color: "#00aae6", stadium: { name: "JYSK Park", place: "Silkeborg", latitude: 56.18418, longitude: 9.57515 } },
 };
 
-// Kvindeligaen, keyed by Highlightly team id like CLUBS. The women's teams have
+// A-Ligaen, keyed by Highlightly team id like CLUBS. The women's teams have
 // their own ids, and many play at other grounds than the club's men's team.
 // Grounds from DBU's team list for the 2025 Kvindeliga (Spillested), positions from OpenStreetMap.
 // Highlightly has no crests for these teams.
@@ -256,7 +257,7 @@ interface NationalQuery {
 
 const LEAGUES: LeagueQuery[] = [
   { leagueId: SUPERLIGA_ID, clubs: CLUBS, interest: "superligaen", placeholders: true },
-  { leagueId: KVINDELIGA_ID, clubs: WOMEN_CLUBS, interest: "kvindeligaen", placeholders: false },
+  { leagueId: A_LIGA_ID, clubs: WOMEN_CLUBS, interest: "a-ligaen", placeholders: false },
 ];
 
 const NATIONAL_TEAMS: NationalQuery[] = [

@@ -6,13 +6,13 @@
 insert into public.interests (interest_da, interest_en, slug, icon, category)
 values
   ('Superligaen', 'Superliga', 'superligaen', 'football', 'oplevelser'),
-  ('Kvindeligaen', 'Women''s football league', 'kvindeligaen', 'football', 'oplevelser'),
+  ('A-Ligaen', 'A-Liga (women''s football league)', 'a-ligaen', 'football', 'oplevelser'),
   ('Herre fodboldlandsholdet', 'Men''s national football team', 'herre-fodboldlandsholdet', 'football', 'oplevelser'),
   ('Kvinde fodboldlandsholdet', 'Women''s national football team', 'kvinde-fodboldlandsholdet', 'football', 'oplevelser')
 on conflict (slug) do nothing;
 
 -- Everyone who had Fodboldkampe gets the three that cover the matches they saw before.
--- Kvindeligaen is new, so it is left for them to pick (Jesper, 2026-12-11).
+-- A-Ligaen (women's league) is new, so it is left for them to pick (Jesper, 2026-12-11).
 -- A "no thanks" to Fodboldkampe becomes a "no thanks" to the three.
 insert into public.user_interests (profile_id, interest_id, description, is_non_interest)
 select ui.profile_id, n.interest_id, ui.description, ui.is_non_interest
@@ -37,7 +37,7 @@ join public.interests n on n.slug = any (
     when e.source = 'highlightly' and 18655 in (e.home_team_id, e.away_team_id) then array['herre-fodboldlandsholdet']
     when e.source = 'highlightly' and e.competition = 'Superliga' then array['superligaen']
     when e.source = 'highlightly' then array['herre-fodboldlandsholdet']
-    else array['superligaen', 'kvindeligaen', 'herre-fodboldlandsholdet', 'kvinde-fodboldlandsholdet']
+    else array['superligaen', 'a-ligaen', 'herre-fodboldlandsholdet', 'kvinde-fodboldlandsholdet']
   end
 )
 on conflict (event_id, interest_id) do nothing;
@@ -47,14 +47,14 @@ insert into public.interest_relations (interest_id_a, interest_id_b, score, sour
 select least(a.interest_id, b.interest_id), greatest(a.interest_id, b.interest_id), 0.7, 'manual'
 from public.interests a, public.interests b
 where a.slug = 'fodbold'
-  and b.slug in ('superligaen', 'kvindeligaen', 'herre-fodboldlandsholdet', 'kvinde-fodboldlandsholdet')
+  and b.slug in ('superligaen', 'a-ligaen', 'herre-fodboldlandsholdet', 'kvinde-fodboldlandsholdet')
 on conflict (interest_id_a, interest_id_b) do nothing;
 
 -- A Superliga fan is shown national team matches as related, and so on.
 insert into public.interest_relations (interest_id_a, interest_id_b, score, source)
 select a.interest_id, b.interest_id, 0.6, 'manual'
 from public.interests a, public.interests b
-where a.slug in ('superligaen', 'kvindeligaen', 'herre-fodboldlandsholdet', 'kvinde-fodboldlandsholdet')
-  and b.slug in ('superligaen', 'kvindeligaen', 'herre-fodboldlandsholdet', 'kvinde-fodboldlandsholdet')
+where a.slug in ('superligaen', 'a-ligaen', 'herre-fodboldlandsholdet', 'kvinde-fodboldlandsholdet')
+  and b.slug in ('superligaen', 'a-ligaen', 'herre-fodboldlandsholdet', 'kvinde-fodboldlandsholdet')
   and a.interest_id < b.interest_id
 on conflict (interest_id_a, interest_id_b) do nothing;

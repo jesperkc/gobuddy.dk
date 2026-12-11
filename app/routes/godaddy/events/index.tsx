@@ -163,7 +163,7 @@ const OfficialEvents = () => {
 
         <div className="text-sm text-gray-500">
           <p>
-            Kampe i Superligaen og Kvindeligaen og landskampe for herrer og kvinder hentes automatisk hver morgen.{" "}
+            Kampe i Superligaen og A-Ligaen og landskampe for herrer og kvinder hentes automatisk hver morgen.{" "}
             {lastImport
               ? `Senest ${new Date(lastImport.ran_at).toLocaleString("da-DK", { dateStyle: "long", timeStyle: "short" })}: ${lastImport.added} nye, ${lastImport.moved} flyttet.`
               : "De er ikke hentet endnu."}

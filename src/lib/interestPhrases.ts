@@ -5,6 +5,7 @@
  * generic wording (see bioTemplate.ts), so new interests never break the text.
  */
 export const INTEREST_PHRASES: Record<string, { like: string; invite: string }> = {
+  "a-ligaen": { like: "se kampe i A-Ligaen", invite: "se en kamp i A-Ligaen en dag" },
   badminton: { like: "spille badminton", invite: "spille en gang badminton" },
   bordtennis: { like: "spille bordtennis", invite: "spille en gang bordtennis" },
   bowling: { like: "bowle", invite: "bowle en aften" },
@@ -28,7 +29,6 @@ export const INTEREST_PHRASES: Record<string, { like: string; invite: string }> 
   klatring: { like: "klatre", invite: "klatre sammen en dag" },
   koncerter: { like: "gå til koncerter", invite: "tage til koncert en aften" },
   "kvinde fodboldlandsholdet": { like: "følge kvindelandsholdet i fodbold", invite: "se en landskamp en dag" },
-  kvindeligaen: { like: "se kampe i Kvindeligaen", invite: "se en kamp i Kvindeligaen en dag" },
   langrend: { like: "gå på langrend", invite: "gå en langrendstur en dag" },
   løb: { like: "løbe", invite: "løbe en tur en dag" },
   mountainbiking: { like: "køre mountainbike", invite: "køre en tur en dag" },
