@@ -1,7 +1,7 @@
 import type React from "react";
 import { Link } from "@tanstack/react-router";
-import { Calendar, ExternalLink, MapPin, Ticket, Users } from "lucide-react";
-import { type EventWithDetails, formatEventDate } from "@/store/events";
+import { Calendar, ExternalLink, MapPin, Ticket, Trophy, Users } from "lucide-react";
+import { type EventWithDetails, formatEventDate, hasPosition, VENUE_TBD } from "@/store/events";
 import { formatDistance } from "@/lib/geo";
 import { cn } from "@/lib/utils";
 import { InterestBadge } from "@/components/InterestBadge";
@@ -62,14 +62,20 @@ export function OfficialEventCard({ event, distanceKm, index = 0 }: OfficialEven
         </h3>
 
         <div className="flex flex-col gap-1.5 text-sm text-gray-500 mb-3">
+          {event.competition && (
+            <span className="flex items-center gap-1.5">
+              <Trophy className="h-4 w-4 shrink-0" />
+              {event.competition}
+            </span>
+          )}
           <span className="flex items-center gap-1.5">
             <Calendar className="h-4 w-4 shrink-0" />
             <span className="first-letter:capitalize">{formatEventDate(event)}</span>
           </span>
           <span className="flex items-center gap-1.5">
             <MapPin className="h-4 w-4 shrink-0" />
-            {event.venue_name}
-            {distanceKm != null && <span className="text-gray-400">· {formatDistance(distanceKm)}</span>}
+            {event.venue_name === VENUE_TBD ? event.place_name : event.venue_name}
+            {hasPosition(event) && distanceKm != null && <span className="text-gray-400">· {formatDistance(distanceKm)}</span>}
           </span>
           <span className="flex items-center gap-1.5">
             <Users className="h-4 w-4 shrink-0" />

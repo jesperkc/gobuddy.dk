@@ -10,7 +10,7 @@ import { useActivityPostsStore } from "../../src/store/activityPosts";
 import { safeDate } from "../../src/lib/ssr-utils";
 import { supabase } from "../../src/lib/supabase";
 import { SCORE_MEDIUM } from "@/lib/interestRelations";
-import { haversineDistance, NEARBY_RADIUS_KM } from "../../src/lib/geo";
+import { haversineDistance, isWithinReach, NEARBY_RADIUS_KM } from "../../src/lib/geo";
 import { BuddyCard, type BuddyProfile, type RawBuddyRow, mapBuddyRow } from "../../src/components/BuddyCard";
 import { EventCard } from "../../src/components/EventCard";
 import { ActivityPostCard } from "../../src/components/ActivityPostCard";
@@ -218,7 +218,7 @@ function HomePage({ user, profile }: AuthedProps) {
     return withDistance
       .filter(({ event, distance }) => {
         if (!isOfficial(event)) return true;
-        const isNear = distance === null || distance <= NEARBY_RADIUS_KM;
+        const isNear = isWithinReach(event, distance);
         const isRelevant = event.event_interests.some(
           ({ interests: i }) => myInterestIds.has(i.interest_id) || relatedInterestIds.has(i.interest_id),
         );

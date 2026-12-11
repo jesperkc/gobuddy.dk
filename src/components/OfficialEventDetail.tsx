@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { Calendar, Check, ExternalLink, MapPin, MessageCircle, Plus, Users } from "lucide-react";
+import { Calendar, Check, ExternalLink, MapPin, MessageCircle, Plus, Trophy, Users } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -9,7 +9,7 @@ import { EventCard } from "@/components/EventCard";
 import { InterestBadge } from "@/components/InterestBadge";
 import { Map } from "@/components/Map";
 import { ExternalEventLink, OfficialBadge } from "@/components/OfficialEventCard";
-import { type EventWithDetails, formatEventDate, isHidden, useEventsStore } from "@/store/events";
+import { type EventWithDetails, formatEventDate, hasPosition, isHidden, useEventsStore } from "@/store/events";
 import { useChatPopupStore } from "@/store/chatPopup";
 import { requireVerifiedEmail, useEmailVerificationStore } from "@/store/emailVerification";
 import type { UserProfile } from "@/store/userProfile";
@@ -188,6 +188,15 @@ export function OfficialEventDetail({ event, profile, isOpen, busy, onJoin, onLe
         <div className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm sm:p-6 lg:sticky lg:top-24">
           <OfficialBadge className="mb-4" />
           <dl className="space-y-3 text-gray-700">
+            {event.competition && (
+              <div className="flex gap-2.5">
+                <dt>
+                  <Trophy className="h-5 w-5 text-gray-400" aria-hidden="true" />
+                  <span className="sr-only">Turnering</span>
+                </dt>
+                <dd>{event.competition}</dd>
+              </div>
+            )}
             <div className="flex gap-2.5">
               <dt>
                 <Calendar className="h-5 w-5 text-gray-400" aria-hidden="true" />
@@ -245,9 +254,11 @@ export function OfficialEventDetail({ event, profile, isOpen, busy, onJoin, onLe
             </div>
           )}
 
-          <div className="isolate mt-5 h-44 overflow-hidden rounded-xl border border-gray-100">
-            <Map coords={{ lat: event.latitude, lng: event.longitude }} />
-          </div>
+          {hasPosition(event) && (
+            <div className="isolate mt-5 h-44 overflow-hidden rounded-xl border border-gray-100">
+              <Map coords={{ lat: event.latitude, lng: event.longitude }} />
+            </div>
+          )}
 
           {isAdmin && (
             <Link

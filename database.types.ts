@@ -232,6 +232,30 @@ export type Database = {
         }
         Relationships: []
       }
+      event_imports: {
+        Row: {
+          added: number
+          moved: number
+          problem: string | null
+          ran_at: string
+          source: string
+        }
+        Insert: {
+          added?: number
+          moved?: number
+          problem?: string | null
+          ran_at?: string
+          source: string
+        }
+        Update: {
+          added?: number
+          moved?: number
+          problem?: string | null
+          ran_at?: string
+          source?: string
+        }
+        Relationships: []
+      }
       event_interests: {
         Row: {
           event_id: string
@@ -298,6 +322,7 @@ export type Database = {
       events: {
         Row: {
           cancelled_at: string | null
+          competition: string | null
           created_at: string
           creator_id: string
           date_type: string
@@ -315,10 +340,12 @@ export type Database = {
           latitude: number
           longitude: number
           max_participants: number | null
+          nationwide: boolean
           parent_event_id: string | null
           place_name: string
           slug: string
           source: string | null
+          source_starts_at: string | null
           starts_at: string | null
           time_of_day: string[] | null
           title: string
@@ -327,6 +354,7 @@ export type Database = {
         }
         Insert: {
           cancelled_at?: string | null
+          competition?: string | null
           created_at?: string
           creator_id: string
           date_type?: string
@@ -344,10 +372,12 @@ export type Database = {
           latitude: number
           longitude: number
           max_participants?: number | null
+          nationwide?: boolean
           parent_event_id?: string | null
           place_name: string
           slug?: string
           source?: string | null
+          source_starts_at?: string | null
           starts_at?: string | null
           time_of_day?: string[] | null
           title: string
@@ -356,6 +386,7 @@ export type Database = {
         }
         Update: {
           cancelled_at?: string | null
+          competition?: string | null
           created_at?: string
           creator_id?: string
           date_type?: string
@@ -373,10 +404,12 @@ export type Database = {
           latitude?: number
           longitude?: number
           max_participants?: number | null
+          nationwide?: boolean
           parent_event_id?: string | null
           place_name?: string
           slug?: string
           source?: string | null
+          source_starts_at?: string | null
           starts_at?: string | null
           time_of_day?: string[] | null
           title?: string
@@ -925,6 +958,7 @@ export type Database = {
       }
       is_admin: { Args: never; Returns: boolean }
       is_email_verified: { Args: never; Returns: boolean }
+      is_import_secret: { Args: { candidate: string }; Returns: boolean }
       mark_chat_read: { Args: { p_buddy_id: string }; Returns: undefined }
       mark_email_verified: { Args: never; Returns: string }
       unsend_message: {

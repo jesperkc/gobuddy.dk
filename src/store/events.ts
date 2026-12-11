@@ -22,6 +22,10 @@ export interface EventWithDetails {
   image_url: string | null;
   /** Set when an admin has hidden the event from users. */
   hidden_at: string | null;
+  /** Shown to everyone, not only to people nearby. */
+  nationwide: boolean;
+  /** League or tournament. Only matches have one. */
+  competition: string | null;
   creator_id: string;
   slug: string;
   title: string;
@@ -101,6 +105,12 @@ interface EventsState {
 export function isEventExpired(event: EventWithDetails, today: string): boolean {
   return event.date_type === "specific" && !!event.event_date && event.event_date < today;
 }
+
+/** Venue name of imported events until the stadium is announced. Also in supabase/functions/_shared/event-sources.ts. */
+export const VENUE_TBD = "Stadion ikke offentliggjort";
+
+/** Imported matches abroad have no position and are stored at 0, 0. */
+export const hasPosition = (event: Pick<EventWithDetails, "latitude" | "longitude">) => event.latitude !== 0 || event.longitude !== 0;
 
 export const isOfficial = (event: Pick<EventWithDetails, "kind">) => event.kind === "official";
 

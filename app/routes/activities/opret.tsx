@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { DefaultLayout } from "../../../src/components/AppShell";
 import { ProtectedRoute, type AuthedProps } from "../../../src/components/ProtectedRoute";
 import { EventForm, type EventFormData, type InterestOption } from "../../../src/components/EventForm";
-import { useEventsStore, isOfficial, type EventWithDetails } from "../../../src/store/events";
+import { useEventsStore, hasPosition, isOfficial, type EventWithDetails } from "../../../src/store/events";
 import { Skeleton } from "../../../src/components/ui/skeleton";
 import { supabase } from "../../../src/lib/supabase";
 import { requireVerifiedEmail } from "../../../src/store/emailVerification";
@@ -115,7 +115,7 @@ function CreateEventPage({ user }: AuthedProps) {
             <p className="text-gray-700">
               I forbindelse med <span className="font-medium text-gray-900">{parent.title}</span>
             </p>
-            <p className="text-sm text-gray-500">Vi har udfyldt dag og sted. Ret dem, hvis I mødes et andet sted.</p>
+            <p className="text-sm text-gray-500">{hasPosition(parent) ? "Vi har udfyldt dag og sted. Ret dem, hvis I mødes et andet sted." : "Vi har udfyldt dagen. Vælg, hvor I mødes."}</p>
           </div>
         )}
         {parent === undefined ? (
@@ -130,9 +130,14 @@ function CreateEventPage({ user }: AuthedProps) {
                 ? {
                     title: "",
                     description: "",
-                    placeName: parent.venue_name ?? parent.place_name,
-                    latitude: parent.latitude,
-                    longitude: parent.longitude,
+                    // A match abroad has no position, so the place must be picked
+                    ...(hasPosition(parent)
+                      ? {
+                          placeName: parent.venue_name ?? parent.place_name,
+                          latitude: parent.latitude,
+                          longitude: parent.longitude,
+                        }
+                      : { placeName: "" }),
                     dateType: "specific",
                     eventDate: parent.event_date ?? "",
                     eventWeekdays: [],

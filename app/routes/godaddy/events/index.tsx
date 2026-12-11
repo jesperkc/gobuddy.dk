@@ -1,6 +1,7 @@
+import type { Tables } from "database.types";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useCallback, useEffect, useState } from "react";
-import { CalendarDays, Eye, EyeOff, Plus } from "lucide-react";
+import { CalendarDays, Download, Eye, EyeOff, Plus } from "lucide-react";
 import { toast } from "sonner";
 import { AdminShell } from "@/components/AdminShell";
 import { Button } from "@/components/ui/button";
@@ -60,6 +61,7 @@ function EventRow({ event, onChange }: { event: Row; onChange: () => void }) {
         </div>
         <p className="text-sm text-gray-500 first-letter:capitalize">
           {formatEventDate(event)} · {event.venue_name}
+          {event.competition && ` · ${event.competition}`}
         </p>
         <p className="text-sm text-gray-500">{going} tilmeldt</p>
       </div>
@@ -99,16 +101,34 @@ function EventRow({ event, onChange }: { event: Row; onChange: () => void }) {
 const OfficialEvents = () => {
   const [events, setEvents] = useState<Row[] | null>(null);
   const [failed, setFailed] = useState(false);
+  const [lastImport, setLastImport] = useState<Tables<"event_imports"> | null>(null);
+  const [importing, setImporting] = useState(false);
 
   const load = useCallback(async () => {
-    const { data, error } = await supabase
-      .from("events")
-      .select("*, event_participants (profile_id)")
-      .eq("kind", "official")
-      .order("starts_at", { ascending: true });
+    const [{ data, error }, { data: lastRun }] = await Promise.all([
+      supabase
+        .from("events")
+        .select("*, event_participants (profile_id)")
+        .eq("kind", "official")
+        .order("starts_at", { ascending: true }),
+      supabase.from("event_imports").select("*").eq("source", "football").maybeSingle(),
+    ]);
     setFailed(!!error);
     setEvents((data as unknown as Row[]) ?? []);
+    setLastImport(lastRun);
   }, []);
+
+  const importNow = async () => {
+    setImporting(true);
+    const { data, error } = await supabase.functions.invoke<{ added: number; moved: number }>("import-events", {
+      body: { source: "football" },
+    });
+    // What went wrong is saved with the run, so load() shows it
+    if (error || !data) toast.error("Kunne ikke hente kampene");
+    else toast.success(`${data.added} nye kampe, ${data.moved} flyttet`);
+    await load();
+    setImporting(false);
+  };
 
   useEffect(() => {
     load();
@@ -123,12 +143,28 @@ const OfficialEvents = () => {
       <div className="space-y-8">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <p className="max-w-xl text-gray-600">Koncerter, kampe og andre store begivenheder, som brugerne kan melde sig til og finde en at følges med.</p>
-          <Button variant="dark" asChild>
-            <Link to="/godaddy/events/create">
-              <Plus />
-              Opret begivenhed
-            </Link>
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button variant="outline" disabled={importing} onClick={importNow}>
+              <Download />
+              {importing ? "Henter kampe..." : "Hent kampe nu"}
+            </Button>
+            <Button variant="dark" asChild>
+              <Link to="/godaddy/events/create">
+                <Plus />
+                Opret begivenhed
+              </Link>
+            </Button>
+          </div>
+        </div>
+
+        <div className="text-sm text-gray-500">
+          <p>
+            Superliga-kampe og landskampe hentes automatisk hver morgen.{" "}
+            {lastImport
+              ? `Senest ${new Date(lastImport.ran_at).toLocaleString("da-DK", { dateStyle: "long", timeStyle: "short" })}: ${lastImport.added} nye, ${lastImport.moved} flyttet.`
+              : "De er ikke hentet endnu."}
+          </p>
+          {lastImport?.problem && <p className="text-red-700">{lastImport.problem}</p>}
         </div>
 
         {events === null && <Skeleton className="h-64 rounded-2xl" />}

@@ -15,7 +15,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { deleteEventImage, uploadEventImage } from "@/lib/eventImages";
 import { danishTimeToIso, dateLocal } from "@/lib/localDate";
 import { supabase } from "@/lib/supabase";
-import type { EventWithDetails } from "@/store/events";
+import { type EventWithDetails, hasPosition } from "@/store/events";
 
 /** Create (no `event`) or edit an official event. Visible to users unless it is switched off here or in the list. */
 export function OfficialEventForm({ event }: { event?: EventWithDetails }) {
@@ -28,9 +28,10 @@ export function OfficialEventForm({ event }: { event?: EventWithDetails }) {
   const [placeName, setPlaceName] = useState(event?.place_name ?? "");
   const [venueName, setVenueName] = useState(event?.venue_name ?? "");
   const [venueTouched, setVenueTouched] = useState(!!event);
-  const [coordinates, setCoordinates] = useState(event ? { lat: event.latitude, lng: event.longitude } : undefined);
+  const [coordinates, setCoordinates] = useState(event && hasPosition(event) ? { lat: event.latitude, lng: event.longitude } : undefined);
   const [date, setDate] = useState(event?.event_date ?? "");
   const [time, setTime] = useState(event?.event_time?.slice(0, 5) ?? "");
+  const [competition, setCompetition] = useState(event?.competition ?? "");
   const [eventUrl, setEventUrl] = useState(event?.event_url ?? "");
   const [ticketUrl, setTicketUrl] = useState(event?.external_url ?? "");
   const [imageFile, setImageFile] = useState<File | null>(null);
@@ -40,6 +41,7 @@ export function OfficialEventForm({ event }: { event?: EventWithDetails }) {
   );
   const [interests, setInterests] = useState<InterestOption[]>([]);
   const [interestSearch, setInterestSearch] = useState("");
+  const [nationwide, setNationwide] = useState(!!event?.nationwide);
   const [visible, setVisible] = useState(!event?.hidden_at);
   const [saving, setSaving] = useState(false);
 
@@ -72,7 +74,9 @@ export function OfficialEventForm({ event }: { event?: EventWithDetails }) {
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!user) return;
-    if (!coordinates) {
+    // An imported match abroad may be saved without a position, as it came
+    const position = coordinates ?? (event && !hasPosition(event) ? { lat: 0, lng: 0 } : null);
+    if (!position) {
       toast.error("Vælg stedet fra listen, så det kan vises på kortet");
       return;
     }
@@ -85,13 +89,15 @@ export function OfficialEventForm({ event }: { event?: EventWithDetails }) {
         description: description.trim() || null,
         place_name: placeName.trim(),
         venue_name: venue.trim(),
-        latitude: coordinates.lat,
-        longitude: coordinates.lng,
+        latitude: position.lat,
+        longitude: position.lng,
         // event_date and event_time are derived from this in the database
         starts_at: danishTimeToIso(date, time),
         event_url: eventUrl.trim() || null,
         external_url: ticketUrl.trim() || null,
         image_url: imageUrl,
+        competition: competition.trim() || null,
+        nationwide,
         hidden_at: visible ? null : (event?.hidden_at ?? new Date().toISOString()),
       };
 
@@ -210,6 +216,17 @@ export function OfficialEventForm({ event }: { event?: EventWithDetails }) {
       </div>
 
       <div className="space-y-2">
+        <Label htmlFor="competition">Turnering</Label>
+        <Input
+          id="competition"
+          value={competition}
+          onChange={(e) => setCompetition(e.target.value)}
+          placeholder="Fx Superliga. Lad feltet stå tomt ved koncerter."
+          maxLength={60}
+        />
+      </div>
+
+      <div className="space-y-2">
         <Label htmlFor="event-url">Link til begivenheden</Label>
         <Input
           id="event-url"
@@ -264,6 +281,13 @@ export function OfficialEventForm({ event }: { event?: EventWithDetails }) {
       </div>
 
       <div className="space-y-5 border-t border-gray-100 pt-5">
+        <div className="space-y-1">
+          <div className="flex items-center gap-3">
+            <Switch id="nationwide" checked={nationwide} onCheckedChange={setNationwide} />
+            <Label htmlFor="nationwide">Vis i hele landet</Label>
+          </div>
+          <p className="text-xs text-gray-500">Ellers vises den først for brugere inden for 50 km. Brug det fx til landskampe.</p>
+        </div>
         <div className="flex items-center gap-3">
           <Switch id="visible" checked={visible} onCheckedChange={setVisible} />
           <Label htmlFor="visible">Synlig for brugerne</Label>

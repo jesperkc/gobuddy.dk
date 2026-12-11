@@ -32,8 +32,9 @@ export interface EventFormInitialData {
   title: string;
   description: string;
   placeName: string;
-  latitude: number;
-  longitude: number;
+  /** Left out when the place still has to be picked. */
+  latitude?: number;
+  longitude?: number;
   dateType: DateType;
   eventDate: string;
   eventWeekdays: number[];
@@ -80,7 +81,9 @@ const TIME_OF_DAY_OPTIONS: { value: TimeOfDay; label: string }[] = [
 
 export function EventForm({ onSubmit, submitting, myInterests, initialData, submitLabel, submittingLabel }: EventFormProps) {
   const [coordinates, setCoordinates] = useState<{ lat: number; lng: number } | undefined>(
-    initialData ? { lat: initialData.latitude, lng: initialData.longitude } : undefined,
+    initialData?.latitude != null && initialData.longitude != null
+      ? { lat: initialData.latitude, lng: initialData.longitude }
+      : undefined,
   );
   // A saved place_name may carry the meeting point ("Søerne – ved broen"); edit the two separately.
   const initialPlace = splitPlace(initialData?.placeName ?? "");
