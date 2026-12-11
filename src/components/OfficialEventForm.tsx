@@ -15,7 +15,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { deleteEventImage, uploadEventImage } from "@/lib/eventImages";
 import { danishTimeToIso, dateLocal } from "@/lib/localDate";
 import { supabase } from "@/lib/supabase";
-import type { EventWithDetails } from "@/store/events";
+import { type EventWithDetails, hasPosition } from "@/store/events";
 
 /** Create (no `event`) or edit an official event. Visible to users unless it is switched off here or in the list. */
 export function OfficialEventForm({ event }: { event?: EventWithDetails }) {
@@ -28,7 +28,7 @@ export function OfficialEventForm({ event }: { event?: EventWithDetails }) {
   const [placeName, setPlaceName] = useState(event?.place_name ?? "");
   const [venueName, setVenueName] = useState(event?.venue_name ?? "");
   const [venueTouched, setVenueTouched] = useState(!!event);
-  const [coordinates, setCoordinates] = useState(event ? { lat: event.latitude, lng: event.longitude } : undefined);
+  const [coordinates, setCoordinates] = useState(event && hasPosition(event) ? { lat: event.latitude, lng: event.longitude } : undefined);
   const [date, setDate] = useState(event?.event_date ?? "");
   const [time, setTime] = useState(event?.event_time?.slice(0, 5) ?? "");
   const [eventUrl, setEventUrl] = useState(event?.event_url ?? "");
@@ -73,7 +73,9 @@ export function OfficialEventForm({ event }: { event?: EventWithDetails }) {
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!user) return;
-    if (!coordinates) {
+    // An imported match abroad may be saved without a position, as it came
+    const position = coordinates ?? (event && !hasPosition(event) ? { lat: 0, lng: 0 } : null);
+    if (!position) {
       toast.error("Vælg stedet fra listen, så det kan vises på kortet");
       return;
     }
@@ -86,8 +88,8 @@ export function OfficialEventForm({ event }: { event?: EventWithDetails }) {
         description: description.trim() || null,
         place_name: placeName.trim(),
         venue_name: venue.trim(),
-        latitude: coordinates.lat,
-        longitude: coordinates.lng,
+        latitude: position.lat,
+        longitude: position.lng,
         // event_date and event_time are derived from this in the database
         starts_at: danishTimeToIso(date, time),
         event_url: eventUrl.trim() || null,

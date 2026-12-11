@@ -29,7 +29,7 @@ interface ExistingEvent {
 const venueFields = (v: Venue) => ({
   venue_name: v.name,
   // Until the stadium is known the country says it all
-  place_name: v.name === VENUE_TBD ? v.place : `${v.name}, ${v.place}`,
+  place_name: v.name === VENUE_TBD ? v.place : [v.name, v.place].filter(Boolean).join(", "),
   latitude: v.latitude,
   longitude: v.longitude,
 });

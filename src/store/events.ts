@@ -104,8 +104,11 @@ export function isEventExpired(event: EventWithDetails, today: string): boolean 
   return event.date_type === "specific" && !!event.event_date && event.event_date < today;
 }
 
-/** Imported events have this venue, and a position somewhere in the host country, until the stadium is announced. */
+/** Venue name of imported events until the stadium is announced. Also in supabase/functions/_shared/event-sources.ts. */
 export const VENUE_TBD = "Stadion ikke offentliggjort";
+
+/** Imported matches abroad have no position and are stored at 0, 0. */
+export const hasPosition = (event: Pick<EventWithDetails, "latitude" | "longitude">) => event.latitude !== 0 || event.longitude !== 0;
 
 export const isOfficial = (event: Pick<EventWithDetails, "kind">) => event.kind === "official";
 

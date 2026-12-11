@@ -1,7 +1,7 @@
 import type React from "react";
 import { Link } from "@tanstack/react-router";
 import { Calendar, ExternalLink, MapPin, Ticket, Users } from "lucide-react";
-import { type EventWithDetails, formatEventDate, VENUE_TBD } from "@/store/events";
+import { type EventWithDetails, formatEventDate, hasPosition, VENUE_TBD } from "@/store/events";
 import { formatDistance } from "@/lib/geo";
 import { cn } from "@/lib/utils";
 import { InterestBadge } from "@/components/InterestBadge";
@@ -39,7 +39,6 @@ interface OfficialEventCardProps {
 
 export function OfficialEventCard({ event, distanceKm, index = 0 }: OfficialEventCardProps) {
   const going = event.event_participants.length;
-  const venueKnown = event.venue_name !== VENUE_TBD;
 
   return (
     // The title link covers the whole card, so the external links can sit on top of it
@@ -69,8 +68,8 @@ export function OfficialEventCard({ event, distanceKm, index = 0 }: OfficialEven
           </span>
           <span className="flex items-center gap-1.5">
             <MapPin className="h-4 w-4 shrink-0" />
-            {venueKnown ? event.venue_name : event.place_name}
-            {venueKnown && distanceKm != null && <span className="text-gray-400">· {formatDistance(distanceKm)}</span>}
+            {event.venue_name === VENUE_TBD ? event.place_name : event.venue_name}
+            {hasPosition(event) && distanceKm != null && <span className="text-gray-400">· {formatDistance(distanceKm)}</span>}
           </span>
           <span className="flex items-center gap-1.5">
             <Users className="h-4 w-4 shrink-0" />

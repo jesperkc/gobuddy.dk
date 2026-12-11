@@ -18,7 +18,7 @@ export interface ImportCandidate {
   starts_at: string;
   /** "tbd": date and time may still move. "postponed": starts_at no longer holds. */
   schedule: "fixed" | "tbd" | "postponed" | "cancelled";
-  /** null when we can't place it on the map. Such events are skipped and reported. */
+  /** null when we don't know where it is played. Such events are skipped and reported. */
   venue: Venue | null;
   /** Shown to everyone, not only to people nearby. */
   nationwide: boolean;
@@ -44,6 +44,9 @@ export class SourceError extends Error {}
 
 /** Venue name until the host announces the stadium. Also in src/store/events.ts. */
 export const VENUE_TBD = "Stadion ikke offentliggjort";
+
+/** Stored when we don't know the position, so the site shows no map or distance. See hasPosition in src/store/events.ts. */
+const NO_POSITION = { latitude: 0, longitude: 0 };
 
 // ---------------------------------------------------------------------------
 // Danish football via Highlightly (https://highlightly.net/football-api/documentation/):
@@ -180,7 +183,7 @@ async function fetchFootball(ctx: SourceContext): Promise<ImportCandidate[]> {
       schedule: schedule(m),
       venue: atHome
         ? PARKEN
-        : await venueAbroad(ctx, (await get<MatchDetail[]>(`/matches/${m.id}`))[0], isFinals ? null : m.homeTeam.name),
+        : venueAbroad((await get<MatchDetail[]>(`/matches/${m.id}`))[0], isFinals ? null : m.homeTeam.name),
       nationwide: true,
       interest_slug: "fodboldkampe",
     });
@@ -188,31 +191,11 @@ async function fetchFootball(ctx: SourceContext): Promise<ImportCandidate[]> {
   return candidates;
 }
 
-/** The stadium's town when it is announced, otherwise somewhere in the host country. */
-async function venueAbroad(ctx: SourceContext, detail: MatchDetail | undefined, host: string | null): Promise<Venue | null> {
+/** The stadium once it is announced, until then just the host country. */
+function venueAbroad(detail: MatchDetail | undefined, host: string | null): Venue | null {
   const { name, city, country } = detail?.venue ?? {};
-  if (name && city) {
-    const spot = await geocode(ctx, [city, country ?? host].filter(Boolean).join(", "));
-    if (spot) return { name, place: country ? `${city}, ${danishCountry(country)}` : city, ...spot };
-  }
-  if (!host) return null;
-  const spot = await geocode(ctx, host);
-  return spot && { name: VENUE_TBD, place: danishCountry(host), ...spot };
-}
-
-/** OpenStreetMap lookup. null when it fails, since a missing position shouldn't stop the import. */
-async function geocode(ctx: SourceContext, query: string): Promise<{ latitude: number; longitude: number } | null> {
-  try {
-    const url = `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&q=${encodeURIComponent(query)}`;
-    const res = await ctx.fetch(url, { headers: { "User-Agent": "event-import/1.0" } });
-    if (!res.ok) return null;
-    const hits: { lat: string; lon: string; addresstype: string }[] = await res.json();
-    // "Georgia" is also a US state
-    const hit = hits.find((h) => h.addresstype === "country") ?? hits[0];
-    return hit ? { latitude: Number(hit.lat), longitude: Number(hit.lon) } : null;
-  } catch {
-    return null;
-  }
+  if (name) return { name, place: [city, country && danishCountry(country)].filter(Boolean).join(", "), ...NO_POSITION };
+  return host ? { name: VENUE_TBD, place: danishCountry(host), ...NO_POSITION } : null;
 }
 
 // ---------------------------------------------------------------------------
