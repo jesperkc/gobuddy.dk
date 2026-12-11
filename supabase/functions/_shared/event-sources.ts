@@ -23,6 +23,8 @@ export interface ImportCandidate {
   /** Shown to everyone, not only to people nearby. */
   nationwide: boolean;
   interest_slug: string;
+  /** League or tournament, shown to users. */
+  competition: string | null;
 }
 
 export interface SourceContext {
@@ -58,6 +60,16 @@ const SUPERLIGA_ID = 102053;
 const DENMARK_ID = 18655;
 /** World Cup and Euro finals: "home" team says nothing about where the match is played. */
 const FINALS_LEAGUE_IDS = [1635, 4188];
+/** Danish names by Highlightly league id. Others keep the name Highlightly uses. */
+const COMPETITIONS: Record<number, string> = {
+  [SUPERLIGA_ID]: "Superliga",
+  1635: "VM",
+  4188: "EM",
+  5039: "Nations League",
+  9294: "Venskabskamp",
+  28016: "VM-kvalifikation",
+  817744: "EM-kvalifikation",
+};
 const PAGE_SIZE = 100;
 const MAX_PAGES = 3;
 /** This many Superliga matches at the same moment is a placeholder, not a schedule. */
@@ -73,7 +85,7 @@ interface Match {
   date: string;
   homeTeam: Team;
   awayTeam: Team;
-  league: { id: number };
+  league: { id: number; name: string };
   state: { description: string };
 }
 
@@ -161,6 +173,7 @@ async function fetchFootball(ctx: SourceContext): Promise<ImportCandidate[]> {
     if (state === "Cancelled") return "cancelled";
     return state === "To be announced" || (perMoment.get(m.date) ?? 0) >= PLACEHOLDER_MATCHES ? "tbd" : "fixed";
   };
+  const competition = (m: Match) => COMPETITIONS[m.league.id] ?? m.league.name ?? null;
   const club = (t: Team) => CLUBS[t.id]?.name ?? t.name;
 
   const candidates: ImportCandidate[] = superliga.map((m) => ({
@@ -171,6 +184,7 @@ async function fetchFootball(ctx: SourceContext): Promise<ImportCandidate[]> {
     venue: CLUBS[m.homeTeam.id]?.stadium ?? null,
     nationwide: false,
     interest_slug: "fodboldkampe",
+    competition: competition(m),
   }));
 
   for (const m of national) {
@@ -186,6 +200,7 @@ async function fetchFootball(ctx: SourceContext): Promise<ImportCandidate[]> {
         : venueAbroad((await get<MatchDetail[]>(`/matches/${m.id}`))[0], isFinals ? null : m.homeTeam.name),
       nationwide: true,
       interest_slug: "fodboldkampe",
+      competition: competition(m),
     });
   }
   return candidates;

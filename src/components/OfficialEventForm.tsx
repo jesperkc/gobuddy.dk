@@ -31,6 +31,7 @@ export function OfficialEventForm({ event }: { event?: EventWithDetails }) {
   const [coordinates, setCoordinates] = useState(event && hasPosition(event) ? { lat: event.latitude, lng: event.longitude } : undefined);
   const [date, setDate] = useState(event?.event_date ?? "");
   const [time, setTime] = useState(event?.event_time?.slice(0, 5) ?? "");
+  const [competition, setCompetition] = useState(event?.competition ?? "");
   const [eventUrl, setEventUrl] = useState(event?.event_url ?? "");
   const [ticketUrl, setTicketUrl] = useState(event?.external_url ?? "");
   const [imageFile, setImageFile] = useState<File | null>(null);
@@ -95,6 +96,7 @@ export function OfficialEventForm({ event }: { event?: EventWithDetails }) {
         event_url: eventUrl.trim() || null,
         external_url: ticketUrl.trim() || null,
         image_url: imageUrl,
+        competition: competition.trim() || null,
         nationwide,
         hidden_at: visible ? null : (event?.hidden_at ?? new Date().toISOString()),
       };
@@ -210,6 +212,17 @@ export function OfficialEventForm({ event }: { event?: EventWithDetails }) {
           placeholder="Fx Parken"
           required
           maxLength={120}
+        />
+      </div>
+
+      <div className="space-y-2">
+        <Label htmlFor="competition">Turnering</Label>
+        <Input
+          id="competition"
+          value={competition}
+          onChange={(e) => setCompetition(e.target.value)}
+          placeholder="Fx Superliga. Lad feltet stå tomt ved koncerter."
+          maxLength={60}
         />
       </div>
 

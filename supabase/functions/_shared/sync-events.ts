@@ -24,6 +24,7 @@ interface ExistingEvent {
   description: string | null;
   venue_name: string | null;
   cancelled_at: string | null;
+  competition: string | null;
 }
 
 const venueFields = (v: Venue) => ({
@@ -54,13 +55,15 @@ export function changesFor(c: ImportCandidate, existing: ExistingEvent): Record<
   if (ours && existing.description !== notice) changes.description = notice;
   // The stadium has been announced since last time
   if (existing.venue_name === VENUE_TBD && c.venue && c.venue.name !== VENUE_TBD) Object.assign(changes, venueFields(c.venue));
+  // Only fill it in, so an admin can call it something else
+  if (!existing.competition && c.competition) changes.competition = c.competition;
   return changes;
 }
 
 export async function syncEvents(db: SupabaseClient, source: EventSource, ctx: SourceContext): Promise<SyncResult> {
   const { data, error } = await db
     .from("events")
-    .select("event_id, external_id, source_starts_at, description, venue_name, cancelled_at")
+    .select("event_id, external_id, source_starts_at, description, venue_name, cancelled_at, competition")
     .eq("source", source.id);
   if (error) throw error;
   const existing = new Map((data as ExistingEvent[]).map((e) => [e.external_id, e]));
@@ -114,6 +117,7 @@ async function addEvents(db: SupabaseClient, sourceId: string, candidates: Impor
         description: noticeFor(c),
         ...venueFields(c.venue!),
         nationwide: c.nationwide,
+        competition: c.competition,
         starts_at: c.starts_at,
         source_starts_at: c.starts_at,
       })),

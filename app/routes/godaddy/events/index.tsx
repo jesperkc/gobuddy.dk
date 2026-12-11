@@ -61,6 +61,7 @@ function EventRow({ event, onChange }: { event: Row; onChange: () => void }) {
         </div>
         <p className="text-sm text-gray-500 first-letter:capitalize">
           {formatEventDate(event)} · {event.venue_name}
+          {event.competition && ` · ${event.competition}`}
         </p>
         <p className="text-sm text-gray-500">{going} tilmeldt</p>
       </div>

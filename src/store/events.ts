@@ -24,6 +24,8 @@ export interface EventWithDetails {
   hidden_at: string | null;
   /** Shown to everyone, not only to people nearby. */
   nationwide: boolean;
+  /** League or tournament. Only matches have one. */
+  competition: string | null;
   creator_id: string;
   slug: string;
   title: string;

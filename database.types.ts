@@ -322,6 +322,7 @@ export type Database = {
       events: {
         Row: {
           cancelled_at: string | null
+          competition: string | null
           created_at: string
           creator_id: string
           date_type: string
@@ -353,6 +354,7 @@ export type Database = {
         }
         Insert: {
           cancelled_at?: string | null
+          competition?: string | null
           created_at?: string
           creator_id: string
           date_type?: string
@@ -384,6 +386,7 @@ export type Database = {
         }
         Update: {
           cancelled_at?: string | null
+          competition?: string | null
           created_at?: string
           creator_id?: string
           date_type?: string
