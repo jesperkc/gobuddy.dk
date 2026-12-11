@@ -161,8 +161,8 @@ export function MatchArt({ home, away, className, crestsClassName, crestClassNam
     <div ref={ref} aria-hidden="true" className={cn("relative overflow-hidden bg-gray-300", className)}>
       {!!size?.width && !!size.height && <WavingCloths home={home} away={away} {...size} />}
       <div className={cn("absolute inset-0 flex items-center justify-between px-[12%]", crestsClassName)}>
-        <Crest team={home} className={cn("-rotate-6", crestClassName)} />
-        <Crest team={away} className={cn("rotate-6", crestClassName)} />
+        <Crest team={home} className={crestClassName} />
+        <Crest team={away} className={crestClassName} />
       </div>
     </div>
   );
