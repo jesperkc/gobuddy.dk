@@ -1,6 +1,8 @@
 import { Ban } from "lucide-react";
 import { InterestsPicker } from "@/components/InterestsPicker";
 import { NonInterestsPicker } from "@/components/NonInterestsPicker";
+import { FavouriteTeamsPicker } from "@/components/FavouriteTeamsPicker";
+import type { FavouriteCountry, FavouriteTeam } from "@/lib/favouriteTeams";
 import { SaveButton } from "./SaveButton";
 
 interface InterestsTabPanelProps {
@@ -13,6 +15,12 @@ interface InterestsTabPanelProps {
   showNonInterests?: boolean;
   selectedNonInterests?: Set<string>;
   toggleNonInterest?: (id: string) => void;
+  /** "Mine hold" is shown when these are given. */
+  favouriteTeamIds?: Set<number>;
+  toggleFavouriteTeam?: (team: FavouriteTeam) => void;
+  /** By countryKey. */
+  favouriteCountries?: Set<string>;
+  toggleFavouriteCountry?: (country: FavouriteCountry) => void;
 }
 
 export function InterestsTabPanel({
@@ -25,6 +33,10 @@ export function InterestsTabPanel({
   showNonInterests = false,
   selectedNonInterests,
   toggleNonInterest,
+  favouriteTeamIds,
+  toggleFavouriteTeam,
+  favouriteCountries,
+  toggleFavouriteCountry,
 }: InterestsTabPanelProps) {
   return (
     <div>
@@ -38,6 +50,22 @@ export function InterestsTabPanel({
         updateInterestDescription={updateInterestDescription}
         disabledInterestIds={showNonInterests ? selectedNonInterests : undefined}
       />
+
+      {favouriteTeamIds && toggleFavouriteTeam && favouriteCountries && toggleFavouriteCountry && (
+        <div className="border-t border-gray-200 mt-8 pt-8">
+          <h2 className="text-2xl font-bold mb-2">Mine hold</h2>
+          <p className="text-gray-600 mb-6">
+            Hvilke hold holder du med i Superligaen og på landsholdene? Deres kampe bliver vist først og markeret med "Dit
+            hold", og holdene vises på din profil.
+          </p>
+          <FavouriteTeamsPicker
+            selectedTeams={favouriteTeamIds}
+            onToggleTeam={toggleFavouriteTeam}
+            selectedCountries={favouriteCountries}
+            onToggleCountry={toggleFavouriteCountry}
+          />
+        </div>
+      )}
 
       {showNonInterests && selectedNonInterests && toggleNonInterest && (
         <div className="border-t border-gray-200 mt-8 pt-8">

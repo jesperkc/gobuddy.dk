@@ -5,6 +5,7 @@ import { DefaultLayout } from "../../../src/components/AppShell";
 import { ProtectedRoute, type AuthedProps } from "../../../src/components/ProtectedRoute";
 import { useChatPopupStore } from "../../../src/store/chatPopup";
 import { supabase } from "../../../src/lib/supabase";
+import { FAVOURITES_SELECT, favouriteCountriesOf, favouriteTeamsOf } from "@/lib/favouriteTeams";
 import { useActivityPostsStore } from "@/store/activityPosts";
 import { ProfileView, ProfileHero, type ProfileViewData, type RelatedPair, ProfileHeroSkeleton } from "@/components/ProfileView";
 import { SCORE_MEDIUM } from "@/lib/interestRelations";
@@ -122,7 +123,8 @@ function BuddyProfile({ user, profile: myProfile }: AuthedProps) {
                 interest_en,
                 icon
               )
-            )
+            ),
+            ${FAVOURITES_SELECT}
           `,
           )
           .eq("slug", slug)
@@ -157,6 +159,8 @@ function BuddyProfile({ user, profile: myProfile }: AuthedProps) {
               interest_da: ui.interests.interest_da,
               icon: ui.interests.icon,
             })),
+          favouriteTeams: favouriteTeamsOf(row.user_favourite_teams),
+          favouriteCountries: favouriteCountriesOf(row.user_favourite_countries),
         });
       } catch (err) {
         console.error("Error fetching buddy profile:", err);

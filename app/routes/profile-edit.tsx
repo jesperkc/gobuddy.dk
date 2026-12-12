@@ -9,6 +9,16 @@ import { supabase } from "@/lib/supabase";
 import { IAddress } from "@/components/LocationPicker";
 import { DefaultLayout } from "@/components/AppShell";
 import { fetchProfileWithInterests } from "../../src/lib/fetchProfileWithInterests";
+import {
+  CLUB_INTEREST_SLUG,
+  countryInterestSlug,
+  countryKey,
+  FAVOURITE_INTEREST_SLUGS,
+  type FavouriteCountry,
+  type FavouriteTeam,
+  type TeamGender,
+} from "@/lib/favouriteTeams";
+import { useUserProfileStore } from "@/store/userProfile";
 import { toast } from "sonner";
 import { ErrorBanner } from "@/components/ErrorBanner";
 import { useActivityPostsStore } from "@/store/activityPosts";
@@ -77,6 +87,11 @@ export function ProfileEdit({ user }: Pick<AuthedProps, "user">) {
   // Form states for editing
   const [selectedInterestsWithDescriptions, setSelectedInterestsWithDescriptions] = useState<Record<string, string>>({});
   const [selectedNonInterests, setSelectedNonInterests] = useState<Set<string>>(new Set());
+  // Favourite clubs and national teams (issue 23), saved with the interests. Countries by countryKey.
+  const [favouriteTeamIds, setFavouriteTeamIds] = useState<Set<number>>(new Set());
+  const [favouriteCountries, setFavouriteCountries] = useState<Set<string>>(new Set());
+  // The interests a team belongs to, by slug: Superligaen and the two national teams
+  const [teamInterests, setTeamInterests] = useState<Map<string, { interest_id: string; parent_interest_id: string | null }>>(new Map());
   const [coordinates, setCoordinates] = useState<{ lat: number; lng: number } | undefined>();
   const [address, setAddress] = useState<IAddress>({
     postcode: "",
@@ -129,6 +144,25 @@ export function ProfileEdit({ user }: Pick<AuthedProps, "user">) {
 
     handleData();
   }, [profileData]);
+
+  useEffect(() => {
+    let stale = false;
+    Promise.all([
+      supabase.from("user_favourite_teams").select("team_id").eq("profile_id", user.id),
+      supabase.from("user_favourite_countries").select("country_code, gender").eq("profile_id", user.id),
+      supabase.from("interests").select("slug, interest_id, parent_interest_id").in("slug", FAVOURITE_INTEREST_SLUGS),
+    ]).then(([teams, countries, interests]) => {
+      if (stale) return;
+      if (teams.error) console.error("Error loading favourite teams:", teams.error);
+      if (countries.error) console.error("Error loading favourite countries:", countries.error);
+      setFavouriteTeamIds(new Set((teams.data ?? []).map((r) => r.team_id)));
+      setFavouriteCountries(new Set(((countries.data ?? []) as FavouriteCountry[]).map(countryKey)));
+      setTeamInterests(new Map((interests.data ?? []).map(({ slug, ...i }) => [slug, i])));
+    });
+    return () => {
+      stale = true;
+    };
+  }, [user.id]);
 
   // Show Strava toast messages from redirect
   useEffect(() => {
@@ -431,6 +465,29 @@ export function ProfileEdit({ user }: Pick<AuthedProps, "user">) {
         const { error } = await supabase.from("user_interests").insert(rows);
         if (error) throw error;
       }
+
+      const { error: teamsDeleteError } = await supabase.from("user_favourite_teams").delete().eq("profile_id", user.id);
+      if (teamsDeleteError) throw teamsDeleteError;
+      if (favouriteTeamIds.size > 0) {
+        const { error } = await supabase
+          .from("user_favourite_teams")
+          .insert([...favouriteTeamIds].map((team_id) => ({ profile_id: user.id, team_id })));
+        if (error) throw error;
+      }
+      const { error: countriesDeleteError } = await supabase.from("user_favourite_countries").delete().eq("profile_id", user.id);
+      if (countriesDeleteError) throw countriesDeleteError;
+      if (favouriteCountries.size > 0) {
+        const { error } = await supabase.from("user_favourite_countries").insert(
+          [...favouriteCountries].map((key) => {
+            const [country_code, gender] = key.split(":");
+            return { profile_id: user.id, country_code, gender: gender as TeamGender };
+          }),
+        );
+        if (error) throw error;
+      }
+
+      // The rest of the app reads interests and teams from the profile store
+      await useUserProfileStore.getState().loadProfile(user);
       toast.success("Interesser gemt!");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Error saving interests");
@@ -490,6 +547,38 @@ export function ProfileEdit({ user }: Pick<AuthedProps, "user">) {
       }
       return newSelection;
     });
+  };
+
+  // Picking a favourite adds its interest (Superligaen, Herre/Kvinde fodboldlandsholdet),
+  // unless I already have it or all of Fodboldkampe. Other countries than Danmark have none.
+  const addFavouriteInterest = (slug: string | null) => {
+    const interest = slug ? teamInterests.get(slug) : undefined;
+    if (!interest) return;
+    const { interest_id, parent_interest_id } = interest;
+    if (interest_id in selectedInterestsWithDescriptions) return;
+    if (parent_interest_id && parent_interest_id in selectedInterestsWithDescriptions) return;
+    toggleInterest(interest_id);
+  };
+
+  const toggleFavouriteTeam = (team: FavouriteTeam) => {
+    const adding = !favouriteTeamIds.has(team.id);
+    setFavouriteTeamIds((prev) => {
+      const next = new Set(prev);
+      if (!next.delete(team.id)) next.add(team.id);
+      return next;
+    });
+    if (adding) addFavouriteInterest(CLUB_INTEREST_SLUG);
+  };
+
+  const toggleFavouriteCountry = (country: FavouriteCountry) => {
+    const key = countryKey(country);
+    const adding = !favouriteCountries.has(key);
+    setFavouriteCountries((prev) => {
+      const next = new Set(prev);
+      if (!next.delete(key)) next.add(key);
+      return next;
+    });
+    if (adding) addFavouriteInterest(countryInterestSlug(country));
   };
 
   // Toggle non-interest
@@ -608,6 +697,10 @@ export function ProfileEdit({ user }: Pick<AuthedProps, "user">) {
             showNonInterests
             selectedNonInterests={selectedNonInterests}
             toggleNonInterest={toggleNonInterest}
+            favouriteTeamIds={favouriteTeamIds}
+            toggleFavouriteTeam={toggleFavouriteTeam}
+            favouriteCountries={favouriteCountries}
+            toggleFavouriteCountry={toggleFavouriteCountry}
           />
         )}
 

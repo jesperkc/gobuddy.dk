@@ -22,6 +22,8 @@ import { ActivityPostCard } from "./ActivityPostCard";
 import { InterestIcon } from "./InterestIcon";
 import type { ActivityPost } from "@/store/activityPosts";
 import { FollowingCard } from "./FollowingCard";
+import { CountryBadge, TeamBadge } from "./TeamCrest";
+import { countryKey, type FavouriteCountry, type FavouriteTeam, useMyFavourites } from "@/lib/favouriteTeams";
 
 export interface ProfileViewInterest {
   interest_id: string;
@@ -42,6 +44,9 @@ export interface ProfileViewData {
   email?: string | null;
   interests: ProfileViewInterest[];
   nonInterests: ProfileViewInterest[];
+  /** Clubs they hold with (issue 23). */
+  favouriteTeams?: FavouriteTeam[];
+  favouriteCountries?: FavouriteCountry[];
 }
 
 export interface RelatedPair {
@@ -119,6 +124,9 @@ export function ProfileHero({
 }: ProfileHeroProps) {
   const initials = data.first_name?.slice(0, 2).toUpperCase() || "?";
   const relatedBuddyInterestIds = new Set(relatedPairs.map((p) => p.buddyInterest.interest_id));
+  const mine = useMyFavourites();
+  const favouriteTeams = data.favouriteTeams ?? [];
+  const favouriteCountries = data.favouriteCountries ?? [];
 
   const activityStats = (() => {
     const statsMap = new Map<string, { label: string; icon: string; count: number }>();
@@ -281,6 +289,23 @@ export function ProfileHero({
                   />
                 );
               })}
+          </div>
+        )}
+
+        {/* Favourite teams */}
+        {favouriteTeams.length + favouriteCountries.length > 0 && (
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            <span className="text-sm text-gray-500">Holder med</span>
+            {favouriteTeams.map((team) => (
+              <TeamBadge key={team.id} team={team} shared={!isOwn && mine.teamIds.has(team.id)} />
+            ))}
+            {favouriteCountries.map((country) => (
+              <CountryBadge
+                key={countryKey(country)}
+                country={country}
+                shared={!isOwn && mine.countries.has(countryKey(country))}
+              />
+            ))}
           </div>
         )}
 
