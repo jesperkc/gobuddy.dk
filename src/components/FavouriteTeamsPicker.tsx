@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Toggle } from "@/components/ui/toggle";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { TeamCrest } from "@/components/TeamCrest";
 import { compareTeams, FAVOURITE_TEAM_FIELDS, type FavouriteTeam } from "@/lib/favouriteTeams";
 import { supabase } from "@/lib/supabase";
@@ -10,16 +11,23 @@ interface FavouriteTeamsPickerProps {
   onToggle: (team: FavouriteTeam) => void;
 }
 
-const GROUPS: { title: string; test: (t: FavouriteTeam) => boolean }[] = [
-  { title: "Superligaen", test: (t) => t.kind === "club" },
-  { title: "Herrelandshold", test: (t) => t.kind === "national" && t.gender === "men" },
-  { title: "Kvindelandshold", test: (t) => t.kind === "national" && t.gender === "women" },
+const GROUPS: { title: string; national: boolean; test: (t: FavouriteTeam) => boolean }[] = [
+  { title: "Superligaen", national: false, test: (t) => t.kind === "club" },
+  { title: "Herrelandshold", national: true, test: (t) => t.kind === "national" && t.gender === "men" },
+  { title: "Kvindelandshold", national: true, test: (t) => t.kind === "national" && t.gender === "women" },
 ];
 
-/** "Mine hold": Superliga clubs and national teams as toggles with crests and flags. Any number can be picked. */
+const isDenmark = (t: FavouriteTeam) => t.country_code === "DK";
+
+/**
+ * "Mine hold": Superliga clubs and national teams as toggles with crests and flags. Any number can be picked.
+ * Of the national teams only Danmark is shown, plus those already picked; "Tilføj et andet land" adds others.
+ */
 export function FavouriteTeamsPicker({ selected, onToggle }: FavouriteTeamsPickerProps) {
   const [teams, setTeams] = useState<FavouriteTeam[] | null>(null);
   const [failed, setFailed] = useState(false);
+  // Other countries picked here, kept on screen when unpicked again
+  const [added, setAdded] = useState<Set<number>>(new Set());
 
   useEffect(() => {
     let stale = false;
@@ -53,9 +61,11 @@ export function FavouriteTeamsPicker({ selected, onToggle }: FavouriteTeamsPicke
 
   return (
     <div className="space-y-6">
-      {GROUPS.map(({ title, test }) => {
-        const group = teams.filter(test);
-        if (group.length === 0) return null;
+      {GROUPS.map(({ title, national, test }) => {
+        const all = teams.filter(test);
+        const group = national ? all.filter((t) => isDenmark(t) || selected.has(t.id) || added.has(t.id)) : all;
+        const others = national ? all.filter((t) => !group.includes(t)) : [];
+        if (all.length === 0) return null;
         return (
           <div key={title}>
             <h3 className="mb-2 text-base font-semibold text-gray-700">{title}</h3>
@@ -74,6 +84,32 @@ export function FavouriteTeamsPicker({ selected, onToggle }: FavouriteTeamsPicke
                 </Toggle>
               ))}
             </div>
+            {others.length > 0 && (
+              <Select
+                // Reset after each pick, so the same placeholder shows again
+                value=""
+                onValueChange={(id) => {
+                  const team = others.find((t) => String(t.id) === id);
+                  if (!team) return;
+                  setAdded((prev) => new Set(prev).add(team.id));
+                  onToggle(team);
+                }}
+              >
+                <SelectTrigger className="mt-2 w-full sm:w-64" aria-label={`Tilføj et andet land til ${title.toLowerCase()}`}>
+                  <SelectValue placeholder="Tilføj et andet land" />
+                </SelectTrigger>
+                <SelectContent>
+                  {others.map((team) => (
+                    <SelectItem key={team.id} value={String(team.id)}>
+                      <span className="flex items-center gap-2">
+                        <TeamCrest team={team} className="size-5" />
+                        {team.name}
+                      </span>
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            )}
           </div>
         );
       })}
