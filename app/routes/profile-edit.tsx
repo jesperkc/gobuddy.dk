@@ -442,7 +442,7 @@ export function ProfileEdit({ user }: Pick<AuthedProps, "user">) {
         </div>
       }
     >
-      <div className={cn("max-w-3xl lg:max-w-5xl space-y-6", dirty && "pb-28")}>
+      <div className={cn("space-y-6", dirty && "pb-28")}>
         <ErrorBanner message={error} />
 
         <div className="rounded-2xl border border-gray-200 bg-white shadow-sm lg:grid lg:grid-cols-[13rem_minmax(0,1fr)]">
