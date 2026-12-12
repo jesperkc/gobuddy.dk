@@ -32,12 +32,20 @@ import { useAllInterests } from "@/components/profile-edit/useAllInterests";
 import { cn } from "@/lib/utils";
 
 type TabType = "details" | "interests" | "location" | "account";
+type InterestTab = "sport" | "kampe" | "koncerter" | "ikke";
 
 const TABS: { id: TabType; label: string }[] = [
   { id: "details", label: "Om dig" },
   { id: "interests", label: "Interesser" },
   { id: "location", label: "Placering" },
   { id: "account", label: "Konto" },
+];
+
+const INTEREST_TABS: { id: InterestTab; label: string }[] = [
+  { id: "sport", label: "Sport" },
+  { id: "kampe", label: "Kampe" },
+  { id: "koncerter", label: "Koncerter" },
+  { id: "ikke", label: "Ikke" },
 ];
 
 interface ProfileEditSearch {
@@ -98,6 +106,7 @@ export function ProfileEdit({ user }: Pick<AuthedProps, "user">) {
   const navigate = useNavigate();
   const search = Route.useSearch();
   const activeTab: TabType = search.tab ?? "details";
+  const [interestTab, setInterestTab] = useState<InterestTab>("sport");
 
   const groups = useAllInterests();
   const [error, setError] = useState("");
@@ -459,96 +468,105 @@ export function ProfileEdit({ user }: Pick<AuthedProps, "user">) {
             )}
 
             {activeTab === "interests" && (
-              <div className="divide-y divide-gray-200 [&>*]:py-8 [&>*:first-child]:pt-0 [&>*:last-child]:pb-0">
+              <div className="space-y-6">
+                <ProfileTabBar
+                  fill
+                  ariaLabel="Slags interesser"
+                  tabs={INTEREST_TABS}
+                  activeTab={interestTab}
+                  onTabChange={(id) => setInterestTab(id as InterestTab)}
+                />
+
                 {!groups ? (
                   <p className="text-sm text-gray-500">Indlæser interesser...</p>
-                ) : (
-                  <>
-                    <section className="space-y-4">
-                      <div>
-                        <h2 className="text-2xl font-bold">Sport</h2>
-                        <p className="text-gray-600">Det du selv dyrker. Tryk på en sport for at skrive om den.</p>
-                      </div>
-                      <InterestChipSection
-                        interests={groups.sport}
-                        family={groups.family}
-                        selected={form.interests}
-                        toggleInterest={toggleInterest}
-                        removeInterest={removeInterest}
-                        updateDescription={updateDescription}
-                        hiddenIds={hiddenFromInterests}
-                        addLabel="Tilføj sport"
-                        emptyText="Vælg de sportsgrene, du dyrker."
-                      />
-                    </section>
-                    <div className="space-y-10">
-                      <section className="space-y-4">
-                        <div>
-                          <h2 className="text-2xl font-bold">Kampe</h2>
-                          <p className="text-gray-600">Kampe du gerne vil se sammen med andre.</p>
-                        </div>
-                        <InterestChipSection
-                          interests={groups.kampe}
-                          family={groups.family}
-                          selected={form.interests}
-                          toggleInterest={toggleInterest}
-                          removeInterest={removeInterest}
-                          updateDescription={updateDescription}
-                          hiddenIds={hiddenFromInterests}
-                          addLabel="Tilføj kampe"
-                          emptyText="Vælg de kampe, du vil se."
-                        />
-                      </section>
-                      <section className="space-y-4">
-                        <div>
-                          <h2 className="text-2xl font-bold">Mine hold</h2>
-                          <p className="text-gray-600">
-                            Hvilke hold holder du med? Deres kampe bliver vist først og markeret med "Dit hold", og holdene vises
-                            på din profil.
-                          </p>
-                        </div>
-                        <FavouriteTeamsPicker
-                          selectedTeams={new Set(form.teamIds)}
-                          onToggleTeam={toggleFavouriteTeam}
-                          selectedCountries={new Set(form.countries)}
-                          onToggleCountry={toggleFavouriteCountry}
-                        />
-                      </section>
+                ) : interestTab === "sport" ? (
+                  <section className="space-y-4">
+                    <div>
+                      <h2 className="text-2xl font-bold">Sport</h2>
+                      <p className="text-gray-600">Det du selv dyrker. Tryk på en sport for at skrive om den.</p>
                     </div>
+                    <InterestChipSection
+                      interests={groups.sport}
+                      family={groups.family}
+                      selected={form.interests}
+                      toggleInterest={toggleInterest}
+                      removeInterest={removeInterest}
+                      updateDescription={updateDescription}
+                      hiddenIds={hiddenFromInterests}
+                      addLabel="Tilføj sport"
+                      emptyText="Vælg de sportsgrene, du dyrker."
+                    />
+                  </section>
+                ) : interestTab === "kampe" ? (
+                  <div className="space-y-10">
                     <section className="space-y-4">
                       <div>
-                        <h2 className="text-2xl font-bold">Koncerter</h2>
-                        <p className="text-gray-600">Find nogen at tage til koncert med.</p>
+                        <h2 className="text-2xl font-bold">Kampe</h2>
+                        <p className="text-gray-600">Kampe du gerne vil se sammen med andre.</p>
                       </div>
                       <InterestChipSection
-                        interests={groups.koncerter}
+                        interests={groups.kampe}
                         family={groups.family}
                         selected={form.interests}
                         toggleInterest={toggleInterest}
                         removeInterest={removeInterest}
                         updateDescription={updateDescription}
                         hiddenIds={hiddenFromInterests}
-                        addLabel="Tilføj"
-                        emptyText="Vælg, hvis du gerne går til koncerter."
+                        addLabel="Tilføj kampe"
+                        emptyText="Vælg de kampe, du vil se."
                       />
                     </section>
                     <section className="space-y-4">
                       <div>
-                        <h2 className="text-2xl font-bold flex items-center gap-2">
-                          <Ban className="w-6 h-6 text-red-500" aria-hidden="true" />
-                          Ikke-interesser
-                        </h2>
+                        <h2 className="text-2xl font-bold">Mine hold</h2>
                         <p className="text-gray-600">
-                          Vælg de ting du <strong>ikke</strong> er interesseret i. Det hjælper med at finde bedre matches.
+                          Hvilke hold holder du med? Deres kampe bliver vist først og markeret med "Dit hold", og holdene vises på
+                          din profil.
                         </p>
                       </div>
-                      <NonInterestsPicker
-                        selectedNonInterests={new Set(form.nonInterests)}
-                        toggleNonInterest={toggleNonInterest}
-                        disabledInterestIds={new Set(Object.keys(form.interests))}
+                      <FavouriteTeamsPicker
+                        selectedTeams={new Set(form.teamIds)}
+                        onToggleTeam={toggleFavouriteTeam}
+                        selectedCountries={new Set(form.countries)}
+                        onToggleCountry={toggleFavouriteCountry}
                       />
                     </section>
-                  </>
+                  </div>
+                ) : interestTab === "koncerter" ? (
+                  <section className="space-y-4">
+                    <div>
+                      <h2 className="text-2xl font-bold">Koncerter</h2>
+                      <p className="text-gray-600">Find nogen at tage til koncert med.</p>
+                    </div>
+                    <InterestChipSection
+                      interests={groups.koncerter}
+                      family={groups.family}
+                      selected={form.interests}
+                      toggleInterest={toggleInterest}
+                      removeInterest={removeInterest}
+                      updateDescription={updateDescription}
+                      hiddenIds={hiddenFromInterests}
+                      addLabel="Tilføj"
+                      emptyText="Vælg, hvis du gerne går til koncerter."
+                    />
+                  </section>
+                ) : (
+                  <section className="space-y-4">
+                    <div>
+                      <h2 className="text-2xl font-bold flex items-center gap-2">
+                        <Ban className="w-6 h-6 text-red-500" aria-hidden="true" />
+                        Ikke-interesser
+                      </h2>
+                      <p className="text-gray-600">
+                        Vælg de ting du <strong>ikke</strong> er interesseret i. Det hjælper med at finde bedre matches.
+                      </p>
+                    </div>
+                    <NonInterestsPicker
+                      selectedNonInterests={new Set(form.nonInterests)}
+                      toggleNonInterest={toggleNonInterest}
+                      disabledInterestIds={new Set(Object.keys(form.interests))}
+                    />
+                  </section>
                 )}
               </div>
             )}
