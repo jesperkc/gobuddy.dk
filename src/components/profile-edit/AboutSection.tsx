@@ -1,7 +1,12 @@
+import { useRef, useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { BIO_MAX_LENGTH } from "@/components/BioForm";
+import { SuggestBioButton } from "@/components/SuggestBioButton";
+import { useSuggestBio } from "@/lib/useSuggestBio";
 import { MAX_AGE, MIN_AGE } from "@/lib/age";
 
 export interface AboutValues {
@@ -34,6 +39,31 @@ interface AboutSectionProps {
 /** Name, age and bio: the "Om dig" tab (issue 37). Saved with the page's one save button. */
 export function AboutSection({ values, onChange, errors, avatar }: AboutSectionProps) {
   const set = (patch: Partial<AboutValues>) => onChange({ ...values, ...patch });
+
+  // Suggest a bio on click only (issue 39). The suggestion fills the form; the save bar saves it.
+  const { loading, generate } = useSuggestBio();
+  /** The last suggestion put in the field, so asking for a new one doesn't need a confirm. */
+  const [lastSuggestion, setLastSuggestion] = useState<string | null>(null);
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  // The request takes a few seconds; apply the result to the values as they are by then.
+  const latest = useRef(values);
+  latest.current = values;
+
+  const fillSuggestion = async () => {
+    setConfirmOpen(false);
+    const bio = await generate(true, lastSuggestion !== null);
+    if (bio === null) return;
+    const text = bio.slice(0, BIO_MAX_LENGTH);
+    setLastSuggestion(text);
+    onChange({ ...latest.current, bio: text });
+  };
+
+  const onSuggest = () => {
+    const current = values.bio.trim();
+    // Ask before replacing anything the user wrote or saved; a previous suggestion can go freely.
+    if (current && values.bio !== lastSuggestion) setConfirmOpen(true);
+    else fillSuggestion();
+  };
   return (
     <div className="space-y-8">
       {avatar}
@@ -86,10 +116,29 @@ export function AboutSection({ values, onChange, errors, avatar }: AboutSectionP
           maxLength={BIO_MAX_LENGTH}
           className="resize-none text-base"
         />
-        <div className="mt-1 text-right text-xs text-gray-500 tabular-nums" aria-hidden="true">
-          {values.bio.length}/{BIO_MAX_LENGTH}
+        <div className="mt-2 flex items-start justify-between gap-4">
+          <SuggestBioButton loading={loading} suggested={lastSuggestion !== null} onClick={onSuggest} size="sm" />
+          <div className="mt-1 text-xs text-gray-500 tabular-nums" aria-hidden="true">
+            {values.bio.length}/{BIO_MAX_LENGTH}
+          </div>
         </div>
       </div>
+      <Dialog open={confirmOpen} onOpenChange={setConfirmOpen}>
+        <DialogContent className="sm:max-w-sm">
+          <DialogHeader>
+            <DialogTitle>Erstat din tekst?</DialogTitle>
+            <DialogDescription>
+              Forslaget erstatter det, der står i feltet nu. Intet bliver gemt, før du trykker på Gem ændringer.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setConfirmOpen(false)}>
+              Behold min tekst
+            </Button>
+            <Button onClick={fillSuggestion}>Erstat</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
