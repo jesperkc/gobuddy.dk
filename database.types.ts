@@ -1026,6 +1026,10 @@ export type Database = {
           isSetofReturn: true
         }
       }
+      gender: {
+        Args: { t: Database["public"]["Tables"]["teams"]["Row"] }
+        Returns: string
+      }
       get_full_profile: {
         Args: { p_id: string }
         Returns: {

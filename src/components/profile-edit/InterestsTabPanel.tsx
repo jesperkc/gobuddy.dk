@@ -2,6 +2,7 @@ import { Ban } from "lucide-react";
 import { InterestsPicker } from "@/components/InterestsPicker";
 import { NonInterestsPicker } from "@/components/NonInterestsPicker";
 import { FavouriteTeamsPicker } from "@/components/FavouriteTeamsPicker";
+import type { FavouriteTeam } from "@/lib/favouriteTeams";
 import { SaveButton } from "./SaveButton";
 
 interface InterestsTabPanelProps {
@@ -16,7 +17,7 @@ interface InterestsTabPanelProps {
   toggleNonInterest?: (id: string) => void;
   /** "Mine hold" is shown when both are given. */
   favouriteTeamIds?: Set<number>;
-  toggleFavouriteTeam?: (teamId: number) => void;
+  toggleFavouriteTeam?: (team: FavouriteTeam) => void;
 }
 
 export function InterestsTabPanel({
@@ -49,8 +50,8 @@ export function InterestsTabPanel({
         <div className="border-t border-gray-200 mt-8 pt-8">
           <h2 className="text-2xl font-bold mb-2">Mine hold</h2>
           <p className="text-gray-600 mb-6">
-            Hvilke hold i Superligaen holder du med? Deres kampe bliver vist først og markeret med "Dit hold", og holdene
-            vises på din profil.
+            Hvilke hold holder du med i Superligaen og på landsholdene? Deres kampe bliver vist først og markeret med "Dit
+            hold", og holdene vises på din profil.
           </p>
           <FavouriteTeamsPicker selected={favouriteTeamIds} onToggle={toggleFavouriteTeam} />
         </div>

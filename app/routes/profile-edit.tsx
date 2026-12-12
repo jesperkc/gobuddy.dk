@@ -9,7 +9,7 @@ import { supabase } from "@/lib/supabase";
 import { IAddress } from "@/components/LocationPicker";
 import { DefaultLayout } from "@/components/AppShell";
 import { fetchProfileWithInterests } from "../../src/lib/fetchProfileWithInterests";
-import { SUPERLIGA_INTEREST_SLUG } from "@/lib/favouriteTeams";
+import { FAVOURITE_TEAM_INTEREST_SLUGS, type FavouriteTeam, interestSlugOf } from "@/lib/favouriteTeams";
 import { useUserProfileStore } from "@/store/userProfile";
 import { toast } from "sonner";
 import { ErrorBanner } from "@/components/ErrorBanner";
@@ -81,7 +81,8 @@ export function ProfileEdit({ user }: Pick<AuthedProps, "user">) {
   const [selectedNonInterests, setSelectedNonInterests] = useState<Set<string>>(new Set());
   // Favourite clubs (issue 23), saved with the interests
   const [favouriteTeamIds, setFavouriteTeamIds] = useState<Set<number>>(new Set());
-  const [superliga, setSuperliga] = useState<{ interest_id: string; parent_interest_id: string | null } | null>(null);
+  // The interests a team belongs to, by slug: Superligaen and the two national teams
+  const [teamInterests, setTeamInterests] = useState<Map<string, { interest_id: string; parent_interest_id: string | null }>>(new Map());
   const [coordinates, setCoordinates] = useState<{ lat: number; lng: number } | undefined>();
   const [address, setAddress] = useState<IAddress>({
     postcode: "",
@@ -139,12 +140,12 @@ export function ProfileEdit({ user }: Pick<AuthedProps, "user">) {
     let stale = false;
     Promise.all([
       supabase.from("user_favourite_teams").select("team_id").eq("profile_id", user.id),
-      supabase.from("interests").select("interest_id, parent_interest_id").eq("slug", SUPERLIGA_INTEREST_SLUG).maybeSingle(),
-    ]).then(([teams, interest]) => {
+      supabase.from("interests").select("slug, interest_id, parent_interest_id").in("slug", FAVOURITE_TEAM_INTEREST_SLUGS),
+    ]).then(([teams, interests]) => {
       if (stale) return;
       if (teams.error) console.error("Error loading favourite teams:", teams.error);
       setFavouriteTeamIds(new Set((teams.data ?? []).map((r) => r.team_id)));
-      setSuperliga(interest.data ?? null);
+      setTeamInterests(new Map((interests.data ?? []).map(({ slug, ...i }) => [slug, i])));
     });
     return () => {
       stale = true;
@@ -525,8 +526,10 @@ export function ProfileEdit({ user }: Pick<AuthedProps, "user">) {
     });
   };
 
-  // Picking a club adds Superligaen, unless I already have it or all of Fodboldkampe
-  const toggleFavouriteTeam = (teamId: number) => {
+  // Picking a team adds its interest (Superligaen, Herre/Kvinde fodboldlandsholdet),
+  // unless I already have it or all of Fodboldkampe
+  const toggleFavouriteTeam = (team: FavouriteTeam) => {
+    const teamId = team.id;
     const adding = !favouriteTeamIds.has(teamId);
     setFavouriteTeamIds((prev) => {
       const next = new Set(prev);
@@ -534,8 +537,9 @@ export function ProfileEdit({ user }: Pick<AuthedProps, "user">) {
       else next.add(teamId);
       return next;
     });
-    if (!adding || !superliga) return;
-    const { interest_id, parent_interest_id } = superliga;
+    const interest = teamInterests.get(interestSlugOf(team));
+    if (!adding || !interest) return;
+    const { interest_id, parent_interest_id } = interest;
     if (interest_id in selectedInterestsWithDescriptions) return;
     if (parent_interest_id && parent_interest_id in selectedInterestsWithDescriptions) return;
     toggleInterest(interest_id);

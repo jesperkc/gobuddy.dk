@@ -1,11 +1,44 @@
+import { useEffect, useState } from "react";
 import { Heart } from "lucide-react";
-import { crestUrl, type FavouriteTeam } from "@/lib/favouriteTeams";
+import { crestUrl, type FavouriteTeam, teamLabel } from "@/lib/favouriteTeams";
 import { cn } from "@/lib/utils";
 
-/** A club's crest. Without one: a round badge in the club's colour with its initials. */
+/** A national team's flag URL. undefined while loading, null when we have none. */
+function useFlagUrl(countryCode: string | null): string | null | undefined {
+  const [flag, setFlag] = useState<{ code: string; url: string | null }>();
+  useEffect(() => {
+    if (!countryCode) return;
+    let stale = false;
+    // A list of some 270 files, so loaded on demand
+    import("@/lib/flags")
+      .then(({ flagUrl }) => flagUrl(countryCode))
+      .catch(() => null)
+      .then((url) => {
+        if (!stale) setFlag({ code: countryCode, url });
+      });
+    return () => {
+      stale = true;
+    };
+  }, [countryCode]);
+  if (!countryCode) return null;
+  return flag?.code === countryCode ? flag.url : undefined;
+}
+
+/** A club's crest or a national team's flag. Without either: a round badge in the team's colour with its initials. */
 export function TeamCrest({ team, className }: { team: FavouriteTeam; className?: string }) {
-  const url = crestUrl(team);
-  if (url) return <img src={url} alt="" className={cn("size-6 object-contain", className)} loading="lazy" />;
+  const flag = useFlagUrl(team.kind === "national" ? team.country_code : null);
+  const crest = crestUrl(team);
+
+  if (crest) return <img src={crest} alt="" className={cn("size-6 object-contain", className)} loading="lazy" />;
+  if (flag) {
+    return (
+      <span className={cn("inline-flex size-6 items-center justify-center", className)}>
+        <img src={flag} alt="" className="aspect-[4/3] w-full rounded-sm object-cover ring-1 ring-black/10" />
+      </span>
+    );
+  }
+  if (flag === undefined) return <span className={cn("inline-block size-6", className)} />;
+
   const initials = team.name
     .split(/\s+/)
     .map((w) => w[0])
@@ -24,7 +57,7 @@ export function TeamCrest({ team, className }: { team: FavouriteTeam; className?
   );
 }
 
-/** A favourite team on a profile: crest and name, green when the viewer holds with it too. */
+/** A favourite team on a profile: crest or flag and name, green when the viewer holds with it too. */
 export function TeamBadge({ team, shared = false }: { team: FavouriteTeam; shared?: boolean }) {
   return (
     <span
@@ -34,7 +67,7 @@ export function TeamBadge({ team, shared = false }: { team: FavouriteTeam; share
       )}
     >
       <TeamCrest team={team} />
-      {team.name}
+      {teamLabel(team)}
     </span>
   );
 }
