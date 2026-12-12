@@ -1,14 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { toast } from "sonner";
-import { RefreshCw } from "lucide-react";
 import { track } from "@/lib/track";
-import { suggestBio } from "@/lib/suggestBio";
 import { buildBioTemplate } from "@/lib/bioTemplate";
 import { useUserProfileStore } from "@/store/userProfile";
 import { useAuth } from "@/contexts/AuthContext";
 import { useFirstPostsStore } from "@/store/firstPosts";
 import { BioForm, type BioSuggestionInput } from "@/components/BioForm";
 import { Button } from "@/components/ui/button";
+import { SuggestBioButton } from "@/components/SuggestBioButton";
+import { useSuggestBio } from "@/lib/useSuggestBio";
 
 /** Pre-fill the box with an AI-written suggestion as soon as the prompt shows. */
 const AUTO_SUGGEST = true;
@@ -32,25 +31,18 @@ export function BioPrompt() {
     );
     return starter ? { id: 1, text: starter, ai: false } : null;
   });
-  const [loading, setLoading] = useState(false);
+  const { loading, generate: requestBio } = useSuggestBio();
   const requested = useRef(!!cached);
 
   const generate = useCallback(
     async (force: boolean) => {
-      if (!user || loading) return;
-      setLoading(true);
-      const result = await suggestBio();
-      setLoading(false);
-
-      if ("bio" in result) {
-        setBioSuggestion(user.id, result.bio);
-        setSuggestion((prev) => ({ id: (prev?.id ?? 0) + 1, text: result.bio, ai: true, force }));
-        track("bio_suggestion_shown", { regenerated: force });
-      } else if (force) {
-        toast.error(result.error === "rate_limited" ? "Du har brugt dagens forslag. Skriv selv, eller prøv i morgen." : "Kunne ikke lave et forslag lige nu.");
-      }
+      if (!user) return;
+      const bio = await requestBio(force);
+      if (bio === null) return;
+      setBioSuggestion(user.id, bio);
+      setSuggestion((prev) => ({ id: (prev?.id ?? 0) + 1, text: bio, ai: true, force }));
     },
-    [user, loading, setBioSuggestion],
+    [user, requestBio, setBioSuggestion],
   );
 
   // One automatic request per visit; failures are silent and leave an ordinary empty box.
@@ -71,17 +63,12 @@ export function BioPrompt() {
         suggestion={suggestion}
         suggestionLoading={loading}
       >
-        <Button
-          type="button"
-          variant="outline"
-          size="lg"
-          disabled={loading}
+        <SuggestBioButton
+          loading={loading}
+          suggested={!!suggestion?.ai}
           onClick={() => generate(true)}
-          className="w-full sm:w-auto rounded-full"
-        >
-          <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} aria-hidden="true" />
-          {suggestion?.ai ? "Nyt forslag" : "Foreslå en tekst"}
-        </Button>
+          className="w-full sm:w-auto"
+        />
         <Button
           type="button"
           variant="ghost"
