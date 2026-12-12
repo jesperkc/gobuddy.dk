@@ -10,7 +10,7 @@
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.7";
 import { corsHeaders, env, json } from "../_shared/admin-auth.ts";
-import { INTEREST_PHRASES } from "../_shared/interest-phrases.ts";
+import { INTEREST_PHRASES, withoutOverlaps } from "../_shared/interest-phrases.ts";
 
 const MODEL = "claude-opus-5-5";
 const DAILY_LIMIT = 500;
@@ -25,6 +25,7 @@ Regler:
 - Brug verber, ikke navneord: "jeg kan lide at cykle", ikke "jeg er til cykling".
 - Hver interesse kommer med den sætning, en dansker bruger om den ("sig: …") og en invitation ("invitation: …"). Brug præcis den formulering. Skift aldrig verbum selv (fx ikke "køre" om CrossFit). Mangler der en formulering, så skriv hellere "jeg kan lide <interessen>" end at gætte et verbum.
 - Brug invitationen for den første interesse til sidst: "Skriv, hvis vi skal <invitation>." Har personen ingen interesser, men yndlingshold, så slut med "Skriv, hvis vi skal se en kamp sammen."
+- Sig ikke det samme to gange. Betyder to interesser næsten det samme (fx at styrketræne og træne i fitnesscenter), så nævn kun den ene.
 - 2-3 korte sætninger, højst 300 tegn.
 - Har personen yndlingshold, må du nævne dem naturligt, fx "jeg holder med FCK" eller "jeg følger altid landsholdet". Brug holdnavnet præcis, som du får det. Nævn højst to hold.
 - Alderen er kun til at ramme tonen og ordvalget. Skriv ikke alderen; den står allerede på profilen.
@@ -134,11 +135,12 @@ Deno.serve(async (req) => {
       .filter(Boolean)
       .slice(0, MAX_TEAMS);
 
-    const interests = (rows ?? [])
-      // deno-lint-ignore no-explicit-any
-      .map((r: any) => (r.interests?.interest_da ? clean(String(r.interests.interest_da), 40) : ""))
-      .filter(Boolean)
-      .slice(0, MAX_INTERESTS);
+    const interests = withoutOverlaps(
+      (rows ?? [])
+        // deno-lint-ignore no-explicit-any
+        .map((r: any) => (r.interests?.interest_da ? clean(String(r.interests.interest_da), 40) : ""))
+        .filter(Boolean),
+    ).slice(0, MAX_INTERESTS);
     if (interests.length === 0 && teams.length === 0) return json(400, { error: "no_interests" });
 
     const interestLines = interests

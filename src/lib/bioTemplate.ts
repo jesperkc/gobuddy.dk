@@ -1,4 +1,4 @@
-import { INTEREST_PHRASES } from "./interestPhrases";
+import { INTEREST_PHRASES, withoutOverlaps } from "./interestPhrases";
 
 /** "cykle, løbe og spille tennis" */
 const joinDanish = (items: string[]) => (items.length <= 1 ? (items[0] ?? "") : `${items.slice(0, -1).join(", ")} og ${items[items.length - 1]}`);
@@ -10,7 +10,7 @@ const joinDanish = (items: string[]) => (items.length <= 1 ? (items[0] ?? "") : 
  * hvis vi skal cykle en tur en dag."
  */
 export function buildBioTemplate(interestNames: string[]): string {
-  const names = interestNames.map((n) => n.trim().toLowerCase()).filter(Boolean).slice(0, 3);
+  const names = withoutOverlaps(interestNames.map((n) => n.trim().toLowerCase()).filter(Boolean)).slice(0, 3);
   if (names.length === 0) return "";
 
   const phrases = names.map((n) => INTEREST_PHRASES[n]);
