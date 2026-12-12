@@ -868,6 +868,39 @@ export type Database = {
         }
         Relationships: []
       }
+      user_favourite_teams: {
+        Row: {
+          created_at: string
+          profile_id: string
+          team_id: number
+        }
+        Insert: {
+          created_at?: string
+          profile_id: string
+          team_id: number
+        }
+        Update: {
+          created_at?: string
+          profile_id?: string
+          team_id?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_favourite_teams_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["profile_id"]
+          },
+          {
+            foreignKeyName: "user_favourite_teams_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_interests: {
         Row: {
           created_at: string
@@ -975,6 +1008,24 @@ export type Database = {
         }
       }
       delete_unused_custom_interests_delete: { Args: never; Returns: undefined }
+      favourite_team_options: {
+        Args: never
+        Returns: {
+          color: string | null
+          country_code: string | null
+          crest_hidden: boolean
+          crest_path: string | null
+          id: number
+          kind: string
+          name: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "teams"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
       get_full_profile: {
         Args: { p_id: string }
         Returns: {

@@ -6,6 +6,8 @@ import { formatDistance } from "@/lib/geo";
 import { cn } from "@/lib/utils";
 import { InterestBadge } from "@/components/InterestBadge";
 import { MatchArt } from "@/components/MatchHero";
+import { MyTeamBadge } from "@/components/TeamCrest";
+import { isFavouriteMatch, useMyFavouriteTeamIds } from "@/lib/favouriteTeams";
 
 /** Marks a concert, match or other big event, as opposed to something a buddy arranged. */
 export function OfficialBadge({ className }: { className?: string }) {
@@ -41,6 +43,7 @@ interface OfficialEventCardProps {
 export function OfficialEventCard({ event, distanceKm, index = 0 }: OfficialEventCardProps) {
   const going = event.event_participants.length;
   const teams = matchArtTeams(event);
+  const myTeam = isFavouriteMatch(event, useMyFavouriteTeamIds());
 
   return (
     // The title link covers the whole card, so the external links can sit on top of it
@@ -56,11 +59,17 @@ export function OfficialEventCard({ event, distanceKm, index = 0 }: OfficialEven
             <img src={event.image_url!} alt="" className="aspect-video w-full object-cover" loading="lazy" />
           )}
           <OfficialBadge className="absolute left-3 top-3" />
+          {myTeam && <MyTeamBadge className="absolute right-3 top-3" />}
         </div>
       )}
 
       <div className="p-5">
-        {!event.image_url && !teams && <OfficialBadge className="mb-3" />}
+        {!event.image_url && !teams && (
+          <div className="mb-3 flex flex-wrap gap-2">
+            <OfficialBadge />
+            {myTeam && <MyTeamBadge />}
+          </div>
+        )}
         <h3 className="text-lg font-semibold text-gray-900 mb-2">
           <Link to="/activities/$slug" params={{ slug: event.slug }} className="no-underline text-inherit after:absolute after:inset-0">
             {event.title}

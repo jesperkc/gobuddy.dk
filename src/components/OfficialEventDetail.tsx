@@ -9,6 +9,8 @@ import { EventCard } from "@/components/EventCard";
 import { InterestBadge } from "@/components/InterestBadge";
 import { Map } from "@/components/Map";
 import { ExternalEventLink, OfficialBadge } from "@/components/OfficialEventCard";
+import { MyTeamBadge } from "@/components/TeamCrest";
+import { isFavouriteMatch, useMyFavouriteTeamIds } from "@/lib/favouriteTeams";
 import { type EventWithDetails, formatEventDate, hasPosition, isHidden, useEventsStore } from "@/store/events";
 import { useChatPopupStore } from "@/store/chatPopup";
 import { requireVerifiedEmail, useEmailVerificationStore } from "@/store/emailVerification";
@@ -46,6 +48,7 @@ export function OfficialEventDetail({ event, profile, isOpen, busy, hideJoin = f
 
   const isGoing = event.event_participants.some((p) => p.profile_id === profile.profile_id);
   const going = event.event_participants.length;
+  const myTeam = isFavouriteMatch(event, useMyFavouriteTeamIds());
 
   // Everyone else who is going, most in common first
   const others = useMemo(() => {
@@ -188,7 +191,10 @@ export function OfficialEventDetail({ event, profile, isOpen, busy, hideJoin = f
       {/* Facts and actions. First on mobile: when, where, am I going. */}
       <aside className="order-first lg:order-none">
         <div className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm sm:p-6 lg:sticky lg:top-24">
-          <OfficialBadge className="mb-4" />
+          <div className="mb-4 flex flex-wrap gap-2">
+            <OfficialBadge />
+            {myTeam && <MyTeamBadge />}
+          </div>
           <dl className="space-y-3 text-gray-700">
             {event.competition && (
               <div className="flex gap-2.5">
