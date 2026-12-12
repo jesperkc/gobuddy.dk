@@ -11,6 +11,7 @@ export interface UserProfile {
   country: string | null;
   country_code: string | null;
   avatar_url?: string | null;
+  bio?: string | null;
   created_at: string | null;
 }
 
@@ -23,4 +24,6 @@ export type DetailsFormValues = {
 export interface ProfileTab {
   id: string;
   label: string;
+  /** Marks the tab as having unsaved changes. */
+  changed?: boolean;
 }

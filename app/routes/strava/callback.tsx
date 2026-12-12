@@ -37,13 +37,13 @@ function StravaCallback() {
       if (error) {
         return navigate({
           to: "/profile-edit",
-          search: { tab: "connections", strava_error: error },
+          search: { tab: "account", strava_error: error },
         });
       }
       if (!code || !profileId) {
         return navigate({
           to: "/profile-edit",
-          search: { tab: "connections", strava_error: "no_code" },
+          search: { tab: "account", strava_error: "no_code" },
         });
       }
 
@@ -57,7 +57,7 @@ function StravaCallback() {
       if (!accessToken) {
         return navigate({
           to: "/profile-edit",
-          search: { tab: "connections", strava_error: "not_authenticated" },
+          search: { tab: "account", strava_error: "not_authenticated" },
         });
       }
 
@@ -84,13 +84,13 @@ function StravaCallback() {
         setStatus("failed");
         return navigate({
           to: "/profile-edit",
-          search: { tab: "connections", strava_error: reason.slice(0, 80) },
+          search: { tab: "account", strava_error: reason.slice(0, 80) },
         });
       }
 
       navigate({
         to: "/profile-edit",
-        search: { tab: "connections", strava_connected: "true" },
+        search: { tab: "account", strava_connected: "true" },
       });
     }
 
