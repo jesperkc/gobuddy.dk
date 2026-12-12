@@ -55,3 +55,28 @@ export const INTEREST_PHRASES: Record<string, { like: string; invite: string }> 
   windsurfing: { like: "windsurfe", invite: "windsurfe sammen en dag" },
   yoga: { like: "lave yoga", invite: "lave yoga sammen en dag" },
 };
+
+/**
+ * Interests that mean nearly the same in a bio, mapped to one shared group, so a
+ * text never says "styrketræne og træne i fitnesscenter". Only the first of a group is used.
+ */
+export const OVERLAPPING_INTERESTS: Record<string, string> = {
+  fitness: "gym",
+  styrketræning: "gym",
+  crossfit: "gym",
+  cykling: "cykel",
+  gravelcykling: "cykel",
+  skiløb: "ski",
+  "off-piste skiløb": "ski",
+};
+
+/** Lowercase interest names with near-duplicates removed, keeping the first of each group. */
+export function withoutOverlaps(names: string[]): string[] {
+  const seen = new Set<string>();
+  return names.filter((name) => {
+    const key = OVERLAPPING_INTERESTS[name.toLowerCase()] ?? name.toLowerCase();
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
