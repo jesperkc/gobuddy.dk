@@ -22,6 +22,8 @@ import { ActivityPostCard } from "./ActivityPostCard";
 import { InterestIcon } from "./InterestIcon";
 import type { ActivityPost } from "@/store/activityPosts";
 import { FollowingCard } from "./FollowingCard";
+import { TeamBadge } from "./TeamCrest";
+import { type FavouriteTeam, useMyFavouriteTeamIds } from "@/lib/favouriteTeams";
 
 export interface ProfileViewInterest {
   interest_id: string;
@@ -42,6 +44,8 @@ export interface ProfileViewData {
   email?: string | null;
   interests: ProfileViewInterest[];
   nonInterests: ProfileViewInterest[];
+  /** Clubs they hold with (issue 23). */
+  favouriteTeams?: FavouriteTeam[];
 }
 
 export interface RelatedPair {
@@ -119,6 +123,7 @@ export function ProfileHero({
 }: ProfileHeroProps) {
   const initials = data.first_name?.slice(0, 2).toUpperCase() || "?";
   const relatedBuddyInterestIds = new Set(relatedPairs.map((p) => p.buddyInterest.interest_id));
+  const myTeamIds = useMyFavouriteTeamIds();
 
   const activityStats = (() => {
     const statsMap = new Map<string, { label: string; icon: string; count: number }>();
@@ -281,6 +286,16 @@ export function ProfileHero({
                   />
                 );
               })}
+          </div>
+        )}
+
+        {/* Favourite teams */}
+        {(data.favouriteTeams?.length ?? 0) > 0 && (
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            <span className="text-sm text-gray-500">Holder med</span>
+            {data.favouriteTeams!.map((team) => (
+              <TeamBadge key={team.id} team={team} shared={!isOwn && myTeamIds.has(team.id)} />
+            ))}
           </div>
         )}
 

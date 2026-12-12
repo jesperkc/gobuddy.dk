@@ -36,6 +36,8 @@ export interface EventWithDetails {
   /** League or tournament. Only matches have one. */
   competition: string | null;
   /** Both set for imported matches, otherwise null. */
+  home_team_id: number | null;
+  away_team_id: number | null;
   home_team: MatchTeam | null;
   away_team: MatchTeam | null;
   creator_id: string;

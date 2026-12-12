@@ -9,6 +9,8 @@ import { supabase } from "@/lib/supabase";
 import { IAddress } from "@/components/LocationPicker";
 import { DefaultLayout } from "@/components/AppShell";
 import { fetchProfileWithInterests } from "../../src/lib/fetchProfileWithInterests";
+import { FAVOURITE_TEAM_INTEREST_SLUGS, type FavouriteTeam, interestSlugOf } from "@/lib/favouriteTeams";
+import { useUserProfileStore } from "@/store/userProfile";
 import { toast } from "sonner";
 import { ErrorBanner } from "@/components/ErrorBanner";
 import { useActivityPostsStore } from "@/store/activityPosts";
@@ -77,6 +79,10 @@ export function ProfileEdit({ user }: Pick<AuthedProps, "user">) {
   // Form states for editing
   const [selectedInterestsWithDescriptions, setSelectedInterestsWithDescriptions] = useState<Record<string, string>>({});
   const [selectedNonInterests, setSelectedNonInterests] = useState<Set<string>>(new Set());
+  // Favourite clubs (issue 23), saved with the interests
+  const [favouriteTeamIds, setFavouriteTeamIds] = useState<Set<number>>(new Set());
+  // The interests a team belongs to, by slug: Superligaen and the two national teams
+  const [teamInterests, setTeamInterests] = useState<Map<string, { interest_id: string; parent_interest_id: string | null }>>(new Map());
   const [coordinates, setCoordinates] = useState<{ lat: number; lng: number } | undefined>();
   const [address, setAddress] = useState<IAddress>({
     postcode: "",
@@ -129,6 +135,22 @@ export function ProfileEdit({ user }: Pick<AuthedProps, "user">) {
 
     handleData();
   }, [profileData]);
+
+  useEffect(() => {
+    let stale = false;
+    Promise.all([
+      supabase.from("user_favourite_teams").select("team_id").eq("profile_id", user.id),
+      supabase.from("interests").select("slug, interest_id, parent_interest_id").in("slug", FAVOURITE_TEAM_INTEREST_SLUGS),
+    ]).then(([teams, interests]) => {
+      if (stale) return;
+      if (teams.error) console.error("Error loading favourite teams:", teams.error);
+      setFavouriteTeamIds(new Set((teams.data ?? []).map((r) => r.team_id)));
+      setTeamInterests(new Map((interests.data ?? []).map(({ slug, ...i }) => [slug, i])));
+    });
+    return () => {
+      stale = true;
+    };
+  }, [user.id]);
 
   // Show Strava toast messages from redirect
   useEffect(() => {
@@ -431,6 +453,18 @@ export function ProfileEdit({ user }: Pick<AuthedProps, "user">) {
         const { error } = await supabase.from("user_interests").insert(rows);
         if (error) throw error;
       }
+
+      const { error: teamsDeleteError } = await supabase.from("user_favourite_teams").delete().eq("profile_id", user.id);
+      if (teamsDeleteError) throw teamsDeleteError;
+      if (favouriteTeamIds.size > 0) {
+        const { error } = await supabase
+          .from("user_favourite_teams")
+          .insert([...favouriteTeamIds].map((team_id) => ({ profile_id: user.id, team_id })));
+        if (error) throw error;
+      }
+
+      // The rest of the app reads interests and teams from the profile store
+      await useUserProfileStore.getState().loadProfile(user);
       toast.success("Interesser gemt!");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Error saving interests");
@@ -490,6 +524,25 @@ export function ProfileEdit({ user }: Pick<AuthedProps, "user">) {
       }
       return newSelection;
     });
+  };
+
+  // Picking a team adds its interest (Superligaen, Herre/Kvinde fodboldlandsholdet),
+  // unless I already have it or all of Fodboldkampe
+  const toggleFavouriteTeam = (team: FavouriteTeam) => {
+    const teamId = team.id;
+    const adding = !favouriteTeamIds.has(teamId);
+    setFavouriteTeamIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(teamId)) next.delete(teamId);
+      else next.add(teamId);
+      return next;
+    });
+    const interest = teamInterests.get(interestSlugOf(team));
+    if (!adding || !interest) return;
+    const { interest_id, parent_interest_id } = interest;
+    if (interest_id in selectedInterestsWithDescriptions) return;
+    if (parent_interest_id && parent_interest_id in selectedInterestsWithDescriptions) return;
+    toggleInterest(interest_id);
   };
 
   // Toggle non-interest
@@ -608,6 +661,8 @@ export function ProfileEdit({ user }: Pick<AuthedProps, "user">) {
             showNonInterests
             selectedNonInterests={selectedNonInterests}
             toggleNonInterest={toggleNonInterest}
+            favouriteTeamIds={favouriteTeamIds}
+            toggleFavouriteTeam={toggleFavouriteTeam}
           />
         )}
 
