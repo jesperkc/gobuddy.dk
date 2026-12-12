@@ -2,14 +2,14 @@ import { useEffect, useMemo } from "react";
 import type { AuthedProps } from "@/components/ProtectedRoute";
 import { haversineDistance, isWithinReach } from "@/lib/geo";
 import { useEventInterests } from "@/lib/useEventInterests";
-import { isFavouriteMatch, useMyFavouriteTeamIds } from "@/lib/favouriteTeams";
+import { isFavouriteMatch, useMyFavourites } from "@/lib/favouriteTeams";
 import { type EventWithDetails, isOfficial, useEventsStore } from "@/store/events";
 
 /** Loads all activities and splits them into big official events and meetups made by buddies. */
 export function useActivities({ user, profile }: AuthedProps) {
   const { events, loading, error, fetchEvents } = useEventsStore();
   const { ready, matchesMyInterests } = useEventInterests(profile?.user_interests);
-  const myTeamIds = useMyFavouriteTeamIds();
+  const myFavourites = useMyFavourites();
 
   useEffect(() => {
     fetchEvents();
@@ -28,7 +28,7 @@ export function useActivities({ user, profile }: AuthedProps) {
     () => events.filter(isOfficial).sort((a, b) => (a.event_date ?? "").localeCompare(b.event_date ?? "")),
     [events],
   );
-  const isMyTeam = (e: EventWithDetails) => isFavouriteMatch(e, myTeamIds);
+  const isMyTeam = (e: EventWithDetails) => isFavouriteMatch(e, myFavourites);
   // Nearby and something I'm into, plus the ones I have joined. One without interests could be for anyone.
   // My team's matches wherever they play, and those first (issue 23).
   const myOfficial = official

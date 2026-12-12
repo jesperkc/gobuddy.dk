@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 import { InterestBadge } from "@/components/InterestBadge";
 import { MatchArt } from "@/components/MatchHero";
 import { MyTeamBadge } from "@/components/TeamCrest";
-import { isFavouriteMatch, useMyFavouriteTeamIds } from "@/lib/favouriteTeams";
+import { isFavouriteMatch, useMyFavourites } from "@/lib/favouriteTeams";
 
 /** Marks a concert, match or other big event, as opposed to something a buddy arranged. */
 export function OfficialBadge({ className }: { className?: string }) {
@@ -43,7 +43,7 @@ interface OfficialEventCardProps {
 export function OfficialEventCard({ event, distanceKm, index = 0 }: OfficialEventCardProps) {
   const going = event.event_participants.length;
   const teams = matchArtTeams(event);
-  const myTeam = isFavouriteMatch(event, useMyFavouriteTeamIds());
+  const myTeam = isFavouriteMatch(event, useMyFavourites());
 
   return (
     // The title link covers the whole card, so the external links can sit on top of it

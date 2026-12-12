@@ -6,7 +6,7 @@ import { PageTitle } from "@/components/PageTitle";
 import { ProtectedRoute, type AuthedProps } from "../../src/components/ProtectedRoute";
 import { useUserProfileStore } from "../../src/store/userProfile";
 import { isOfficial, useEventsStore } from "../../src/store/events";
-import { isFavouriteMatch, useMyFavouriteTeamIds } from "@/lib/favouriteTeams";
+import { isFavouriteMatch, useMyFavourites } from "@/lib/favouriteTeams";
 import { useActivityPostsStore } from "../../src/store/activityPosts";
 import { safeDate } from "../../src/lib/ssr-utils";
 import { supabase } from "../../src/lib/supabase";
@@ -85,7 +85,7 @@ function HomePage({ user, profile }: AuthedProps) {
   }, [fetchFeedPosts, verified]);
 
   const { myInterestIds, sharedInterestIds, matchesMyInterests } = useEventInterests(profile?.user_interests);
-  const myTeamIds = useMyFavouriteTeamIds();
+  const myFavourites = useMyFavourites();
 
   const myLat = profile?.latitude;
   const myLng = profile?.longitude;
@@ -179,19 +179,19 @@ function HomePage({ user, profile }: AuthedProps) {
     }));
     if (myLat != null && myLng != null) withDistance.sort((a, b) => a.distance! - b.distance!);
     // My team's matches first, wherever they play (issue 23)
-    withDistance.sort((a, b) => Number(isFavouriteMatch(b.event, myTeamIds)) - Number(isFavouriteMatch(a.event, myTeamIds)));
+    withDistance.sort((a, b) => Number(isFavouriteMatch(b.event, myFavourites)) - Number(isFavouriteMatch(a.event, myFavourites)));
 
     let officialCount = 0;
     return withDistance
       .filter(({ event, distance }) => {
         if (!isOfficial(event)) return true;
         const isNear = isWithinReach(event, distance);
-        const forMe = isFavouriteMatch(event, myTeamIds) || (isNear && matchesMyInterests(event));
+        const forMe = isFavouriteMatch(event, myFavourites) || (isNear && matchesMyInterests(event));
         return forMe && ++officialCount <= MAX_OFFICIAL_EVENTS;
       })
       .slice(0, 4)
       .map(({ event }) => event);
-  }, [events, myLat, myLng, matchesMyInterests, myTeamIds]);
+  }, [events, myLat, myLng, matchesMyInterests, myFavourites]);
 
   function getBuddyDistance(buddy: BuddyProfile): number | null {
     if (myLat == null || myLng == null || buddy.latitude == null || buddy.longitude == null) return null;

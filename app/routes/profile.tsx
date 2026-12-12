@@ -7,7 +7,7 @@ import type { StravaConnection } from "@/lib/strava";
 import { useActivityPostsStore } from "@/store/activityPosts";
 import { useUserProfileStore } from "@/store/userProfile";
 import { toast } from "sonner";
-import { favouriteTeamsOf } from "@/lib/favouriteTeams";
+import { favouriteCountriesOf, favouriteTeamsOf } from "@/lib/favouriteTeams";
 import { ProfileView, ProfileHero, type ProfileViewData, ProfileHeroSkeleton } from "@/components/ProfileView";
 
 function Profile({ user, profile }: AuthedProps) {
@@ -61,6 +61,7 @@ function Profile({ user, profile }: AuthedProps) {
           icon: i.interests.icon,
         })),
       favouriteTeams: favouriteTeamsOf(profile.user_favourite_teams),
+      favouriteCountries: favouriteCountriesOf(profile.user_favourite_countries),
     };
   }, [profile, user]);
 

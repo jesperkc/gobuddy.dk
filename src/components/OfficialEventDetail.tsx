@@ -10,7 +10,7 @@ import { InterestBadge } from "@/components/InterestBadge";
 import { Map } from "@/components/Map";
 import { ExternalEventLink, OfficialBadge } from "@/components/OfficialEventCard";
 import { MyTeamBadge } from "@/components/TeamCrest";
-import { isFavouriteMatch, useMyFavouriteTeamIds } from "@/lib/favouriteTeams";
+import { isFavouriteMatch, useMyFavourites } from "@/lib/favouriteTeams";
 import { type EventWithDetails, formatEventDate, hasPosition, isHidden, useEventsStore } from "@/store/events";
 import { useChatPopupStore } from "@/store/chatPopup";
 import { requireVerifiedEmail, useEmailVerificationStore } from "@/store/emailVerification";
@@ -48,7 +48,7 @@ export function OfficialEventDetail({ event, profile, isOpen, busy, hideJoin = f
 
   const isGoing = event.event_participants.some((p) => p.profile_id === profile.profile_id);
   const going = event.event_participants.length;
-  const myTeam = isFavouriteMatch(event, useMyFavouriteTeamIds());
+  const myTeam = isFavouriteMatch(event, useMyFavourites());
 
   // Everyone else who is going, most in common first
   const others = useMemo(() => {

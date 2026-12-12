@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { User } from "@supabase/supabase-js";
 import { supabase } from "../lib/supabase";
-import { FAVOURITE_TEAMS_SELECT, type FavouriteTeam } from "../lib/favouriteTeams";
+import { FAVOURITES_SELECT, type FavouriteCountry, type FavouriteTeam } from "../lib/favouriteTeams";
 
 export interface UserProfile {
   id: string;
@@ -31,8 +31,9 @@ export interface UserProfile {
       onboarding: boolean;
     };
   }[];
-  /** Clubs I hold with (issue 23). */
+  /** Clubs and national teams I hold with (issue 23). */
   user_favourite_teams?: { team_id: number; teams: FavouriteTeam | null }[];
+  user_favourite_countries?: FavouriteCountry[];
   newsletter: boolean;
   created_at: string;
   updated_at?: string;
@@ -107,7 +108,7 @@ export const useUserProfileStore = create<UserProfileState>((set, get) => ({
             onboarding
           )
         ),
-        ${FAVOURITE_TEAMS_SELECT}
+        ${FAVOURITES_SELECT}
         `,
         )
         .single();
@@ -133,6 +134,7 @@ export const useUserProfileStore = create<UserProfileState>((set, get) => ({
           country_code: "",
           user_interests: [],
           user_favourite_teams: [],
+          user_favourite_countries: [],
           newsletter: false,
           created_at: user.created_at,
           updated_at: user.updated_at,

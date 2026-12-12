@@ -868,6 +868,35 @@ export type Database = {
         }
         Relationships: []
       }
+      user_favourite_countries: {
+        Row: {
+          country_code: string
+          created_at: string
+          gender: string
+          profile_id: string
+        }
+        Insert: {
+          country_code: string
+          created_at?: string
+          gender: string
+          profile_id: string
+        }
+        Update: {
+          country_code?: string
+          created_at?: string
+          gender?: string
+          profile_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_favourite_countries_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["profile_id"]
+          },
+        ]
+      }
       user_favourite_teams: {
         Row: {
           created_at: string
@@ -1025,10 +1054,6 @@ export type Database = {
           isOneToOne: false
           isSetofReturn: true
         }
-      }
-      gender: {
-        Args: { t: Database["public"]["Tables"]["teams"]["Row"] }
-        Returns: string
       }
       get_full_profile: {
         Args: { p_id: string }
