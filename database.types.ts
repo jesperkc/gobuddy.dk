@@ -610,6 +610,7 @@ export type Database = {
           interest_en: string
           interest_id: string
           onboarding: boolean
+          parent_interest_id: string | null
           slug: string
         }
         Insert: {
@@ -622,6 +623,7 @@ export type Database = {
           interest_en?: string
           interest_id?: string
           onboarding?: boolean
+          parent_interest_id?: string | null
           slug?: string
         }
         Update: {
@@ -634,6 +636,7 @@ export type Database = {
           interest_en?: string
           interest_id?: string
           onboarding?: boolean
+          parent_interest_id?: string | null
           slug?: string
         }
         Relationships: [
@@ -643,6 +646,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["profile_id"]
+          },
+          {
+            foreignKeyName: "interests_parent_interest_id_fkey"
+            columns: ["parent_interest_id"]
+            isOneToOne: false
+            referencedRelation: "interests"
+            referencedColumns: ["interest_id"]
           },
         ]
       }

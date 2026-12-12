@@ -469,55 +469,65 @@ export function ProfileEdit({ user }: Pick<AuthedProps, "user">) {
     }
   };
 
-  // Interest toggle function (updated for descriptions)
+  // Interest toggle function (updated for descriptions).
+  // State updates are functional: the picker may call these twice in one tap
+  // (pick Superligaen, drop Fodboldkampe).
   const toggleInterest = (interestId: string) => {
     // Remove from non-interests if it was there
-    if (selectedNonInterests.has(interestId)) {
-      const next = new Set(selectedNonInterests);
+    setSelectedNonInterests((prev) => {
+      if (!prev.has(interestId)) return prev;
+      const next = new Set(prev);
       next.delete(interestId);
-      setSelectedNonInterests(next);
-    }
+      return next;
+    });
 
-    const newSelection = { ...selectedInterestsWithDescriptions };
-    if (interestId in newSelection) {
-      delete newSelection[interestId];
-    } else {
-      newSelection[interestId] = "";
-    }
-    setSelectedInterestsWithDescriptions(newSelection);
+    setSelectedInterestsWithDescriptions((prev) => {
+      const newSelection = { ...prev };
+      if (interestId in newSelection) {
+        delete newSelection[interestId];
+      } else {
+        newSelection[interestId] = "";
+      }
+      return newSelection;
+    });
   };
 
   // Toggle non-interest
   const toggleNonInterest = (interestId: string) => {
     // Remove from regular interests if it was there
-    if (interestId in selectedInterestsWithDescriptions) {
-      const newSelection = { ...selectedInterestsWithDescriptions };
+    setSelectedInterestsWithDescriptions((prev) => {
+      if (!(interestId in prev)) return prev;
+      const newSelection = { ...prev };
       delete newSelection[interestId];
-      setSelectedInterestsWithDescriptions(newSelection);
-    }
+      return newSelection;
+    });
 
-    const next = new Set(selectedNonInterests);
-    if (next.has(interestId)) {
-      next.delete(interestId);
-    } else {
-      next.add(interestId);
-    }
-    setSelectedNonInterests(next);
+    setSelectedNonInterests((prev) => {
+      const next = new Set(prev);
+      if (next.has(interestId)) {
+        next.delete(interestId);
+      } else {
+        next.add(interestId);
+      }
+      return next;
+    });
   };
 
   // Update description for selected interest
   const updateInterestDescription = (interestId: string, description: string) => {
-    setSelectedInterestsWithDescriptions({
-      ...selectedInterestsWithDescriptions,
+    setSelectedInterestsWithDescriptions((prev) => ({
+      ...prev,
       [interestId]: description,
-    });
+    }));
   };
 
   // Remove interest
   const removeInterest = (interestId: string) => {
-    const newSelection = { ...selectedInterestsWithDescriptions };
-    delete newSelection[interestId];
-    setSelectedInterestsWithDescriptions(newSelection);
+    setSelectedInterestsWithDescriptions((prev) => {
+      const newSelection = { ...prev };
+      delete newSelection[interestId];
+      return newSelection;
+    });
   };
 
   if (loading) {

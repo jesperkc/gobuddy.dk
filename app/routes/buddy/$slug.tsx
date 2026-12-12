@@ -8,6 +8,7 @@ import { supabase } from "../../../src/lib/supabase";
 import { useActivityPostsStore } from "@/store/activityPosts";
 import { ProfileView, ProfileHero, type ProfileViewData, type RelatedPair, ProfileHeroSkeleton } from "@/components/ProfileView";
 import { SCORE_MEDIUM } from "@/lib/interestRelations";
+import { useInterestFamily, withFamily } from "@/lib/interestFamily";
 import { RequireVerifiedEmail } from "@/components/EmailVerification";
 import { onHi5Unsent, sendHi5 } from "@/lib/hi5";
 import { requireVerifiedEmail } from "@/store/emailVerification";
@@ -191,6 +192,10 @@ function BuddyProfile({ user, profile: myProfile }: AuthedProps) {
     return new Set(myProfile.user_interests.filter((i) => !i.is_non_interest).map((i) => i.interest_id));
   }, [myProfile]);
 
+  // Fodboldkampe and Superligaen count as shared (issue 34)
+  const family = useInterestFamily();
+  const sharedIds = useMemo(() => withFamily(myInterestIds, family), [myInterestIds, family]);
+
   const myNonInterestIds = useMemo(() => {
     if (!myProfile?.user_interests) return new Set<string>();
     return new Set(myProfile.user_interests.filter((i) => i.is_non_interest).map((i) => i.interest_id));
@@ -212,7 +217,7 @@ function BuddyProfile({ user, profile: myProfile }: AuthedProps) {
       try {
         const myIds = Array.from(myInterestIds);
         const buddyIds = profile!.interests.map((i) => i.interest_id);
-        const buddyOnlyIds = buddyIds.filter((id) => !myInterestIds.has(id) && !myNonInterestIds.has(id));
+        const buddyOnlyIds = buddyIds.filter((id) => !sharedIds.has(id) && !myNonInterestIds.has(id));
         if (buddyOnlyIds.length === 0) return;
 
         const buddyOnlySet = new Set(buddyOnlyIds);
@@ -252,7 +257,7 @@ function BuddyProfile({ user, profile: myProfile }: AuthedProps) {
     }
 
     fetchRelatedInterests();
-  }, [profile, myInterestIds, myNonInterestIds, myInterestMap]);
+  }, [profile, myInterestIds, sharedIds, myNonInterestIds, myInterestMap]);
 
   function goToChat() {
     if (!profile) return;
@@ -318,7 +323,7 @@ function BuddyProfile({ user, profile: myProfile }: AuthedProps) {
         <ProfileHero
           data={profile}
           isOwn={false}
-          myInterestIds={myInterestIds}
+          myInterestIds={sharedIds}
           relatedPairs={relatedPairs}
           activityPosts={activityPosts}
           onChat={goToChat}
@@ -341,7 +346,7 @@ function BuddyProfile({ user, profile: myProfile }: AuthedProps) {
           data={profile}
           isOwn={false}
           hideHero
-          myInterestIds={myInterestIds}
+          myInterestIds={sharedIds}
           relatedPairs={relatedPairs}
           stravaAthleteId={stravaAthleteId}
           activityPosts={activityPosts}

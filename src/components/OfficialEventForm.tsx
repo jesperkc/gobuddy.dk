@@ -50,7 +50,7 @@ export function OfficialEventForm({ event }: { event?: EventWithDetails }) {
   useEffect(() => {
     supabase
       .from("interests")
-      .select("interest_id, interest_da, icon")
+      .select("interest_id, interest_da, icon, parent_interest_id")
       .order("interest_da")
       .then(({ data, error }) => {
         if (error) toast.error("Kunne ikke hente interesser");

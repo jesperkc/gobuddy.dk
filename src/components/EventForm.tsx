@@ -26,6 +26,8 @@ export interface InterestOption {
   interest_id: string;
   interest_da: string;
   icon: string;
+  /** Set for a specific interest under a broad one (issue 34). */
+  parent_interest_id?: string | null;
 }
 
 export interface EventFormInitialData {
