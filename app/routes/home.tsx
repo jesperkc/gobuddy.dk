@@ -83,7 +83,7 @@ function HomePage({ user, profile }: AuthedProps) {
     fetchFeedPosts(undefined, 20);
   }, [fetchFeedPosts, verified]);
 
-  const { myInterestIds, matchesMyInterests } = useEventInterests(profile?.user_interests);
+  const { myInterestIds, sharedInterestIds, matchesMyInterests } = useEventInterests(profile?.user_interests);
 
   const myLat = profile?.latitude;
   const myLng = profile?.longitude;
@@ -110,14 +110,14 @@ function HomePage({ user, profile }: AuthedProps) {
 
       const mapped = (data as unknown as RawBuddyRow[])
         .map(mapBuddyRow)
-        .filter((b) => b.interests.some((i) => myInterestIds.has(i.interest_id)));
+        .filter((b) => b.interests.some((i) => sharedInterestIds.has(i.interest_id)));
 
       setBuddies(mapped);
       setBuddiesLoaded(true);
     }
 
     fetchBuddies();
-  }, [user, myInterestIds, verified]);
+  }, [user, myInterestIds, sharedInterestIds, verified]);
 
   // Rank by shared interests, then distance. Only people within NEARBY_RADIUS_KM
   // count as "nearby" (when we don't know our own position we can't tell, so keep all).
@@ -128,11 +128,11 @@ function HomePage({ user, profile }: AuthedProps) {
           myLat != null && myLng != null && buddy.latitude != null && buddy.longitude != null
             ? haversineDistance(myLat, myLng, buddy.latitude, buddy.longitude)
             : null;
-        const shared = buddy.interests.filter((i) => myInterestIds.has(i.interest_id)).length;
+        const shared = buddy.interests.filter((i) => sharedInterestIds.has(i.interest_id)).length;
         return { buddy, distance, shared };
       })
       .sort((a, b) => b.shared - a.shared || (a.distance ?? Infinity) - (b.distance ?? Infinity));
-  }, [buddies, myLat, myLng, myInterestIds]);
+  }, [buddies, myLat, myLng, sharedInterestIds]);
 
   const nearby = useMemo(() => ranked.filter((r) => r.distance === null || r.distance <= NEARBY_RADIUS_KM), [ranked]);
   const topMatch = nearby[0] ?? null;
@@ -251,7 +251,7 @@ function HomePage({ user, profile }: AuthedProps) {
               <SectionHeader id="best-match-title" title="Din bedste match i nærheden" to="/buddies" />
               <BestMatchCard
                 buddy={topMatch.buddy}
-                sharedInterestIds={myInterestIds}
+                sharedInterestIds={sharedInterestIds}
                 distanceKm={topMatch.distance}
                 hi5Sent={hi5SentIds.has(topMatch.buddy.profile_id)}
                 sending={sendingHi5}
@@ -316,7 +316,7 @@ function HomePage({ user, profile }: AuthedProps) {
                 <BuddyCard
                   key={buddy.profile_id}
                   buddy={buddy}
-                  sharedInterestIds={myInterestIds}
+                  sharedInterestIds={sharedInterestIds}
                   distanceKm={getBuddyDistance(buddy)}
                   hi5Sent={hi5SentIds.has(buddy.profile_id)}
                   index={i}

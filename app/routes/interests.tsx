@@ -7,7 +7,9 @@ import { useOnboardingStore } from "../../src/store/onboarding";
 import { Button } from "../../src/components/ui/button";
 import { Toggle } from "../../src/components/ui/toggle";
 import { UnauthedRoute } from "@/components/UnauthedRoute";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { InterestFamilyGroup } from "@/components/InterestFamilyGroup";
+import { buildFamily, familyToggle } from "@/lib/interestFamily";
 import { supabase } from "@/lib/supabase";
 import { Tables } from "database.types";
 import { OnboardingStepper } from "@/components/OnboardingStepper";
@@ -69,14 +71,15 @@ function Interests() {
   }, [missingKey]);
 
   // Show seeded non-onboarding interests first so the preselection is visible.
-  const shownInterests = [...extraInterests, ...availableInterests];
+  const shownInterests = useMemo(() => [...extraInterests, ...availableInterests], [extraInterests, availableInterests]);
 
+  // Broad and specific interests (issue 34): a parent means all of it, a child
+  // picked while its parent is picked replaces the parent.
+  const family = useMemo(() => buildFamily(shownInterests), [shownInterests]);
+  const isSelected = (id: string) => interests.includes(id);
   const toggleInterest = (interestId: string) => {
-    if (interests.includes(interestId)) {
-      setInterests(interests.filter((i) => i !== interestId));
-    } else {
-      setInterests([...interests, interestId]);
-    }
+    const { add, remove } = familyToggle(interestId, isSelected, family);
+    setInterests([...interests.filter((i) => !remove.includes(i)), ...add]);
   };
 
   return (
@@ -86,17 +89,21 @@ function Interests() {
         <PageTitle className="text-3xl tracking-tight">Hvad er dine interesser?</PageTitle>
         <p className="text-gray-600 mb-6">Vælg de ting du godt kan lide at lave</p>
         <div className="flex flex-wrap gap-2 mb-6">
-          {shownInterests.map((interest) => (
-            <Toggle
-              key={interest.interest_id}
-              variant="outline"
-              pressed={interests.includes(interest.interest_id)}
-              onPressedChange={() => toggleInterest(interest.interest_id)}
-              className="rounded-full px-4 py-2 h-auto text-sm font-medium data-[state=on]:bg-gray-900 data-[state=on]:text-white data-[state=on]:border-gray-900"
-            >
-              {interest.interest_da}
-            </Toggle>
-          ))}
+          <InterestFamilyGroup
+            interests={shownInterests}
+            isSelected={isSelected}
+            layout="wrap"
+            renderToggle={(interest) => (
+              <Toggle
+                variant="outline"
+                pressed={isSelected(interest.interest_id)}
+                onPressedChange={() => toggleInterest(interest.interest_id)}
+                className="rounded-full px-4 py-2 h-auto text-sm font-medium data-[state=on]:bg-gray-900 data-[state=on]:text-white data-[state=on]:border-gray-900"
+              >
+                {interest.interest_da}
+              </Toggle>
+            )}
+          />
         </div>
 
         <div className="flex items-center justify-between">
