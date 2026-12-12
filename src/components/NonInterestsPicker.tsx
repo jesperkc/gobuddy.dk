@@ -3,6 +3,8 @@ import { useEffect, useMemo, useState } from "react";
 import { Ban, ChevronDown, ChevronUp } from "lucide-react";
 import { supabase } from "../lib/supabase";
 import { Toggle } from "./ui/toggle";
+import { buildFamily, familyToggle } from "../lib/interestFamily";
+import { InterestFamilyGroup } from "./InterestFamilyGroup";
 
 export interface NonInterestsPickerProps {
   selectedNonInterests: Set<string>;
@@ -44,6 +46,16 @@ export const NonInterestsPicker = ({
   const popularGrouped = useMemo(() => groupByCategory(popularInterests), [popularInterests]);
   const otherGrouped = useMemo(() => groupByCategory(otherInterests), [otherInterests]);
 
+  // A "no thanks" to a parent covers all of it; a "no thanks" to a child while the
+  // parent is chosen narrows it to that child (issue 34).
+  const family = useMemo(() => buildFamily(availableInterests), [availableInterests]);
+  const isSelected = (id: string) => selectedNonInterests.has(id);
+  const pick = (id: string) => {
+    const { remove } = familyToggle(id, isSelected, family);
+    toggleNonInterest(id);
+    for (const other of remove) if (other !== id) toggleNonInterest(other);
+  };
+
   const renderGrid = (grouped: Map<string, Tables<"interests">[]>) =>
     Array.from(grouped.entries()).map(([category, interests]) => {
       const visible = interests.filter((i) => !disabledInterestIds.has(i.interest_id));
@@ -52,23 +64,23 @@ export const NonInterestsPicker = ({
         <div key={category}>
           <h4 className="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-3">{category}</h4>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-            {visible.map((interest) => {
-              const isSelected = selectedNonInterests.has(interest.interest_id);
-              return (
+            <InterestFamilyGroup
+              interests={visible}
+              isSelected={isSelected}
+              tone="red"
+              renderToggle={(interest, child) => (
                 <Toggle
-                  key={interest.interest_id}
                   variant="red"
-                  size={"lg"}
-                  pressed={isSelected}
-                  onPressedChange={() => toggleNonInterest(interest.interest_id)}
+                  size={child ? "default" : "lg"}
+                  pressed={isSelected(interest.interest_id)}
+                  onPressedChange={() => pick(interest.interest_id)}
                   className="text-left text-sm justify-start"
                 >
-                  {isSelected && <Ban className="w-4 h-4 shrink-0" />}
-                  {!interest.icon && isSelected && null}
+                  {isSelected(interest.interest_id) && <Ban className="w-4 h-4 shrink-0" />}
                   <span className="truncate">{interest.interest_da}</span>
                 </Toggle>
-              );
-            })}
+              )}
+            />
           </div>
         </div>
       );

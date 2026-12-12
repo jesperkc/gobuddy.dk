@@ -5,6 +5,7 @@
  * generic wording (see bioTemplate.ts), so new interests never break the text.
  */
 export const INTEREST_PHRASES: Record<string, { like: string; invite: string }> = {
+  "a-ligaen": { like: "se kampe i A-Ligaen", invite: "se en kamp i A-Ligaen en dag" },
   badminton: { like: "spille badminton", invite: "spille en gang badminton" },
   bordtennis: { like: "spille bordtennis", invite: "spille en gang bordtennis" },
   bowling: { like: "bowle", invite: "bowle en aften" },
@@ -16,9 +17,9 @@ export const INTEREST_PHRASES: Record<string, { like: string; invite: string }> 
   fiskeri: { like: "fiske", invite: "tage på fisketur en dag" },
   fitness: { like: "træne i fitnesscenter", invite: "træne sammen en dag" },
   fodbold: { like: "spille fodbold", invite: "spille en gang fodbold" },
-  fodboldkampe: { like: "se fodboldkampe", invite: "se en fodboldkamp en dag" },
   golf: { like: "spille golf", invite: "spille en runde golf" },
   gravelcykling: { like: "cykle på grusveje", invite: "cykle en tur en dag" },
+  "herre fodboldlandsholdet": { like: "følge herrelandsholdet i fodbold", invite: "se en landskamp en dag" },
   håndbold: { like: "spille håndbold", invite: "spille en gang håndbold" },
   hockey: { like: "spille hockey", invite: "spille en gang hockey" },
   kajakroning: { like: "ro kajak", invite: "ro en tur i kajak en dag" },
@@ -27,6 +28,7 @@ export const INTEREST_PHRASES: Record<string, { like: string; invite: string }> 
   kitesurfing: { like: "kitesurfe", invite: "kitesurfe en dag" },
   klatring: { like: "klatre", invite: "klatre sammen en dag" },
   koncerter: { like: "gå til koncerter", invite: "tage til koncert en aften" },
+  "kvinde fodboldlandsholdet": { like: "følge kvindelandsholdet i fodbold", invite: "se en landskamp en dag" },
   langrend: { like: "gå på langrend", invite: "gå en langrendstur en dag" },
   løb: { like: "løbe", invite: "løbe en tur en dag" },
   mountainbiking: { like: "køre mountainbike", invite: "køre en tur en dag" },
@@ -44,6 +46,7 @@ export const INTEREST_PHRASES: Record<string, { like: string; invite: string }> 
   squash: { like: "spille squash", invite: "spille en gang squash" },
   "stand up paddle": { like: "stå på SUP", invite: "tage en tur på SUP en dag" },
   styrketræning: { like: "styrketræne", invite: "træne sammen en dag" },
+  superligaen: { like: "se kampe i Superligaen", invite: "se en kamp i Superligaen en dag" },
   surfing: { like: "surfe", invite: "surfe sammen en dag" },
   svømning: { like: "svømme", invite: "svømme en tur en dag" },
   tennis: { like: "spille tennis", invite: "spille en gang tennis" },

@@ -5,6 +5,8 @@ import { Button } from "./ui/button";
 import { Toggle } from "./ui/toggle";
 import { Textarea } from "./ui/textarea";
 import { supabase } from "../lib/supabase";
+import { buildFamily, familyToggle } from "../lib/interestFamily";
+import { InterestFamilyGroup } from "./InterestFamilyGroup";
 
 export interface InterestsPickerProps {
   selectedInterestsWithDescriptions: Record<string, string>;
@@ -60,6 +62,16 @@ export const InterestsPicker = ({
 
   const selectedCount = Object.keys(selectedInterestsWithDescriptions).length;
 
+  // Broad and specific interests (issue 34): picking a parent means all of it,
+  // picking a child while its parent is picked narrows it to that child.
+  const family = useMemo(() => buildFamily(availableInterests), [availableInterests]);
+  const isSelected = (id: string) => id in selectedInterestsWithDescriptions;
+  const pick = (id: string) => {
+    const { remove } = familyToggle(id, isSelected, family);
+    toggleInterest(id);
+    for (const other of remove) if (other !== id) removeInterest(other);
+  };
+
   const renderGrid = (grouped: Map<string, Tables<"interests">[]>) =>
     Array.from(grouped.entries()).map(([category, interests]) => {
       const visible = interests.filter((i) => !disabledInterestIds.has(i.interest_id));
@@ -68,21 +80,21 @@ export const InterestsPicker = ({
         <div key={category}>
           <h4 className="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-3">{category}</h4>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-            {visible.map((interest) => {
-              const isSelected = interest.interest_id in selectedInterestsWithDescriptions;
-              return (
+            <InterestFamilyGroup
+              interests={visible}
+              isSelected={isSelected}
+              renderToggle={(interest, child) => (
                 <Toggle
                   variant="blue"
-                  size={"lg"}
-                  key={interest.interest_id}
-                  pressed={isSelected}
-                  onPressedChange={() => toggleInterest(interest.interest_id)}
+                  size={child ? "default" : "lg"}
+                  pressed={isSelected(interest.interest_id)}
+                  onPressedChange={() => pick(interest.interest_id)}
                   className="text-left justify-start"
                 >
                   <span className="truncate">{interest.interest_da}</span>
                 </Toggle>
-              );
-            })}
+              )}
+            />
           </div>
         </div>
       );

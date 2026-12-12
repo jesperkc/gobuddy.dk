@@ -12,6 +12,7 @@ import { haversineDistance } from "../../src/lib/geo";
 import { BuddyCard, type BuddyProfile, type RawBuddyRow, type RelatedInterestInfo, mapBuddyRow } from "../../src/components/BuddyCard";
 import { useLocationUpdate } from "../../src/lib/useLocationUpdate";
 import { SCORE_MEDIUM } from "@/lib/interestRelations";
+import { useInterestFamily, withFamily } from "@/lib/interestFamily";
 import { onHi5Unsent } from "@/lib/hi5";
 
 function DiscoverPage({ user, profile }: AuthedProps) {
@@ -61,6 +62,10 @@ function DiscoverPage({ user, profile }: AuthedProps) {
   const myInterestIds = useMemo(() => (interestKey ? new Set(interestKey.split(",")) : new Set<string>()), [interestKey]);
 
   const myNonInterestIds = useMemo(() => (nonInterestKey ? new Set(nonInterestKey.split(",")) : new Set<string>()), [nonInterestKey]);
+
+  // Fodboldkampe and Superligaen count as shared (issue 34)
+  const family = useInterestFamily();
+  const sharedIds = useMemo(() => withFamily(myInterestIds, family), [myInterestIds, family]);
 
   const myLat = profile?.latitude;
   const myLng = profile?.longitude;
@@ -187,7 +192,7 @@ function DiscoverPage({ user, profile }: AuthedProps) {
   }, [user, profileReady, myInterestIds, myNonInterestIds]);
 
   function getRelatedInterests(buddyId: string): RelatedInterestInfo[] {
-    return relatedMap.get(buddyId)?.get("interests") || [];
+    return (relatedMap.get(buddyId)?.get("interests") || []).filter((i) => !sharedIds.has(i.interest_id));
   }
 
   // Sort: by selected mode
@@ -207,15 +212,15 @@ function DiscoverPage({ user, profile }: AuthedProps) {
       }
 
       // Tiebreaker: more shared interests first
-      const sharedA = a.interests.filter((i) => myInterestIds.has(i.interest_id)).length;
-      const sharedB = b.interests.filter((i) => myInterestIds.has(i.interest_id)).length;
-      const relatedA = relatedMap.get(a.profile_id)?.get("interests")?.length ?? 0;
-      const relatedB = relatedMap.get(b.profile_id)?.get("interests")?.length ?? 0;
+      const sharedA = a.interests.filter((i) => sharedIds.has(i.interest_id)).length;
+      const sharedB = b.interests.filter((i) => sharedIds.has(i.interest_id)).length;
+      const relatedA = relatedMap.get(a.profile_id)?.get("interests")?.filter((i) => !sharedIds.has(i.interest_id)).length ?? 0;
+      const relatedB = relatedMap.get(b.profile_id)?.get("interests")?.filter((i) => !sharedIds.has(i.interest_id)).length ?? 0;
       const scoreA = sharedA + relatedA * 0.5;
       const scoreB = sharedB + relatedB * 0.5;
       return scoreB - scoreA;
     });
-  }, [buddies, sortMode, myInterestIds, myLat, myLng, relatedMap]);
+  }, [buddies, sortMode, sharedIds, myLat, myLng, relatedMap]);
 
   const visibleBuddies = useMemo(() => sortedBuddies.slice(0, visibleCount), [sortedBuddies, visibleCount]);
 
@@ -343,7 +348,7 @@ function DiscoverPage({ user, profile }: AuthedProps) {
                 <BuddyCard
                   key={buddy.profile_id}
                   buddy={buddy}
-                  sharedInterestIds={myInterestIds}
+                  sharedInterestIds={sharedIds}
                   relatedInterests={getRelatedInterests(buddy.profile_id)}
                   distanceKm={getDistance(buddy)}
                   hi5Sent={hi5SentIds.has(buddy.profile_id)}

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { useInterestFamily, withFamily } from "@/lib/interestFamily";
 import { SCORE_MEDIUM } from "@/lib/interestRelations";
 import { supabase } from "@/lib/supabase";
 import type { EventWithDetails } from "@/store/events";
@@ -18,6 +19,7 @@ export function useEventInterests(userInterests: ProfileInterests) {
   const interestKey = keyOf(false);
   const nonInterestKey = keyOf(true);
   const myInterestIds = useMemo(() => ids(interestKey), [interestKey]);
+  const family = useInterestFamily();
 
   // Interests close to mine: someone who plays football probably wants to know about
   // a match too. Ones I have said no to are left out.
@@ -38,13 +40,26 @@ export function useEventInterests(userInterests: ProfileInterests) {
   return useMemo(() => {
     const no = ids(nonInterestKey);
     const relatedIds = related.key === interestKey ? related.ids : null;
-    const isMatch = (id: string) => myInterestIds.has(id) || (!!relatedIds?.has(id) && !no.has(id));
+    const isMatch = (id: string) => {
+      if (myInterestIds.has(id)) return true;
+      // A "no thanks" to this very interest wins over a pick of its parent
+      if (no.has(id)) return false;
+      const parent = family?.parentOf.get(id);
+      // I picked the broad interest: all of it
+      if (parent && myInterestIds.has(parent)) return true;
+      // A broad event (hand-made "Fodboldkampe") is for those who picked something in it too
+      if (family?.childrenOf.get(id)?.some((c) => myInterestIds.has(c))) return true;
+      // Close to mine, unless I said no to it or to its parent
+      return !!relatedIds?.has(id) && !(parent && no.has(parent));
+    };
     return {
       myInterestIds,
+      /** My interests plus their parents and children: shared with a buddy who has them. */
+      sharedInterestIds: withFamily(myInterestIds, family),
       /** False until we know which interests are close to mine. */
-      ready: !interestKey || relatedIds !== null,
+      ready: family !== null && (!interestKey || relatedIds !== null),
       matchesMyInterests: (event: Pick<EventWithDetails, "event_interests">) =>
         event.event_interests.some(({ interests: i }) => isMatch(i.interest_id)),
     };
-  }, [myInterestIds, nonInterestKey, related, interestKey]);
+  }, [myInterestIds, nonInterestKey, related, interestKey, family]);
 }

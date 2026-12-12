@@ -27,6 +27,7 @@ interface ExistingEvent {
   competition: string | null;
   home_team_id: number | null;
   away_team_id: number | null;
+  event_interests: { interest_id: string }[];
 }
 
 const venueFields = (v: Venue) => ({
@@ -68,13 +69,17 @@ export function changesFor(c: ImportCandidate, existing: ExistingEvent): Record<
 export async function syncEvents(db: SupabaseClient, source: EventSource, ctx: SourceContext): Promise<SyncResult> {
   const { data, error } = await db
     .from("events")
-    .select("event_id, external_id, source_starts_at, description, venue_name, cancelled_at, competition, home_team_id, away_team_id")
+    .select("event_id, external_id, source_starts_at, description, venue_name, cancelled_at, competition, home_team_id, away_team_id, event_interests(interest_id)")
     .eq("source", source.id);
   if (error) throw error;
   const existing = new Map((data as ExistingEvent[]).map((e) => [e.external_id, e]));
 
   const candidates = await source.fetch(ctx);
+  const unknown = candidates.find((c) => !source.interests.includes(c.interest_slug));
+  if (unknown) throw new Error(`${source.id} tagged ${unknown.title} with ${unknown.interest_slug}, which is not in its interests`);
+  const interestIds = await interestIdsBySlug(db, source.interests);
   await saveTeams(db, ctx, candidates.flatMap((c) => (c.teams ? [c.teams.home, c.teams.away] : [])));
+  await fixInterests(db, candidates, existing, interestIds);
 
   let moved = 0;
   for (const c of candidates) {
@@ -89,7 +94,7 @@ export async function syncEvents(db: SupabaseClient, source: EventSource, ctx: S
 
   const fresh = candidates.filter((c) => !existing.has(c.external_id) && (c.schedule === "fixed" || c.schedule === "tbd"));
   const added = fresh.filter((c) => c.venue);
-  if (added.length > 0) await addEvents(db, source.id, added);
+  if (added.length > 0) await addEvents(db, source.id, added, interestIds);
 
   return { added: added.length, moved, skipped: fresh.filter((c) => !c.venue).map((c) => c.title) };
 }
@@ -136,13 +141,61 @@ async function copyCrest(db: SupabaseClient, ctx: SourceContext, teamId: number,
   if (error) throw error;
 }
 
-async function addEvents(db: SupabaseClient, sourceId: string, candidates: ImportCandidate[]): Promise<void> {
-  const slugs = [...new Set(candidates.map((c) => c.interest_slug))];
-  const { data: interests, error: interestsError } = await db.from("interests").select("interest_id, slug").in("slug", slugs);
-  if (interestsError) throw interestsError;
-  const interestId = new Map(interests.map((i) => [i.slug, i.interest_id]));
-  for (const slug of slugs) if (!interestId.has(slug)) throw new Error(`Interest ${slug} not found`);
+/** Ids of the interests a source tags its events with. Throws if one is missing, before anything is written. */
+async function interestIdsBySlug(db: SupabaseClient, slugs: string[]): Promise<Map<string, string>> {
+  const { data, error } = await db.from("interests").select("interest_id, slug").in("slug", slugs);
+  if (error) throw error;
+  const ids = new Map((data as { interest_id: string; slug: string }[]).map((i) => [i.slug, i.interest_id]));
+  for (const slug of slugs) if (!ids.has(slug)) throw new Error(`Interest ${slug} not found`);
+  return ids;
+}
 
+/**
+ * Which interests to add to and remove from an event we already have, so a change
+ * of mapping repairs itself. Only the source's own interests are removed: one an
+ * admin added by hand stays.
+ */
+export function interestChanges(
+  wanted: string,
+  current: string[],
+  managed: string[],
+): { add: string | null; remove: string[] } {
+  return {
+    add: current.includes(wanted) ? null : wanted,
+    remove: current.filter((id) => id !== wanted && managed.includes(id)),
+  };
+}
+
+async function fixInterests(
+  db: SupabaseClient,
+  candidates: ImportCandidate[],
+  existing: Map<string, ExistingEvent>,
+  interestIds: Map<string, string>,
+): Promise<void> {
+  const managed = [...interestIds.values()];
+  for (const c of candidates) {
+    const event = existing.get(c.external_id);
+    if (!event) continue;
+    const current = event.event_interests.map((i) => i.interest_id);
+    const { add, remove } = interestChanges(interestIds.get(c.interest_slug)!, current, managed);
+    // Add first, so the event is never without an interest
+    if (add) {
+      const { error } = await db.from("event_interests").insert({ event_id: event.event_id, interest_id: add });
+      if (error) throw error;
+    }
+    if (remove.length > 0) {
+      const { error } = await db.from("event_interests").delete().eq("event_id", event.event_id).in("interest_id", remove);
+      if (error) throw error;
+    }
+  }
+}
+
+async function addEvents(
+  db: SupabaseClient,
+  sourceId: string,
+  candidates: ImportCandidate[],
+  interestId: Map<string, string>,
+): Promise<void> {
   // Every event needs a creator, and for official events that is an admin
   const { data: admin, error: adminError } = await db
     .from("user_roles")
