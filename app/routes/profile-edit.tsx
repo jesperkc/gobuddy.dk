@@ -442,15 +442,15 @@ export function ProfileEdit({ user }: Pick<AuthedProps, "user">) {
         </div>
       }
     >
-      <div className={cn("max-w-3xl space-y-6", dirty && "pb-28")}>
+      <div className={cn("max-w-3xl lg:max-w-5xl space-y-6", dirty && "pb-28")}>
         <ErrorBanner message={error} />
 
-        <div className="rounded-2xl border border-gray-200 bg-white shadow-sm">
-          <div className="px-4 pt-2 sm:px-6">
-            <ProfileTabBar fill tabs={tabs} activeTab={activeTab} onTabChange={(id) => setTab(id as TabType)} />
+        <div className="rounded-2xl border border-gray-200 bg-white shadow-sm lg:grid lg:grid-cols-[13rem_minmax(0,1fr)]">
+          <div className="px-4 pt-2 sm:px-6 lg:border-r lg:border-gray-200 lg:px-0 lg:py-6 lg:pr-4">
+            <ProfileTabBar fill sideOnDesktop tabs={tabs} activeTab={activeTab} onTabChange={(id) => setTab(id as TabType)} />
           </div>
 
-          <div role="tabpanel" id={`tabpanel-${activeTab}`} aria-labelledby={`tab-${activeTab}`} className="p-4 sm:p-6">
+          <div role="tabpanel" id={`tabpanel-${activeTab}`} aria-labelledby={`tab-${activeTab}`} className="p-4 sm:p-6 lg:p-8">
             {activeTab === "details" && (
               <AboutSection
                 values={form.about}
