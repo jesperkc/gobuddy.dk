@@ -58,7 +58,7 @@ Validation, matching `factory/checks.sh`: `npm run build` plus `npx eslint <chan
 
 **UI components:** Always use shadcn/ui components (`Input`, `Textarea`, `Select`, `Checkbox`, `RadioGroup`, `Switch`, `Toggle`, `Button`, `Badge`, etc.) instead of native HTML form elements. For interest badges, use the shared `InterestBadge` component (`src/components/InterestBadge.tsx`) with variants: `default`, `shared`, `muted` and sizes: `sm`, `lg`.
 
-**Design system:** Preview all colors, typography, and components at `/godaddy/design-system` (admin-only).
+**Design system:** `DESIGN.md` is the target look for the whole site (the "Nordisk feltnotat" direction, built on the front page with `src/components/landing/landing.css`: Instrument Serif + New Amsterdam + Inter, paper/ink palette). Pages that have not moved over yet follow `DESIGN-legacy.md` (Baloo 2, cream cards, Tailwind brand scales). Preview the legacy colors, typography, and components at `/godaddy/design-system` (admin-only).
 
 **Browser-only code:** The app has no SSR, so there is no hydration to mismatch. Existing code wraps browser APIs with helpers from `src/lib/ssr-utils.ts` (`isBrowser`, `useClientEffect`, `ClientOnly`, `safeWindow`, etc.).
 
