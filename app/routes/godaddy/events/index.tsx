@@ -102,34 +102,43 @@ function EventRow({ event, onChange }: { event: Row; onChange: () => void }) {
   );
 }
 
+/** The sources in supabase/functions/_shared/event-sources.ts, each with its own nightly job. */
+const IMPORTS = [
+  { source: "football", label: "Fodbold", what: "Kampe i Superligaen og A-Ligaen og landskampe for herrer og kvinder" },
+  { source: "hockey", label: "Ishockey", what: "Ishockeykampe i Metal Ligaen og herrelandsholdets kampe" },
+];
+
 const OfficialEvents = () => {
   const [events, setEvents] = useState<Row[] | null>(null);
   const [failed, setFailed] = useState(false);
-  const [lastImport, setLastImport] = useState<Tables<"event_imports"> | null>(null);
+  const [lastImports, setLastImports] = useState<Tables<"event_imports">[]>([]);
   const [importing, setImporting] = useState(false);
 
   const load = useCallback(async () => {
-    const [{ data, error }, { data: lastRun }] = await Promise.all([
+    const [{ data, error }, { data: lastRuns }] = await Promise.all([
       supabase
         .from("events")
         .select(`*, ${TEAMS_SELECT}, event_participants (profile_id)`)
         .eq("kind", "official")
         .order("starts_at", { ascending: true }),
-      supabase.from("event_imports").select("*").eq("source", "football").maybeSingle(),
+      supabase.from("event_imports").select("*").in("source", IMPORTS.map((i) => i.source)),
     ]);
     setFailed(!!error);
     setEvents((data as unknown as Row[]) ?? []);
-    setLastImport(lastRun);
+    setLastImports(lastRuns ?? []);
   }, []);
 
   const importNow = async () => {
     setImporting(true);
-    const { data, error } = await supabase.functions.invoke<{ added: number; moved: number }>("import-events", {
-      body: { source: "football" },
-    });
-    // What went wrong is saved with the run, so load() shows it
-    if (error || !data) toast.error("Kunne ikke hente kampene");
-    else toast.success(`${data.added} nye kampe, ${data.moved} flyttet`);
+    // One at a time, as the nightly jobs run
+    for (const { source, label } of IMPORTS) {
+      const { data, error } = await supabase.functions.invoke<{ added: number; moved: number }>("import-events", {
+        body: { source },
+      });
+      // What went wrong is saved with the run, so load() shows it
+      if (error || !data) toast.error(`Kunne ikke hente ${label.toLowerCase()}`);
+      else toast.success(`${label}: ${data.added} nye kampe, ${data.moved} flyttet`);
+    }
     await load();
     setImporting(false);
   };
@@ -161,14 +170,21 @@ const OfficialEvents = () => {
           </div>
         </div>
 
-        <div className="text-sm text-gray-500">
-          <p>
-            Kampe i Superligaen og A-Ligaen og landskampe for herrer og kvinder hentes automatisk hver morgen.{" "}
-            {lastImport
-              ? `Senest ${new Date(lastImport.ran_at).toLocaleString("da-DK", { dateStyle: "long", timeStyle: "short" })}: ${lastImport.added} nye, ${lastImport.moved} flyttet.`
-              : "De er ikke hentet endnu."}
-          </p>
-          {lastImport?.problem && <p className="text-red-700">{lastImport.problem}</p>}
+        <div className="space-y-2 text-sm text-gray-500">
+          {IMPORTS.map(({ source, what }) => {
+            const lastImport = lastImports.find((i) => i.source === source);
+            return (
+              <div key={source}>
+                <p>
+                  {what} hentes automatisk hver morgen.{" "}
+                  {lastImport
+                    ? `Senest ${new Date(lastImport.ran_at).toLocaleString("da-DK", { dateStyle: "long", timeStyle: "short" })}: ${lastImport.added} nye, ${lastImport.moved} flyttet.`
+                    : "De er ikke hentet endnu."}
+                </p>
+                {lastImport?.problem && <p className="text-red-700">{lastImport.problem}</p>}
+              </div>
+            );
+          })}
         </div>
 
         {events === null && <Skeleton className="h-64 rounded-2xl" />}

@@ -1,7 +1,7 @@
 // Imports big events from an external source. Called every night by the
-// `import-football` cron job, and by "Hent kampe nu" on /godaddy/events.
+// `import-football` and `import-hockey` cron jobs, and by "Hent kampe nu" on /godaddy/events.
 //
-// POST { source: "football" }
+// POST { source: "football" | "hockey" }
 //   → 200 { added, moved, skipped } | 4xx/5xx { error }
 //
 // The outcome is also saved in `event_imports`, so admins can see that a

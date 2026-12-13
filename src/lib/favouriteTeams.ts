@@ -94,6 +94,8 @@ export function useMyFavourites(): MyFavourites {
 type MatchSide = { kind: string; country_code: string | null } | null;
 
 interface MatchLike {
+  /** events.source: "highlightly" for football, "highlightly-hockey" for ice hockey, null when made by hand. */
+  source?: string | null;
   home_team_id?: number | null;
   away_team_id?: number | null;
   competition?: string | null;
@@ -108,7 +110,8 @@ const isWomensMatch = (event: MatchLike) => !!event.competition?.endsWith("for k
 export function isFavouriteMatch(event: MatchLike, mine: MyFavourites): boolean {
   if (event.home_team_id != null && mine.teamIds.has(event.home_team_id)) return true;
   if (event.away_team_id != null && mine.teamIds.has(event.away_team_id)) return true;
-  if (mine.countries.size === 0) return false;
+  // Favourite countries are picked as football teams, so Denmark's ice hockey team doesn't count
+  if (mine.countries.size === 0 || event.source === "highlightly-hockey") return false;
   const gender: TeamGender = isWomensMatch(event) ? "women" : "men";
   return [event.home_team, event.away_team].some(
     (t) => t?.kind === "national" && !!t.country_code && mine.countries.has(countryKey({ country_code: t.country_code, gender })),
