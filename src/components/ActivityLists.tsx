@@ -1,13 +1,14 @@
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { ArrowLeft, Frown, Plus } from "lucide-react";
+import { ArrowLeft, Frown, Plus, Ticket } from "lucide-react";
 import { EventCard } from "@/components/EventCard";
 import { SectionHeader } from "@/components/SectionHeader";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Toggle } from "@/components/ui/toggle";
 import { NEARBY_RADIUS_KM } from "@/lib/geo";
-import type { Activities } from "@/lib/useActivities";
-import type { EventWithDetails } from "@/store/events";
+import type { Activities, MeetupGroup } from "@/lib/useActivities";
+import { type EventWithDetails, formatEventDate } from "@/store/events";
 
 /** How many of each kind the landing page shows. */
 const PREVIEW_MEETUPS = 4;
@@ -53,10 +54,16 @@ export function OfficialEventsPreview({ activities: { myOfficial, getDistance } 
   );
 }
 
-/** Activities made by buddies. */
-export function MeetupGrid({ activities: { official, meetups, getDistance }, events = meetups }: { activities: Activities; events?: EventWithDetails[] }) {
-  const titleById = new Map(official.map((e) => [e.event_id, e.title]));
-
+/** Activities made by buddies. "Til <event>" shows which official event one is for, unless they sit under it already. */
+export function MeetupGrid({
+  activities: { meetups, getDistance, parentOf },
+  events = meetups,
+  showParent = true,
+}: {
+  activities: Activities;
+  events?: EventWithDetails[];
+  showParent?: boolean;
+}) {
   return (
     <div className="grid gap-4 sm:grid-cols-2">
       {events.map((event, i) => (
@@ -65,24 +72,93 @@ export function MeetupGrid({ activities: { official, meetups, getDistance }, eve
           event={event}
           distanceKm={getDistance(event)}
           index={i}
-          parentTitle={event.parent_event_id ? titleById.get(event.parent_event_id) : undefined}
+          parentTitle={showParent ? parentOf(event)?.title : undefined}
         />
       ))}
     </div>
   );
 }
 
-/** The buddy activities closest to me, with a link to the rest. */
+/** Buddy activities arranged around an official event, each under a link to that event. */
+export function MeetupGroups({ activities, groups }: { activities: Activities; groups: MeetupGroup[] }) {
+  return (
+    <section aria-labelledby="meetup-groups-title">
+      <SectionHeader id="meetup-groups-title" title="Følges til officielle begivenheder" />
+      <div className="space-y-8">
+        {groups.map(({ parent, meetups }) => (
+          <div key={parent.event_id}>
+            <Link
+              to="/activities/$slug"
+              params={{ slug: parent.slug }}
+              className="mb-3 flex items-start gap-2 no-underline text-inherit group"
+            >
+              <Ticket className="mt-0.5 h-4 w-4 shrink-0 text-gray-500" aria-hidden="true" />
+              <span>
+                <span className="font-medium text-gray-900 group-hover:underline">{parent.title}</span>
+                <span className="block text-sm capitalize text-gray-500">{formatEventDate(parent)}</span>
+              </span>
+            </Link>
+            <MeetupGrid activities={activities} events={meetups} showParent={false} />
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+export type MeetupFilter = "mine" | "alle" | undefined;
+
+const FILTERS: { value: MeetupFilter; label: string }[] = [
+  { value: undefined, label: "For dig" },
+  { value: "mine", label: "Mine" },
+  { value: "alle", label: "Alle" },
+];
+
+/** One tap between the ones for me, the ones I made or joined, and everything. */
+export function MeetupFilterChips({ value, onChange }: { value: MeetupFilter; onChange: (v: MeetupFilter) => void }) {
+  return (
+    <div role="group" aria-label="Vis aktiviteter" className="flex flex-wrap gap-2">
+      {FILTERS.map((f) => (
+        <Toggle
+          key={f.label}
+          variant="blue"
+          pressed={value === f.value}
+          onPressedChange={() => onChange(f.value)}
+          className="rounded-full px-4 py-1.5 h-auto"
+        >
+          {f.label}
+        </Toggle>
+      ))}
+    </div>
+  );
+}
+
+/** My own upcoming buddy activities, made or joined, so they are easy to get back to. */
+export function MyMeetupsPreview({ activities }: { activities: Activities }) {
+  const mine = activities.meetups.filter(activities.isMine);
+  if (mine.length === 0) return null;
+
+  return (
+    <section>
+      <SectionHeader title="Dine aktiviteter" to="/activities/buddies" search={{ vis: "mine" }} />
+      <MeetupGrid activities={activities} events={mine.slice(0, PREVIEW_MEETUPS)} />
+    </section>
+  );
+}
+
+/** The next buddy activities for me, with a link to the rest. Mine are shown above, the ones for an event on its page. */
 export function MeetupsPreview({ activities }: { activities: Activities }) {
-  const { meetups, getDistance } = activities;
-  // Without a position every distance is 0, which keeps the newest first.
-  const nearest = [...meetups].sort((a, b) => (getDistance(a) ?? 0) - (getDistance(b) ?? 0)).slice(0, PREVIEW_MEETUPS);
+  const { meetups, isMine, isMeetupForMe, parentOf } = activities;
+  const others = meetups.filter((e) => !isMine(e) && !parentOf(e));
+  const forMe = others.filter(isMeetupForMe);
+  // Rather something further away than an empty section
+  const next = (forMe.length > 0 ? forMe : others).slice(0, PREVIEW_MEETUPS);
 
   return (
     <section>
       <SectionHeader title="Aktiviteter fra buddies" to="/activities/buddies" />
-      {nearest.length > 0 ? (
-        <MeetupGrid activities={activities} events={nearest} />
+      {next.length > 0 ? (
+        <MeetupGrid activities={activities} events={next} />
       ) : (
         <p className="text-gray-500">Ingen aktiviteter fra buddies endnu. Vær den første til at oprette en!</p>
       )}
