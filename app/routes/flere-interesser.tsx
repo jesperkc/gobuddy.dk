@@ -2,7 +2,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { ArrowRight } from "lucide-react";
-import { GobuddyLogo } from "@/components/GobuddyLogo";
+import { FocusLayout } from "@/components/FocusLayout";
 import { ProtectedRoute, type AuthedProps } from "@/components/ProtectedRoute";
 import { InterestsPicker } from "@/components/InterestsPicker";
 import { Button } from "@/components/ui/button";
@@ -99,27 +99,11 @@ function MoreInterests({ user, profile }: AuthedProps) {
   const count = Object.keys(selected).length;
   const changed = count !== startCount || Object.keys(selected).some((id) => !(id in initial));
 
-  // A bare page: no app navigation, just the interests and Spring over / Gem.
   return (
-    <div className="min-h-screen bg-white">
-      <main className="max-w-3xl mx-auto px-4 sm:px-6 pt-8 pb-32">
-        <GobuddyLogo className="logo h-8 mb-10" withText />
-        <h1 className="text-3xl tracking-tight font-semibold text-gray-900 mb-8">
-          {startCount === 0 ? "Hvad kan du lide at lave?" : "Har du andre interesser?"}
-        </h1>
-        <InterestsPicker
-          selectedInterestsWithDescriptions={selected}
-          toggleInterest={toggleInterest}
-          removeInterest={removeInterest}
-          updateInterestDescription={updateDescription}
-          disabledInterestIds={nonInterests}
-          initialShowAll
-          showDescriptions={false}
-        />
-      </main>
-
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-gray-200 bg-white/95 backdrop-blur pb-[env(safe-area-inset-bottom)]">
-        <div className="max-w-3xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+    <FocusLayout
+      title={startCount === 0 ? "Hvad kan du lide at lave?" : "Har du andre interesser?"}
+      actions={
+        <>
           <Button type="button" variant="ghost" onClick={skip} disabled={saving}>
             Spring over
           </Button>
@@ -132,9 +116,19 @@ function MoreInterests({ user, profile }: AuthedProps) {
             {saving ? "Gemmer…" : changed ? `Gem ${count} interesse${count === 1 ? "" : "r"}` : "Videre"}
             {!saving && <ArrowRight className="ml-2 h-4 w-4" />}
           </Button>
-        </div>
-      </div>
-    </div>
+        </>
+      }
+    >
+      <InterestsPicker
+        selectedInterestsWithDescriptions={selected}
+        toggleInterest={toggleInterest}
+        removeInterest={removeInterest}
+        updateInterestDescription={updateDescription}
+        disabledInterestIds={nonInterests}
+        initialShowAll
+        showDescriptions={false}
+      />
+    </FocusLayout>
   );
 }
 
