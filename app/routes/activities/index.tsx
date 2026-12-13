@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { PageTitle } from "@/components/PageTitle";
 import { DefaultLayout } from "@/components/AppShell";
 import { ProtectedRoute, type AuthedProps } from "@/components/ProtectedRoute";
-import { ActivitiesEmpty, ActivitiesSkeleton, CreateActivityButton, MeetupsPreview, OfficialEventsPreview } from "@/components/ActivityLists";
+import { ActivitiesEmpty, ActivitiesSkeleton, CreateActivityButton, MeetupsPreview, MyMeetupsPreview, OfficialEventsPreview } from "@/components/ActivityLists";
 import { useActivities } from "@/lib/useActivities";
 
 function EventsPage(props: AuthedProps) {
@@ -32,7 +32,9 @@ function EventsPage(props: AuthedProps) {
           <ActivitiesEmpty title="Ingen aktiviteter endnu" hint="Vær den første til at oprette en!" />
         )}
 
-        {!loading && (meetups.length > 0 || official.length > 0) && <MeetupsPreview activities={activities} />}
+        {!loading && <MyMeetupsPreview activities={activities} />}
+
+        {!loading && officialReady && (meetups.length > 0 || official.length > 0) && <MeetupsPreview activities={activities} />}
 
         {!loading && officialReady && official.length > 0 && <OfficialEventsPreview activities={activities} />}
       </div>

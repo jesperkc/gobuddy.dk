@@ -5,6 +5,16 @@ import { useEventInterests } from "@/lib/useEventInterests";
 import { isFavouriteMatch, useMyFavourites } from "@/lib/favouriteTeams";
 import { type EventWithDetails, isOfficial, useEventsStore } from "@/store/events";
 
+/** Meetups arranged around one official event (issue 33). */
+export interface MeetupGroup {
+  parent: EventWithDetails;
+  meetups: EventWithDetails[];
+}
+
+/** A specific date (and time) sorts by when it is; fluid ones ("Weekender") have no date to sort by. */
+const whenKey = (e: EventWithDetails) =>
+  e.date_type === "specific" && e.event_date ? `${e.event_date} ${e.event_time ?? "99"}` : null;
+
 /** Loads all activities and splits them into big official events and meetups made by buddies. */
 export function useActivities({ user, profile }: AuthedProps) {
   const { events, loading, error, fetchEvents } = useEventsStore();
@@ -23,6 +33,10 @@ export function useActivities({ user, profile }: AuthedProps) {
     return haversineDistance(myLat, myLng, event.latitude, event.longitude);
   };
 
+  /** Created or joined by me. */
+  const isMine = (e: EventWithDetails) =>
+    e.creator_id === user?.id || e.event_participants.some((p) => p.profile_id === user?.id);
+
   // Soonest first. Without a position we can't tell what is near, so show everything.
   const official = useMemo(
     () => events.filter(isOfficial).sort((a, b) => (a.event_date ?? "").localeCompare(b.event_date ?? "")),
@@ -39,16 +53,53 @@ export function useActivities({ user, profile }: AuthedProps) {
         (isWithinReach(e, getDistance(e)) && (e.event_interests.length === 0 || matchesMyInterests(e))),
     )
     .sort((a, b) => Number(isMyTeam(b)) - Number(isMyTeam(a)));
-  const meetups = useMemo(() => events.filter((e) => !isOfficial(e)), [events]);
+
+  // Soonest first, then the standing invitations, nearest first (issue 33).
+  const meetups = events
+    .filter((e) => !isOfficial(e))
+    .sort((a, b) => {
+      const ka = whenKey(a);
+      const kb = whenKey(b);
+      if (ka && kb) return ka.localeCompare(kb);
+      if (ka || kb) return ka ? -1 : 1;
+      return (getDistance(a) ?? 0) - (getDistance(b) ?? 0);
+    });
+
+  /** Same rule as official events: mine, or nearby and something I'm into. */
+  const isMeetupForMe = (e: EventWithDetails) =>
+    isMine(e) || (isWithinReach(e, getDistance(e)) && (e.event_interests.length === 0 || matchesMyInterests(e)));
+
+  const parentById = new Map(official.map((e) => [e.event_id, e]));
+  const parentOf = (e: EventWithDetails) => (e.parent_event_id ? parentById.get(e.parent_event_id) : undefined);
+
+  /** Meetups around an official event, under that event, in the order of the events. A gone parent leaves it standalone. */
+  const groupByParent = (list: EventWithDetails[]): { standalone: EventWithDetails[]; groups: MeetupGroup[] } => {
+    const byParent = new Map<string, EventWithDetails[]>();
+    const standalone: EventWithDetails[] = [];
+    for (const e of list) {
+      const parent = parentOf(e);
+      if (parent) byParent.set(parent.event_id, [...(byParent.get(parent.event_id) ?? []), e]);
+      else standalone.push(e);
+    }
+    const groups = official.flatMap((parent) => {
+      const m = byParent.get(parent.event_id);
+      return m ? [{ parent, meetups: m }] : [];
+    });
+    return { standalone, groups };
+  };
 
   return {
     loading,
     error,
-    /** False until we know which official events are for me. */
+    /** False until we know which events are for me. */
     officialReady: ready,
     official,
     myOfficial,
     meetups,
+    isMine,
+    isMeetupForMe,
+    parentOf,
+    groupByParent,
     getDistance,
   };
 }
