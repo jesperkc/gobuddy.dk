@@ -82,8 +82,8 @@ test.describe("GoBuddy Signup Flow", () => {
     await page.goto("/");
     await expect(page).toHaveTitle(/GoBuddy/);
     await expect(page.locator("h1")).toContainText("Mød dine nye");
-    // Two links read "Kom i gang" / "Kom i gang gratis"; target the nav one exactly.
-    await page.getByRole("link", { name: "Kom i gang", exact: true }).click();
+    // The hero and the closing block both have this link; use the hero one.
+    await page.getByRole("link", { name: "Opret gratis profil" }).first().click();
 
     // Step 2: Interests (stubbed list)
     await expect(page.locator("h1")).toContainText("Hvad er dine interesser?");
