@@ -18,7 +18,7 @@ import { track } from "@/lib/track";
 
 function Interests() {
   const navigate = useNavigate();
-  const { interests, setInterests } = useOnboardingStore();
+  const { interests, setInterests, setInterestsLater } = useOnboardingStore();
   const [availableInterests, setAvailableInterests] = useState<Tables<"interests">[]>([]);
 
   useClientEffect(() => {
@@ -82,6 +82,19 @@ function Interests() {
     setInterests([...interests.filter((i) => !remove.includes(i)), ...add]);
   };
 
+  const goOn = () => {
+    setInterestsLater(false);
+    navigate({ to: "/location" });
+  };
+
+  // Issue 12: nothing here fits. Go on now and pick from the whole catalogue right after
+  // signup (issue 11), keeping anything already picked.
+  const pickLater = () => {
+    setInterestsLater(true);
+    track("interests_later", { picked: interests.length });
+    navigate({ to: "/location" });
+  };
+
   return (
     <SplitScreen illustration="cyclist" tagline="Det er nemmere at finde din buddy, når vi ved hvad du dyrker.">
       <div>
@@ -106,13 +119,23 @@ function Interests() {
           />
         </div>
 
+        <div className="mb-8 rounded-2xl border border-dashed border-gray-300 p-4 flex flex-col items-start gap-3">
+          <div>
+            <p className="text-sm font-medium text-gray-900">Kan du ikke finde din interesse?</p>
+            <p className="text-sm text-gray-500">Der er mange flere at vælge imellem, når du har oprettet din konto.</p>
+          </div>
+          <Button type="button" variant="outline" onClick={pickLater} className="rounded-full">
+            Vælg senere
+          </Button>
+        </div>
+
         <div className="flex items-center justify-between">
-          <Button type="button" variant="ghost"  onClick={() => navigate({ to: "/" })}>
+          <Button type="button" variant="ghost" onClick={() => navigate({ to: "/" })}>
             Tilbage
           </Button>
           <Button
             disabled={interests.length === 0}
-            onClick={() => navigate({ to: "/location" })}
+            onClick={goOn}
             className="rounded-full bg-gray-900 hover:bg-gray-800 px-6"
           >
             Videre

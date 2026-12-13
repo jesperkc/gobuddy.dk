@@ -120,7 +120,8 @@ function Signup() {
         // the user lands in the app (verification is requested later). With it on,
         // there is no session yet, so fall back to the confirm-your-email page.
         if (data.session) {
-          navigate({ to: "/home" });
+          // Issue 11: ask for more interests (or the first ones, after "Vælg senere") straight away.
+          navigate({ to: "/flere-interesser" });
         } else {
           navigate({ to: "/confirmemail", search: { email } });
         }

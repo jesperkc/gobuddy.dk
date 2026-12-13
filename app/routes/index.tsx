@@ -141,8 +141,8 @@ function Hero() {
 }
 
 function ResumeBanner() {
-  const { name, age, interests, coordinates } = useOnboardingStore();
-  const resume = getOnboardingResume({ name, age, interests, coordinates });
+  const { name, age, interests, interestsLater, coordinates } = useOnboardingStore();
+  const resume = getOnboardingResume({ name, age, interests, interestsLater, coordinates });
   if (!resume) return null;
 
   return (

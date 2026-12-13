@@ -16,6 +16,7 @@ import { Route as CompletedRouteImport } from './routes/completed'
 import { Route as ConfirmemailRouteImport } from './routes/confirmemail'
 import { Route as DetailsRouteImport } from './routes/details'
 import { Route as FeedRouteImport } from './routes/feed'
+import { Route as FlereInteresserRouteImport } from './routes/flere-interesser'
 import { Route as GodaddyRouteRouteImport } from './routes/godaddy/route'
 import { Route as HomeRouteImport } from './routes/home'
 import { Route as InterestsRouteImport } from './routes/interests'
@@ -86,6 +87,11 @@ const DetailsRoute = DetailsRouteImport.update({
 const FeedRoute = FeedRouteImport.update({
   id: '/feed',
   path: '/feed',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FlereInteresserRoute = FlereInteresserRouteImport.update({
+  id: '/flere-interesser',
+  path: '/flere-interesser',
   getParentRoute: () => rootRouteImport,
 } as any)
 const GodaddyRouteRoute = GodaddyRouteRouteImport.update({
@@ -280,6 +286,7 @@ export interface FileRoutesByFullPath {
   '/confirmemail': typeof ConfirmemailRoute
   '/details': typeof DetailsRoute
   '/feed': typeof FeedRoute
+  '/flere-interesser': typeof FlereInteresserRoute
   '/home': typeof HomeRoute
   '/interests': typeof InterestsRoute
   '/location': typeof LocationRoute
@@ -324,6 +331,7 @@ export interface FileRoutesByTo {
   '/confirmemail': typeof ConfirmemailRoute
   '/details': typeof DetailsRoute
   '/feed': typeof FeedRoute
+  '/flere-interesser': typeof FlereInteresserRoute
   '/home': typeof HomeRoute
   '/interests': typeof InterestsRoute
   '/location': typeof LocationRoute
@@ -370,6 +378,7 @@ export interface FileRoutesById {
   '/confirmemail': typeof ConfirmemailRoute
   '/details': typeof DetailsRoute
   '/feed': typeof FeedRoute
+  '/flere-interesser': typeof FlereInteresserRoute
   '/home': typeof HomeRoute
   '/interests': typeof InterestsRoute
   '/location': typeof LocationRoute
@@ -417,6 +426,7 @@ export interface FileRouteTypes {
     | '/confirmemail'
     | '/details'
     | '/feed'
+    | '/flere-interesser'
     | '/home'
     | '/interests'
     | '/location'
@@ -461,6 +471,7 @@ export interface FileRouteTypes {
     | '/confirmemail'
     | '/details'
     | '/feed'
+    | '/flere-interesser'
     | '/home'
     | '/interests'
     | '/location'
@@ -506,6 +517,7 @@ export interface FileRouteTypes {
     | '/confirmemail'
     | '/details'
     | '/feed'
+    | '/flere-interesser'
     | '/home'
     | '/interests'
     | '/location'
@@ -552,6 +564,7 @@ export interface RootRouteChildren {
   ConfirmemailRoute: typeof ConfirmemailRoute
   DetailsRoute: typeof DetailsRoute
   FeedRoute: typeof FeedRoute
+  FlereInteresserRoute: typeof FlereInteresserRoute
   HomeRoute: typeof HomeRoute
   InterestsRoute: typeof InterestsRoute
   LocationRoute: typeof LocationRoute
@@ -625,6 +638,13 @@ declare module '@tanstack/react-router' {
       path: '/feed'
       fullPath: '/feed'
       preLoaderRoute: typeof FeedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/flere-interesser': {
+      id: '/flere-interesser'
+      path: '/flere-interesser'
+      fullPath: '/flere-interesser'
+      preLoaderRoute: typeof FlereInteresserRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/godaddy': {
@@ -927,6 +947,7 @@ const rootRouteChildren: RootRouteChildren = {
   ConfirmemailRoute: ConfirmemailRoute,
   DetailsRoute: DetailsRoute,
   FeedRoute: FeedRoute,
+  FlereInteresserRoute: FlereInteresserRoute,
   HomeRoute: HomeRoute,
   InterestsRoute: InterestsRoute,
   LocationRoute: LocationRoute,
