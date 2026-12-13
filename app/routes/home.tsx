@@ -216,7 +216,7 @@ function HomePage({ user, profile }: AuthedProps) {
   const profileTasks = [
     { done: !!profile?.first_name, label: "Tilføj dit navn" },
     { done: !!profile?.age, label: "Angiv din alder" },
-    { done: hasInterests, label: "Vælg dine interesser" },
+    { done: hasInterests, label: "Vælg dine interesser", to: "/flere-interesser" as const },
     { done: hasLocation, label: "Angiv din placering" },
     { done: !!profile?.avatar_url, label: "Tilføj et profilbillede" },
     // Not listed while the bio card itself is on screen — one prompt is enough.
@@ -306,7 +306,7 @@ function HomePage({ user, profile }: AuthedProps) {
             <p className="text-sm text-gray-500 mb-4">Folk svarer oftere, når de kan se et billede og lidt om dig.</p>
             <div className="space-y-2">
               {openTasks.map((t) => (
-                <ProfileTask key={t.label} label={t.label} to="/profile-edit" />
+                <ProfileTask key={t.label} label={t.label} to={"to" in t ? t.to : "/profile-edit"} />
               ))}
             </div>
           </section>

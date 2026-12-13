@@ -15,6 +15,8 @@ interface OnboardingState {
   name: string;
   age: number;
   interests: string[];
+  /** Chose "Vælg senere" on /interests (issue 12): may go on without picking any. */
+  interestsLater: boolean;
   address: IAddress;
   coordinates?: { lat: number; lng: number };
   newsletter: boolean;
@@ -23,6 +25,7 @@ interface OnboardingState {
   setName: (name: string) => void;
   setAge: (age: number) => void;
   setInterests: (interests: string[]) => void;
+  setInterestsLater: (later: boolean) => void;
   setAddress: (location: IAddress) => void;
   setCoordinates: (coordinates: { lat: number; lng: number }) => void;
   setNewsletter: (newsletter: boolean) => void;
@@ -35,6 +38,7 @@ const initialState = {
   name: "",
   age: 0,
   interests: [] as string[],
+  interestsLater: false,
   address: {
     postcode: "",
     city: "",
@@ -54,6 +58,7 @@ export const useOnboardingStore = create<OnboardingState>()(
       setName: (name) => set({ name }),
       setAge: (age) => set({ age }),
       setInterests: (interests) => set({ interests }),
+      setInterestsLater: (interestsLater) => set({ interestsLater }),
       setAddress: (address) => set({ address }),
       setCoordinates: (coordinates) => set({ coordinates }),
       setNewsletter: (newsletter) => set({ newsletter }),
@@ -87,10 +92,10 @@ export type OnboardingResume = { to: "/interests" | "/location" | "/signup"; ste
  * Where a returning visitor should pick up the signup flow, or null when
  * they haven't started it. Mirrors the step order in OnboardingStepper.
  */
-export const getOnboardingResume = (state: Pick<OnboardingState, "name" | "age" | "interests" | "coordinates">): OnboardingResume | null => {
-  const started = Boolean(state.name || state.age || state.interests.length || state.coordinates);
+export const getOnboardingResume = (state: Pick<OnboardingState, "name" | "age" | "interests" | "interestsLater" | "coordinates">): OnboardingResume | null => {
+  const started = Boolean(state.name || state.age || state.interests.length || state.interestsLater || state.coordinates);
   if (!started) return null;
-  if (state.interests.length === 0) return { to: "/interests", step: 1 };
+  if (state.interests.length === 0 && !state.interestsLater) return { to: "/interests", step: 1 };
   if (!state.coordinates) return { to: "/location", step: 2 };
   return { to: "/signup", step: 3 };
 };

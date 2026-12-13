@@ -15,6 +15,10 @@ export interface InterestsPickerProps {
   updateInterestDescription: (interestId: string, description: string) => void;
   disabledInterestIds?: Set<string>;
   onboardingOnly?: boolean;
+  /** Open the "more interests" list from the start. */
+  initialShowAll?: boolean;
+  /** The description boxes under the picked interests. Off for a quick pick (issue 11). */
+  showDescriptions?: boolean;
 }
 
 export const InterestsPicker = ({
@@ -24,9 +28,11 @@ export const InterestsPicker = ({
   updateInterestDescription,
   disabledInterestIds = new Set(),
   onboardingOnly = false,
+  initialShowAll = false,
+  showDescriptions = true,
 }: InterestsPickerProps) => {
   const [availableInterests, setAvailableInterests] = useState<Tables<"interests">[]>([]);
-  const [showAll, setShowAll] = useState(false);
+  const [showAll, setShowAll] = useState(initialShowAll);
 
   useEffect(() => {
     const fetchInterests = async () => {
@@ -140,7 +146,7 @@ export const InterestsPicker = ({
       )}
 
       {/* Selected Interests with Descriptions */}
-      {selectedCount > 0 && (
+      {showDescriptions && selectedCount > 0 && (
         <div className="mb-8">
           <h3 className="text-lg font-semibold mb-4">Valgte interesser</h3>
           <p className="text-gray-600 mb-4">Tilføj beskrivelser til dine interesser for at fortælle andre mere om dig</p>
