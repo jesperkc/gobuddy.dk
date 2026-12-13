@@ -376,15 +376,19 @@ function venueAbroad(detail: MatchDetail | undefined, host: string | null): Venu
 // Danish ice hockey via Highlightly's Hockey API (https://highlightly.net/hockey-api/documentation/):
 // every match in Metal Ligaen at the home team's arena, and every match of the
 // men's national team, also abroad. All tagged "Ishockeykampe".
-// Same HIGHLIGHTLY_KEY, but the key must have the Hockey API plan (free: 100 requests
-// a day, counted apart from football). A run takes about 4, plus one per upcoming
-// national team match.
+// Same HIGHLIGHTLY_KEY, with the Hockey API plan added (free: 100 requests a day,
+// counted apart from football). A run takes about 3.
+//
+// Checked with the real API 2026-12-13: kickoff times are real (18:00, 18:30,
+// 14:00 at weekends) and the fixture list runs about a month ahead. The API gives
+// no venues for hockey, not even in /matches/{id}, so we never ask for them.
+// National team matches are only in the list once the tournament has a schedule
+// (World Championship, Olympics, spring friendlies, Germany Cup).
 
 const HOCKEY_SOURCE_ID = "highlightly-hockey";
 const HOCKEY_INTEREST = "ishockeykampe";
-// TODO(#47): fill in from Highlightly once the Hockey API plan is active
-const METAL_LIGAEN_ID = 0;
-const DENMARK_HOCKEY_ID = 0;
+const METAL_LIGAEN_ID = 10996;
+const DENMARK_HOCKEY_ID = 1126657;
 
 /**
  * Hockey team ids are Highlightly's own and can be the same numbers as football
@@ -393,53 +397,45 @@ const DENMARK_HOCKEY_ID = 0;
 export const HOCKEY_TEAM_ID_OFFSET = 1_000_000_000;
 const MAX_TEAM_ID = 2_147_483_647;
 
-/** Danish names, by Highlightly's league name. Others keep the name Highlightly uses. */
-const HOCKEY_COMPETITIONS: Record<string, string> = {
-  "Metal Ligaen": "Metal Ligaen",
-  "World Championship": "VM i ishockey",
-  "Olympic Games": "OL i ishockey",
-  "Olympics": "OL i ishockey",
-  "Friendly International": "Venskabskamp i ishockey",
-  "Friendlies": "Venskabskamp i ishockey",
+/** Danish names by Highlightly hockey league id. Others keep the name Highlightly uses. */
+const HOCKEY_COMPETITIONS: Record<number, string> = {
+  [METAL_LIGAEN_ID]: "Metal Ligaen",
+  95245: "VM i ishockey",
+  112265: "OL i ishockey",
+  128434: "Venskabskamp i ishockey",
 };
 
-interface HockeyMatch extends Match {
-  /** Where it is played. For tournaments it may be a region, such as "World" or "Europe". */
-  country?: { code: string | null; name: string } | null;
-}
-
-// Arenas, keyed by Highlightly hockey team id (without the offset). Names from
-// Danish Wikipedia's table for Superisligaen 2026-27, positions from OpenStreetMap
-// and Wikipedia. A newly promoted club is missing, and its home matches are
-// reported to the admins until it is added.
-// TODO(#47): replace the names with ids once Highlightly's team list is known.
-const HOCKEY_CLUBS_BY_NAME: Record<string, Club> = {
-  "Aalborg Pirates": { name: "Aalborg Pirates", color: null, stadium: { name: "Sparekassen Danmark Isarena", place: "Aalborg", latitude: 57.01806, longitude: 9.9625 } },
-  "Esbjerg Energy": { name: "Esbjerg Energy", color: null, stadium: { name: "Granly Hockey Arena", place: "Esbjerg", latitude: 55.48253, longitude: 8.43773 } },
-  "Frederikshavn White Hawks": { name: "Frederikshavn White Hawks", color: null, stadium: { name: "Nordjyske Bank Arena", place: "Frederikshavn", latitude: 57.41657, longitude: 10.52095 } },
-  "Herlev Eagles": { name: "Herlev Eagles", color: null, stadium: { name: "Spar Nord Arena", place: "Herlev", latitude: 55.7359, longitude: 12.42063 } },
-  "Herning Blue Fox": { name: "Herning Blue Fox", color: null, stadium: { name: "KVIK Hockey Arena", place: "Herning", latitude: 56.1576, longitude: 8.9668 } },
-  "Odense Bulldogs": { name: "Odense Bulldogs", color: null, stadium: { name: "Spar Nord Arena", place: "Odense", latitude: 55.39993, longitude: 10.35008 } },
-  "Rungsted Seier Capital": { name: "Rungsted Seier Capital", color: null, stadium: { name: "HeatSave Arena", place: "Hørsholm", latitude: 55.8962, longitude: 12.517 } },
-  "Rødovre Mighty Bulls": { name: "Rødovre Mighty Bulls", color: null, stadium: { name: "Holger Danske Arena", place: "Rødovre", latitude: 55.68031, longitude: 12.44166 } },
-  "SønderjyskE": { name: "SønderjyskE", color: null, stadium: { name: "Sydjysk Sparekasse Arena", place: "Vojens", latitude: 55.25091, longitude: 9.31236 } },
+/**
+ * Where the national team's tournaments are played: one country, or one per year.
+ * Highlightly says "World" for every national team match, and its season numbers
+ * don't always match the year. A year missing here says "Udlandet". Leagues
+ * not listed are friendlies, played at the home team's.
+ */
+const HOCKEY_TOURNAMENTS: Record<number, string | Record<number, string>> = {
+  // World Championship. Add the next host when it is decided.
+  95245: { 2027: "DE" },
+  // Olympics
+  112265: {},
+  // Germany Cup
+  152262: "DE",
 };
 
-/** Where the national team plays at home, besides the club arenas. */
-const HOCKEY_ARENAS: Venue[] = [
-  { name: "Jyske Bank Boxen", place: "Herning", latitude: 56.11845, longitude: 8.95184 },
-  { name: "Royal Arena", place: "København", latitude: 55.62556, longitude: 12.57361 },
-  ...Object.values(HOCKEY_CLUBS_BY_NAME).flatMap((c) => (c.stadium ? [c.stadium] : [])),
-];
-
-/** "SønderjyskE" matches "Sonderjyske", "Rødovre Mighty Bulls" matches "Rodovre". */
-const plainName = (name: string) => plain(name).replace(/ø/g, "o").replace(/æ/g, "ae").replace(/[^a-z0-9]/g, "");
-
-/** The club in Metal Ligaen with this name at Highlightly, whatever its spelling. */
-function hockeyClub(name: string): Club | undefined {
-  const wanted = plainName(name);
-  return Object.entries(HOCKEY_CLUBS_BY_NAME).find(([n]) => plainName(n) === wanted)?.[1];
-}
+// Keyed by Highlightly hockey team id (without the offset). Arenas from Danish
+// Wikipedia's table for Superisligaen 2026-27, positions from OpenStreetMap and
+// Wikipedia. A newly promoted club is missing, and its home matches are reported
+// to the admins until it is added. Highlightly has crests but often short names
+// ("Esbjerg"), so the name is ours.
+const HOCKEY_CLUBS: Record<number, Club & { stadium: Venue }> = {
+  131838: { name: "Aalborg Pirates", color: null, stadium: { name: "Sparekassen Danmark Isarena", place: "Aalborg", latitude: 57.01806, longitude: 9.9625 } },
+  132689: { name: "Esbjerg Energy", color: null, stadium: { name: "Granly Hockey Arena", place: "Esbjerg", latitude: 55.48253, longitude: 8.43773 } },
+  133540: { name: "Frederikshavn White Hawks", color: null, stadium: { name: "Nordjyske Bank Arena", place: "Frederikshavn", latitude: 57.41657, longitude: 10.52095 } },
+  134391: { name: "Herlev Eagles", color: null, stadium: { name: "Spar Nord Arena", place: "Herlev", latitude: 55.7359, longitude: 12.42063 } },
+  135242: { name: "Herning Blue Fox", color: null, stadium: { name: "KVIK Hockey Arena", place: "Herning", latitude: 56.1576, longitude: 8.9668 } },
+  136093: { name: "Odense Bulldogs", color: null, stadium: { name: "Spar Nord Arena", place: "Odense", latitude: 55.39993, longitude: 10.35008 } },
+  136944: { name: "Rødovre Mighty Bulls", color: null, stadium: { name: "Holger Danske Arena", place: "Rødovre", latitude: 55.68031, longitude: 12.44166 } },
+  137795: { name: "Rungsted Seier Capital", color: null, stadium: { name: "HeatSave Arena", place: "Hørsholm", latitude: 55.8962, longitude: 12.517 } },
+  138646: { name: "Sønderjyske", color: null, stadium: { name: "Sydjysk Sparekasse Arena", place: "Vojens", latitude: 55.25091, longitude: 9.31236 } },
+};
 
 export function hockeyTeamId(id: number): number {
   const stored = id + HOCKEY_TEAM_ID_OFFSET;
@@ -449,7 +445,7 @@ export function hockeyTeamId(id: number): number {
 
 function importHockeyTeam(t: Team, kind: ImportTeam["kind"]): ImportTeam {
   const team = importTeam(t, kind);
-  const club = kind === "club" ? hockeyClub(t.name) : undefined;
+  const club = kind === "club" ? HOCKEY_CLUBS[t.id] : undefined;
   return {
     ...team,
     id: hockeyTeamId(t.id),
@@ -459,26 +455,24 @@ function importHockeyTeam(t: Team, kind: ImportTeam["kind"]): ImportTeam {
   };
 }
 
-/** A national team match: the arena once it is announced, else the country it is played in. */
-export function hockeyNationalVenue(m: HockeyMatch, detail: MatchDetail | undefined, atHome: boolean): Venue {
-  const { name, city, country: venueCountry } = detail?.venue ?? {};
-  if (name) {
-    const known = HOCKEY_ARENAS.find((a) => plain(a.name) === plain(name));
-    if (known) return known;
-    const place = [city, venueCountry && country(venueCountry).name].filter(Boolean).join(", ");
-    return { name, place: place || (atHome ? "Danmark" : "Udlandet"), ...NO_POSITION };
+/** A national team match. Highlightly gives no venue, so only the country, as far as we know it. */
+export function hockeyNationalVenue(m: Match): Venue {
+  let place: string;
+  if (m.league.id in HOCKEY_TOURNAMENTS) {
+    const hosts = HOCKEY_TOURNAMENTS[m.league.id];
+    const host = typeof hosts === "string" ? hosts : hosts[new Date(m.date).getUTCFullYear()];
+    place = (host && new Intl.DisplayNames("da", { type: "region" }).of(host)) || "Udlandet";
+  } else {
+    // Friendlies: at the home team's, as in football
+    place = m.homeTeam.id === DENMARK_HOCKEY_ID ? "Danmark" : country(m.homeTeam.name).name;
   }
-  if (atHome) return { name: VENUE_TBD, place: "Danmark", ...NO_POSITION };
-  // For tournaments the country is the host. "World" and the like are no country.
-  const host = m.country?.name ? country(m.country.name) : null;
-  return { name: VENUE_TBD, place: host?.code ? host.name : "Udlandet", ...NO_POSITION };
+  return { name: VENUE_TBD, place, ...NO_POSITION };
 }
 
 async function fetchHockey(ctx: SourceContext): Promise<ImportCandidate[]> {
-  if (!METAL_LIGAEN_ID || !DENMARK_HOCKEY_ID) throw new SourceError("Ishockey er ikke sat op endnu.");
-  const { get, upcoming } = highlightly<HockeyMatch>(ctx, "hockey.highlightly.net", "ishockey");
+  const { upcoming } = highlightly<Match>(ctx, "hockey.highlightly.net", "ishockey");
 
-  const competition = (m: Match) => HOCKEY_COMPETITIONS[m.league.name] ?? m.league.name ?? null;
+  const competition = (m: Match) => HOCKEY_COMPETITIONS[m.league.id] ?? m.league.name ?? null;
   const teams = (m: Match, kind: ImportTeam["kind"]) => ({ home: importHockeyTeam(m.homeTeam, kind), away: importHockeyTeam(m.awayTeam, kind) });
   const title = ({ home, away }: { home: ImportTeam; away: ImportTeam }) => `${home.name} – ${away.name}`;
   const schedule = (m: Match): ImportCandidate["schedule"] => {
@@ -496,7 +490,7 @@ async function fetchHockey(ctx: SourceContext): Promise<ImportCandidate[]> {
       title: title(teams(m, "club")),
       starts_at: new Date(m.date).toISOString(),
       schedule: schedule(m),
-      venue: hockeyClub(m.homeTeam.name)?.stadium ?? null,
+      venue: HOCKEY_CLUBS[m.homeTeam.id]?.stadium ?? null,
       nationwide: false,
       interest_slug: HOCKEY_INTEREST,
       competition: competition(m),
@@ -506,14 +500,12 @@ async function fetchHockey(ctx: SourceContext): Promise<ImportCandidate[]> {
 
   const national = [...(await upcoming(`homeTeamId=${DENMARK_HOCKEY_ID}`)), ...(await upcoming(`awayTeamId=${DENMARK_HOCKEY_ID}`))];
   for (const m of national) {
-    const [detail] = await get<MatchDetail[]>(`/matches/${m.id}`);
     candidates.push({
       external_id: String(m.id),
       title: title(teams(m, "national")),
       starts_at: new Date(m.date).toISOString(),
       schedule: schedule(m),
-      // In tournaments Denmark can be the "home" team abroad, so only a Danish country counts as home
-      venue: hockeyNationalVenue(m, detail, m.homeTeam.id === DENMARK_HOCKEY_ID && m.country?.code === "DK"),
+      venue: hockeyNationalVenue(m),
       nationwide: true,
       interest_slug: HOCKEY_INTEREST,
       competition: competition(m),
