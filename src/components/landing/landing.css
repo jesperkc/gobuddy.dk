@@ -437,7 +437,7 @@
   }
 }
 
-/* Steps: always drawn on paper, also in dark mode */
+/* Steps: outlined, in the page's own colours (light text in dark mode) */
 .lp-steps {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
@@ -447,10 +447,9 @@
   padding: 0;
 }
 .lp-step {
-  background: #f6f5f2;
-  color: #111313;
+  color: var(--lp-fg);
   padding: 20px 28px 28px;
-  border: 2px solid #111313;
+  border: 2px solid currentColor;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -471,7 +470,7 @@
 }
 .lp-step p {
   margin: 16px 0 0;
-  color: #4a4d4c;
+  color: var(--lp-muted);
 }
 .lp-ill-d {
   display: none !important;

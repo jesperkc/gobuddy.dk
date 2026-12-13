@@ -1,7 +1,8 @@
-/** Line drawings for the "Sådan kommer du i gang" steps. Ink on paper; no text except measurements. */
+/** Line drawings for the "Sådan kommer du i gang" steps, drawn in the text colour. No text except measurements. */
 
-const INK = "#111313";
-const PAPER = "#f6f5f2";
+const INK = "currentColor";
+/** Fills the pin's hole with the page background. */
+const PAPER = "var(--lp-bg)";
 
 const lineProps = {
   fill: "none",
@@ -105,7 +106,7 @@ export function MeetIllustration() {
       <Hatch id="lp-hatch3" />
       <path d="M20 240h280M20 200h280M80 140v140M240 140v140" strokeWidth="1" strokeDasharray="3 6" />
       <path d="M160 80c-26 0-44 20-44 42 0 30 44 74 44 74s44-44 44-74c0-22-18-42-44-42z" fill="url(#lp-hatch3)" />
-      <circle cx="160" cy="122" r="14" fill={PAPER} />
+      <circle cx="160" cy="122" r="14" style={{ fill: PAPER }} />
       <path d="M36 268c30-10 70-30 104-62" />
       <path d="M140 206l-14 2M140 206l-4 13" />
       <path d="M284 268c-30-10-70-30-104-62" />
