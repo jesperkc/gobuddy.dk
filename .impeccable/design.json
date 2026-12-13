@@ -1,0 +1,292 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-13T18:20:00Z",
+  "title": "Design System: GoBuddy",
+  "extensions": {
+    "colorMeta": {
+      "paper": {
+        "role": "neutral",
+        "displayName": "Paper",
+        "tonalRamp": [
+          "#262624",
+          "#3d3c39",
+          "#5a5955",
+          "#7c7a75",
+          "#a3a19b",
+          "#c9c7c1",
+          "#e4e2dd",
+          "#f6f5f2"
+        ]
+      },
+      "ink": {
+        "role": "primary",
+        "displayName": "Ink",
+        "tonalRamp": [
+          "#111313",
+          "#1d2020",
+          "#2b2e2d",
+          "#3a3d3c",
+          "#5b5f5e",
+          "#7f8382",
+          "#a9adab",
+          "#e9eaea"
+        ]
+      },
+      "ink-muted": {
+        "role": "neutral",
+        "displayName": "Ink Grey",
+        "tonalRamp": []
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Rule",
+        "tonalRamp": []
+      },
+      "night-fg": {
+        "role": "neutral",
+        "displayName": "Night text",
+        "tonalRamp": []
+      },
+      "night-muted": {
+        "role": "neutral",
+        "displayName": "Night Muted",
+        "tonalRamp": []
+      },
+      "night-soft": {
+        "role": "neutral",
+        "displayName": "Night Soft",
+        "tonalRamp": []
+      },
+      "night-rule": {
+        "role": "neutral",
+        "displayName": "Night Rule",
+        "tonalRamp": []
+      },
+      "forest": {
+        "role": "secondary",
+        "displayName": "Forest",
+        "tonalRamp": [
+          "#0f2a1f",
+          "#163a2b",
+          "#1f4a38",
+          "#2f644d",
+          "#4b8469",
+          "#7aa892",
+          "#b3cfc0",
+          "#e3eee8"
+        ]
+      },
+      "forest-fg": {
+        "role": "secondary",
+        "displayName": "Forest Paper",
+        "tonalRamp": []
+      },
+      "forest-soft": {
+        "role": "secondary",
+        "displayName": "Forest Mist",
+        "tonalRamp": []
+      },
+      "forest-label": {
+        "role": "secondary",
+        "displayName": "Forest Shoot",
+        "tonalRamp": []
+      },
+      "cobalt": {
+        "role": "tertiary",
+        "displayName": "Cobalt",
+        "tonalRamp": [
+          "#141f52",
+          "#1d2d78",
+          "#263b9a",
+          "#3049b8",
+          "#5468c7",
+          "#7f8fd6",
+          "#b2bce7",
+          "#e3e7f6"
+        ]
+      },
+      "white": {
+        "role": "neutral",
+        "displayName": "White",
+        "tonalRamp": []
+      }
+    },
+    "typographyMeta": {
+      "display-xl": {
+        "displayName": "Display XL",
+        "purpose": "Hero headline and closing block only."
+      },
+      "display-l": {
+        "displayName": "Display L",
+        "purpose": "Every section heading."
+      },
+      "date": {
+        "displayName": "Date",
+        "purpose": "Day number in event rows."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Interest names, event titles, step titles, FAQ questions, wordmark."
+      },
+      "lead": {
+        "displayName": "Lead",
+        "purpose": "Hero line under the headline."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Running text."
+      },
+      "link": {
+        "displayName": "Link",
+        "purpose": "Text links and button labels."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Months, tags, date pills, forest kicker."
+      }
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "nudge",
+        "value": "transform 0.15s",
+        "purpose": "Event row arrow moves 4px right on hover."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "phone",
+        "value": "600px"
+      },
+      {
+        "name": "wide-drawings",
+        "value": "768px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Light pill",
+      "kind": "button",
+      "refersTo": "button-light",
+      "description": "Main CTA on photos and on cobalt.",
+      "html": "<a class=\"ds-btn-light\" href=\"#\">Opret gratis profil</a>",
+      "css": ".ds-btn-light{display:inline-flex;align-items:center;gap:16px;font:600 17px 'Inter Variable',Inter,system-ui,sans-serif;text-decoration:none;padding:16px 28px;border-radius:999px;border:1.5px solid transparent;background:#fff;color:#111313}.ds-btn-light:hover{opacity:.85}.ds-btn-light:focus-visible{outline:2px solid currentColor;outline-offset:3px}.ds-btn-light:active{opacity:.75}"
+    },
+    {
+      "name": "Outline pill",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Secondary hero action on photos.",
+      "html": "<div style=\"background:#2b2e2d;padding:24px\"><a class=\"ds-btn-outline\" href=\"#\">Sådan virker det</a></div>",
+      "css": ".ds-btn-outline{display:inline-flex;font:600 17px 'Inter Variable',Inter,system-ui,sans-serif;text-decoration:none;padding:16px 28px;border-radius:999px;border:1.5px solid rgba(255,255,255,.7);color:#fff}.ds-btn-outline:hover{opacity:.85}.ds-btn-outline:focus-visible{outline:2px solid currentColor;outline-offset:3px}.ds-btn-outline:active{opacity:.75}"
+    },
+    {
+      "name": "Forest button",
+      "kind": "button",
+      "refersTo": "button-forest",
+      "description": "Square button inside the forest panel only.",
+      "html": "<div style=\"background:#1f4a38;padding:24px\"><a class=\"ds-btn-forest\" href=\"#\">Se hvordan det virker</a></div>",
+      "css": ".ds-btn-forest{display:inline-flex;font:600 17px 'Inter Variable',Inter,system-ui,sans-serif;text-decoration:none;padding:18px 28px;background:#f4f1ea;color:#1f4a38}.ds-btn-forest:hover{opacity:.85}.ds-btn-forest:focus-visible{outline:2px solid #f4f1ea;outline-offset:3px}.ds-btn-forest:active{opacity:.75}"
+    },
+    {
+      "name": "Match row",
+      "kind": "custom",
+      "refersTo": "event-row",
+      "description": "One row in the night match list.",
+      "html": "<a class=\"ds-ev\" href=\"#\"><div><span class=\"ds-ev-day\">21</span><br><span class=\"ds-ev-mon\">feb</span></div><div><span class=\"ds-ev-title\">Sønderjyske – AGF</span> <span class=\"ds-ev-tag\">Fodbold</span><div class=\"ds-ev-sub\">Superliga · Sydbank Park, Haderslev</div></div><span class=\"ds-ev-go\">Find følgeskab →</span></a>",
+      "css": ".ds-ev{display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:8px 32px;align-items:center;padding:24px;background:#111313;color:#f1f1ef;border-bottom:1px solid #3a3d3c;text-decoration:none;font:17px/1.6 'Inter Variable',Inter,sans-serif}.ds-ev:hover{background:#1d2020}.ds-ev:focus-visible{outline:2px solid #f1f1ef;outline-offset:3px}.ds-ev-day{font:40px/1 'New Amsterdam','Arial Narrow',sans-serif}.ds-ev-mon{font-size:13px;font-weight:600;color:#a9adab}.ds-ev-title{font:28px/1.1 'New Amsterdam','Arial Narrow',sans-serif}.ds-ev-tag{font-size:13px;font-weight:600;border:1px solid #5b5f5e;border-radius:999px;padding:3px 10px;color:#c9cccb}.ds-ev-sub{font-size:15px;color:#a9adab;margin-top:6px}.ds-ev-go{font-weight:600;font-size:15px;transition:transform .15s}.ds-ev:hover .ds-ev-go{transform:translateX(4px)}"
+    },
+    {
+      "name": "Interest tile",
+      "kind": "card",
+      "refersTo": "interest-tile",
+      "description": "Round photo with the interest name.",
+      "html": "<a class=\"ds-int\" href=\"#\"><span class=\"ds-int-more\">45 flere</span><span class=\"ds-int-name\">Se alle interesser</span></a>",
+      "css": ".ds-int{display:flex;flex-direction:column;align-items:center;gap:16px;width:200px;text-decoration:none;color:#111313;background:#f6f5f2;padding:16px}.ds-int-more{width:100%;aspect-ratio:1;border-radius:50%;border:2px dashed currentColor;box-sizing:border-box;display:flex;align-items:center;justify-content:center;font:600 15px 'Inter Variable',Inter,sans-serif}.ds-int-name{font:28px/1.1 'New Amsterdam','Arial Narrow',sans-serif}.ds-int:hover{opacity:.85}.ds-int:focus-visible{outline:2px solid currentColor;outline-offset:3px}"
+    },
+    {
+      "name": "Step",
+      "kind": "card",
+      "refersTo": "step",
+      "description": "Outlined step box with number, title, drawing and text.",
+      "html": "<div class=\"ds-step\"><div class=\"ds-step-head\"><span>2</span><span>Find din buddy</span></div><svg viewBox=\"0 0 200 80\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><circle cx=\"40\" cy=\"40\" r=\"16\"/><circle cx=\"160\" cy=\"40\" r=\"16\"/><path d=\"M60 40h80\" stroke-dasharray=\"4 6\"/></svg><p>Vi viser dig folk i nærheden med de samme interesser.</p></div>",
+      "css": ".ds-step{color:#111313;background:#f6f5f2;padding:20px 28px 28px;border:2px solid currentColor;display:flex;flex-direction:column;gap:8px;max-width:360px;font:17px/1.6 'Inter Variable',Inter,sans-serif}.ds-step-head{display:flex;gap:14px;font:28px/1 'New Amsterdam','Arial Narrow',sans-serif}.ds-step p{margin:16px 0 0;color:#5b5f5e}"
+    },
+    {
+      "name": "Event card date pill",
+      "kind": "chip",
+      "refersTo": "event-card-date",
+      "description": "Paper date pill on event photos.",
+      "html": "<span class=\"ds-date\">lør 4. jul</span>",
+      "css": ".ds-date{display:inline-block;background:#f6f5f2;color:#111313;padding:7px 14px;border-radius:999px;font:600 13px 'Inter Variable',Inter,sans-serif;letter-spacing:.02em;border:1px solid #d6d4ce}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Nordisk feltnotat",
+    "overview": "GoBuddy is for ordinary men, roughly 30 to 60, who want someone to cycle, run, play padel or go to the match with. The page should feel like a calm Nordic outdoor brand (Outnorth, Patagonia, Instrument's work): photo-led, plenty of room, a confident serif headline and plain Danish copy. It is grown-up and a bit understated. It never shouts, never winks and never explains its own design.\n\nBig serif headlines (Instrument Serif) carry the voice. A narrow condensed face (New Amsterdam) does the practical work of titles, dates and the wordmark, like the labels on a map or a match programme. Inter does everything else. Photography shows real, ordinary hobby exercisers with their mates, not athletes in race kit, often in black and white. A few full-width colour blocks (night black, forest green, cobalt) give the page its rhythm, and the \"how it works\" steps are plain line drawings that read like an assembly guide without ever saying so.\n\nRejected on purpose: the old cream-and-white card look with Baloo 2 and the glow button, highlighter bars behind headline words, quirky display fonts (Unbounded), bright saturated colours, pastel blocks, symbols replacing letters in words, coloured full stops, mono captions and crosshairs, and labels that describe the design (\"Byggevejledning\", \"Du skal bruge\", \"Trin 1 af 3\").",
+    "keyCharacteristics": [
+      "Full-bleed black-and-white hero photo with the serif headline set low over a dark gradient",
+      "Instrument Serif at two sizes only (XL and L), New Amsterdam for 28px item titles and 40px dates",
+      "Off-white paper and near-black ink, with full-width night, forest and cobalt blocks",
+      "Round photo crops for interests, 3:4 portrait photos for big events",
+      "Pill buttons; square-cornered outlined boxes for steps and the forest button",
+      "Line drawings in the text colour, with no text except measurements such as \"2 km\"",
+      "Dark mode follows the visitor's system setting",
+      "Everything self-hosted: no Google Fonts, no CDNs"
+    ],
+    "rules": [
+      {
+        "name": "The Colour Is a Room Rule",
+        "body": "Colour comes as a full-width section (night, forest, cobalt), never as a highlight, dot, coloured full stop or underline on a word. One coloured block per idea; do not stack two coloured blocks next to each other.",
+        "section": "colors"
+      },
+      {
+        "name": "The Toned-Down Rule",
+        "body": "Jesper likes colour but not brightness. New accents sit near the existing ones in strength (deep, slightly greyed); no neon, no pastels.",
+        "section": "colors"
+      },
+      {
+        "name": "The Old Scales Stay Inside Rule",
+        "body": "The Tailwind `green`/`blue`/`violet` brand scales (#2AD489, #2E7CC5 and friends) belong to the legacy app UI. Do not use them on the front page or on any page built in this direction.",
+        "section": "colors"
+      },
+      {
+        "name": "The Two Sizes Rule",
+        "body": "The serif comes in exactly two sizes, XL and L. Anything smaller than a section heading is New Amsterdam or Inter.",
+        "section": "typography"
+      },
+      {
+        "name": "The Plain Word Rule",
+        "body": "Words are spelled as words: no icons standing in for letters, no coloured full stops, no highlight bars behind words.",
+        "section": "typography"
+      },
+      {
+        "name": "The No Lift Rule",
+        "body": "Hover never lifts or shadows. Links fade to 85% opacity, event rows get a faint 5% white wash, and their \"Find følgeskab →\" arrow nudges 4px right.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** use Instrument Serif only at Display XL (clamp(64px, 9vw, 144px)) and Display L (clamp(48px, 6vw, 96px)), New Amsterdam at 28px for item titles and 40px for dates, and Inter for everything else.",
+      "**Do** use Paper (#F6F5F2) and Ink (#111313) as the base, and Forest (#1F4A38), Cobalt (#3049B8) and night blocks as full-width sections.",
+      "**Do** keep 120px section padding (80px on phones) and divide paper sections with the centred 70% rule.",
+      "**Do** show ordinary hobby exercisers, men 30 to 60 with their mates, in black and white where the design asks for it.",
+      "**Do** draw illustrations in `currentColor` with a 2px stroke and no box background, so they follow dark mode.",
+      "**Do** let dark mode follow the visitor's system setting.",
+      "**Do** write all copy in plain Danish.",
+      "**Do** self-host every font, image and stylesheet; third-party requests must be listed in the privacy policy."
+    ],
+    "donts": [
+      "**Don't** replace letters with symbols (a wheel for an \"o\"), add coloured full stops, or put highlight bars behind headline words.",
+      "**Don't** add labels that describe the design or the step (\"Byggevejledning\", \"Du skal bruge\", \"Udført\", \"Trin 1 af 3\"), or decorative coloured dots.",
+      "**Don't** put text in drawings; use icons. Measurements such as \"2 km\" are the only exception.",
+      "**Don't** show a specific football team as a default or example interest. Real match listings are fine.",
+      "**Don't** put participation events (marathons, races) in the event lists; they are for watching: matches, concerts, festivals.",
+      "**Don't** use photos of professional or very fit athletes in race kit.",
+      "**Don't** use shadows, hover lifts or 16px rounded cards in this direction.",
+      "**Don't** use bright or pastel colours, or the Tailwind green/blue brand scales, on pages built in this direction.",
+      "**Don't** load Google Fonts or any CDN."
+    ]
+  }
+}
