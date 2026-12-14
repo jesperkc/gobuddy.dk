@@ -1,0 +1,420 @@
+/* Signup flow in the B4 design (DESIGN.md), after the approved mockup. Same palette
+   as the front page; dark mode follows the visitor's system setting. These rules are
+   unlayered on purpose, so they win over Tailwind's layered utilities and base. */
+
+.su {
+  --su-bg: #f6f5f2;
+  --su-fg: #111313;
+  --su-muted: #5b5f5e;
+  --su-rule: #d6d4ce;
+  --su-line: #8a8d8b;
+
+  color-scheme: light dark;
+  display: flex;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--su-bg);
+  color: var(--su-fg);
+  font-family: "Inter Variable", Inter, system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+@media (prefers-color-scheme: dark) {
+  .su {
+    --su-bg: #111313;
+    --su-fg: #f1f1ef;
+    --su-muted: #a9adab;
+    --su-rule: #3a3d3c;
+    --su-line: #7c807e;
+  }
+  body:has(.su) {
+    background: #111313;
+  }
+}
+
+.su a {
+  color: inherit;
+}
+.su a:hover,
+.su button:not(:disabled):hover {
+  opacity: 0.85;
+}
+.su button {
+  cursor: pointer;
+}
+.su button:disabled {
+  cursor: default;
+  opacity: 0.35;
+}
+.su :focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+  border-radius: 0;
+}
+
+/* Layout */
+.su-col {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.su-main {
+  flex: 1;
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+  box-sizing: border-box;
+  padding: 20px 20px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.su-logo {
+  align-self: flex-start;
+  padding: 14px 20px 0;
+  font-family: "New Amsterdam", "Arial Narrow", sans-serif;
+  font-size: 26px;
+  line-height: 1.5;
+}
+.su-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 20;
+  background: var(--su-bg);
+  border-top: 1.5px solid var(--su-rule);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.su-bar > div {
+  max-width: 560px;
+  margin: 0 auto;
+  box-sizing: border-box;
+  padding: 12px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+/* Photos: none on phones, a band on tall portrait screens, a side panel on wide ones. */
+.su-side,
+.su-band {
+  display: none;
+}
+.su-side img,
+.su-band img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  filter: grayscale(1) contrast(1.1);
+}
+@media (min-width: 900px) and (min-height: 600px) and (orientation: landscape) {
+  .su-side {
+    display: block;
+    flex: 1 1 0;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100dvh;
+  }
+}
+@media (orientation: portrait) and (min-height: 1100px) {
+  .su-band {
+    display: block;
+    position: relative;
+    height: 168px;
+    flex: none;
+  }
+  .su-band::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(rgba(17, 19, 19, 0.55), rgba(17, 19, 19, 0) 60%);
+  }
+  .su-band .su-logo {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 1;
+    color: #fff;
+  }
+  .su-logo-under-band {
+    display: none;
+  }
+}
+
+/* Type */
+.su .su-title {
+  margin: 0;
+  font-family: "Instrument Serif", Georgia, serif;
+  font-weight: 400;
+  font-size: 48px;
+  line-height: 1;
+  letter-spacing: -0.015em;
+}
+.su .su-title-xl {
+  font-size: 64px;
+}
+.su .su-group-title {
+  margin: 0;
+  font-family: "New Amsterdam", "Arial Narrow", sans-serif;
+  font-weight: 400;
+  font-size: 26px;
+  line-height: 1.1;
+}
+.su-muted {
+  color: var(--su-muted);
+  margin: 0;
+}
+.su-small {
+  font-size: 13px;
+}
+.su-error {
+  margin: 0;
+  font-weight: 600;
+}
+
+.su-progress {
+  display: flex;
+  gap: 6px;
+}
+.su-progress > div {
+  height: 3px;
+  flex: 1;
+  background: var(--su-rule);
+}
+.su-progress > div[data-on] {
+  background: var(--su-fg);
+}
+
+/* Controls */
+.su .su-chip {
+  min-height: 44px;
+  height: auto;
+  padding: 0 18px;
+  border: 1.5px solid var(--su-line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--su-fg);
+  font-size: 15px;
+  font-weight: 500;
+}
+.su .su-chip[aria-pressed="true"] {
+  background: var(--su-fg);
+  border-color: var(--su-fg);
+  color: var(--su-bg);
+}
+.su-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.su .su-expander {
+  color: var(--su-fg);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.su .su-children {
+  border-color: var(--su-rule);
+}
+.su .su-text-button {
+  min-height: 48px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--su-fg);
+  font-size: 15px;
+  font-weight: 600;
+}
+.su .su-underline {
+  min-height: 44px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.su .su-pill,
+.su .su-pill-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 0 28px;
+  border: 1.5px solid var(--su-fg);
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.su .su-pill {
+  background: var(--su-fg);
+  color: var(--su-bg);
+}
+.su .su-pill-outline {
+  background: transparent;
+  color: var(--su-fg);
+}
+
+.su-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.su-field > label {
+  font-size: 13px;
+  font-weight: 600;
+}
+.su .su-input {
+  width: 100%;
+  height: 52px;
+  box-sizing: border-box;
+  padding: 0 14px;
+  border: 1.5px solid var(--su-line);
+  border-radius: 0;
+  background: transparent;
+  color: var(--su-fg);
+  font-size: 16px;
+}
+.su-input::placeholder {
+  color: var(--su-muted);
+}
+.su-password {
+  display: flex;
+  border: 1.5px solid var(--su-line);
+}
+.su .su-password .su-input {
+  flex: 1;
+  min-width: 0;
+  height: 49px;
+  border: 0;
+}
+.su .su-password button {
+  border: 0;
+  background: none;
+  padding: 0 14px;
+  color: var(--su-fg);
+  font-size: 14px;
+  font-weight: 600;
+}
+.su-check {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  font-size: 15px;
+}
+.su-check input {
+  width: 20px;
+  height: 20px;
+  accent-color: #3049b8;
+}
+
+/* Location */
+.su-map {
+  position: relative;
+  isolation: isolate;
+  height: 220px;
+  flex: none;
+  border: 1.5px solid var(--su-rule);
+  background: var(--su-rule);
+}
+.su .su-map .leaflet-container {
+  background: var(--su-bg);
+}
+.su .su-map .leaflet-control-attribution {
+  background: var(--su-bg);
+  color: var(--su-muted);
+  font-size: 10px;
+}
+.su .su-map .leaflet-control-attribution a {
+  color: inherit;
+}
+.su .su-map .leaflet-bar a {
+  background: var(--su-bg);
+  color: var(--su-fg);
+  border-color: var(--su-rule);
+}
+.su-marker {
+  color: var(--su-fg);
+}
+.su-city {
+  position: absolute;
+  z-index: 1000;
+  left: 12px;
+  bottom: 26px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--su-fg);
+  color: var(--su-bg);
+  font-size: 13px;
+  font-weight: 600;
+}
+.su-suggestions {
+  border: 1.5px solid var(--su-line);
+  background: var(--su-bg);
+  max-height: 240px;
+  overflow: auto;
+}
+.su .su-suggestions button {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  background: none;
+  color: var(--su-fg);
+  text-align: left;
+}
+
+/* Sections */
+.su-section {
+  border-top: 1px solid var(--su-rule);
+  padding-top: 14px;
+}
+.su-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border-top: 1.5px solid var(--su-rule);
+  padding-top: 14px;
+}
+.su-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* "Tjek din indbakke" */
+.su-forest {
+  flex: 100 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  margin-top: 14px;
+  padding: 40px 20px;
+  background: #1f4a38;
+  color: #f4f1ea;
+}
+.su-forest > div {
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.su-forest p {
+  margin: 0;
+  color: #d6e2d9;
+}
+.su .su-forest-button {
+  min-height: 52px;
+  border: 0;
+  background: #f4f1ea;
+  color: #1f4a38;
+  font-size: 15px;
+  font-weight: 600;
+}

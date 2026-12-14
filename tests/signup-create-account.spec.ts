@@ -34,21 +34,21 @@ async function deleteUser(id: string) {
 /** Walk the onboarding flow up to (but not including) the signup submit. */
 async function walkToSignup(page: Page, email: string, password: string) {
   await page.goto("/interests");
-  await expect(page.locator("h1")).toContainText("Hvad er dine interesser?");
-  await page.waitForSelector("button[data-state]");
-  await page.locator("button[data-state]").first().click();
+  await expect(page.locator("h1")).toContainText("Hvad dyrker du?");
+  await page.waitForSelector("button.su-chip");
+  await page.locator("button.su-chip").first().click();
   await page.getByRole("button", { name: "Videre" }).click();
 
-  await expect(page.locator("h1")).toContainText("Hvor i verden er du?");
-  await page.getByPlaceholder("Søg efter din by").fill("Copenhagen");
+  await expect(page.locator("h1")).toContainText("Hvor bor du?");
+  await page.getByLabel("Eller søg efter din by").fill("Copenhagen");
   await page.waitForSelector(".search-container button");
   await page.locator(".search-container button").first().click();
   await page.getByRole("button", { name: "Videre" }).click();
 
-  await expect(page.locator("h1")).toContainText("Opret din konto");
+  await expect(page.locator("h1")).toContainText("Opret din profil");
   await page.getByLabel("Fornavn").fill("E2E Bruger");
   await page.getByLabel("Alder").fill("30");
-  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("E-mail").fill(email);
   await page.getByLabel("Adgangskode", { exact: true }).fill(password);
 }
 
@@ -84,7 +84,7 @@ test.describe("GoBuddy real account creation", () => {
 
       await Promise.all([
         page.waitForResponse("**/auth/v1/signup**"),
-        page.getByRole("button", { name: "Opret konto" }).click(),
+        page.getByRole("button", { name: "Opret profil" }).click(),
       ]);
 
       test.skip(rateLimited, "Supabase email send rate limit hit (over_email_send_rate_limit)");

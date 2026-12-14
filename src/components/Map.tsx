@@ -15,7 +15,9 @@ const customIcon = new L.Icon({
 
 function MapUpdater({
   coords,
+  emptyView,
 }: {
+  emptyView: { center: { lat: number; lng: number }; zoom: number };
   coords?: {
     lat: number;
     lng: number;
@@ -24,11 +26,11 @@ function MapUpdater({
   const map = useMap();
   useEffect(() => {
     if (!coords) {
-      map.setView({ lat: 40, lng: 0 }, 1);
+      map.setView(emptyView.center, emptyView.zoom);
     } else {
       map.setView(coords, 13);
     }
-  }, [coords, map]);
+  }, [coords, map, emptyView]);
   return null;
 }
 
@@ -39,10 +41,19 @@ function ClickHandler({ onClick }: { onClick: (coords: { lat: number; lng: numbe
   return null;
 }
 
+const WORLD = { center: { lat: 40, lng: 0 }, zoom: 1 };
+
 export const Map = ({
   coords,
   onClick,
+  icon = customIcon,
+  styleUrl,
+  emptyView = WORLD,
 }: {
+  icon?: L.Icon | L.DivIcon;
+  styleUrl?: string;
+  /** What to show before there are coordinates. Pass a stable object. */
+  emptyView?: typeof WORLD;
   coords?: {
     lat: number;
     lng: number;
@@ -52,9 +63,9 @@ export const Map = ({
 }) => {
   return (
     <MapContainer center={coords} zoom={1} className="h-full w-full">
-      <OpenFreeMapLayer />
-      {coords && coords.lng !== 0 && <Marker position={coords} icon={customIcon} />}
-      <MapUpdater coords={coords} />
+      <OpenFreeMapLayer styleUrl={styleUrl} />
+      {coords && coords.lng !== 0 && <Marker position={coords} icon={icon} />}
+      <MapUpdater coords={coords} emptyView={emptyView} />
       {onClick && <ClickHandler onClick={onClick} />}
     </MapContainer>
   );

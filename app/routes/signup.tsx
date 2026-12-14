@@ -1,18 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { PageTitle } from "@/components/PageTitle";
 import { useNavigate } from "@tanstack/react-router";
-import { Eye, EyeOff, UserPlus } from "lucide-react";
-import { SplitScreen } from "../../src/components/SplitScreen";
+import { SignupLayout } from "@/components/signup/SignupLayout";
+import photo from "@/assets/landing/interest-padel.webp";
 import { useOnboardingStore } from "../../src/store/onboarding";
 import { useMemo, useState } from "react";
-import { ErrorBanner } from "@/components/ErrorBanner";
 import { supabase } from "../../src/lib/supabase";
-import { Button } from "../../src/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Label } from "@/components/ui/label";
 import { isBrowser, safeWindow } from "../../src/lib/ssr-utils";
-import { OnboardingStepper } from "@/components/OnboardingStepper";
 import { translateAuthError } from "../../src/lib/auth-errors";
 import { MAX_AGE, MIN_AGE } from "@/lib/age";
 import { track } from "@/lib/track";
@@ -134,147 +127,106 @@ function Signup() {
   };
 
   return (
-    <SplitScreen illustration="cyclist" tagline="Sidste skridt — opret din konto og kom afsted.">
-      <div>
-        <OnboardingStepper step={3} />
-        <PageTitle className="text-3xl tracking-tight">Opret din konto</PageTitle>
-        <ErrorBanner message={error} />
-        <form onSubmit={handleSignup} className="space-y-6">
-          <div className="grid grid-cols-[1fr_6rem] gap-4">
-            <div>
-              <Label htmlFor="name" className="block font-medium text-gray-700 mb-2">
-                Fornavn
-              </Label>
-              <Input
-                type="text"
-                id="name"
-                autoComplete="given-name"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                required
-              />
-            </div>
-            <div>
-              <Label htmlFor="age" className="block font-medium text-gray-700 mb-2">
-                Alder
-              </Label>
-              <Input
-                type="number"
-                id="age"
-                inputMode="numeric"
-                min={MIN_AGE}
-                max={MAX_AGE}
-                value={age || ""}
-                onChange={(e) => setAge(e.target.value === "" ? 0 : Number(e.target.value))}
-                required
-              />
-            </div>
-          </div>
-          <div>
-            <Label htmlFor="email" className="block font-medium text-gray-700 mb-2">
-              Email
-            </Label>
-            <Input
-              type="email"
-              id="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
+    <SignupLayout
+      step={3}
+      photo={photo}
+      actions={
+        <>
+          <button type="button" className="su-text-button" onClick={() => navigate({ to: "/location" })}>
+            Tilbage
+          </button>
+          <button type="submit" form="signup-form" className="su-pill" disabled={isLoading}>
+            {isLoading ? "Opretter profil…" : "Opret profil"}
+          </button>
+        </>
+      }
+    >
+      <h1 className="su-title">Opret din profil</h1>
+      {error && (
+        <p className="su-error" role="alert">
+          {error}
+        </p>
+      )}
+      <form id="signup-form" onSubmit={handleSignup} className="flex flex-col gap-5">
+        <div className="grid grid-cols-[minmax(0,1fr)_96px] gap-3">
+          <div className="su-field">
+            <label htmlFor="name">Fornavn</label>
+            <input
+              id="name"
+              type="text"
+              className="su-input"
+              autoComplete="given-name"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
               required
             />
           </div>
-          <div>
-            <Label htmlFor="password" className="block font-medium text-gray-700 mb-2">
-              Adgangskode
-            </Label>
-            <div className="relative">
-              <Input
-                type={showPassword ? "text" : "password"}
-                id="password"
-                autoComplete="new-password"
-                className="pr-11"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-                minLength={8}
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword((v) => !v)}
-                aria-label={showPassword ? "Skjul adgangskode" : "Vis adgangskode"}
-                aria-pressed={showPassword}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-900"
-              >
-                {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
-              </button>
-            </div>
-            {/* Password strength indicator */}
-            {password.length > 0 && (
-              <div className="mt-2">
-                <div className="flex gap-1">
-                  {[1, 2, 3, 4].map((level) => {
-                    const strength = password.length >= 12 ? 4 : password.length >= 10 ? 3 : password.length >= 8 ? 2 : 1;
-                    const colors = ["bg-red-400", "bg-orange-400", "bg-yellow-400", "bg-green-500"];
-                    return (
-                      <div
-                        key={level}
-                        className={`h-1.5 flex-1 rounded-full transition-colors ${
-                          level <= strength ? colors[strength - 1] : "bg-gray-200"
-                        }`}
-                      />
-                    );
-                  })}
-                </div>
-                <p className="text-xs text-gray-500 mt-1">
-                  {password.length < 8
-                    ? "For kort — mindst 8 tegn"
-                    : password.length < 10
-                      ? "Svag — prøv mindst 10 tegn"
-                      : password.length < 12
-                        ? "God"
-                        : "Stærk"}
-                </p>
-              </div>
-            )}
-          </div>
-
-          <div className="flex items-center gap-3">
-            <Checkbox
-              id="newsletter"
-              checked={newsletter}
-              onCheckedChange={(checked) => setNewsletter(checked === true)}
+          <div className="su-field">
+            <label htmlFor="age">Alder</label>
+            <input
+              id="age"
+              type="number"
+              className="su-input"
+              inputMode="numeric"
+              min={MIN_AGE}
+              max={MAX_AGE}
+              value={age || ""}
+              onChange={(e) => setAge(e.target.value === "" ? 0 : Number(e.target.value))}
+              required
             />
-            <Label htmlFor="newsletter" className="text-gray-600 cursor-pointer select-none">
-              Modtag vores nyhedsbrev
-            </Label>
           </div>
-          <Button variant="dark"
-            type="submit"
-            disabled={isLoading}
-            size="xl"
-            className="w-full shadow-lg"
-          >
-            {isLoading ? (
-              <>
-                <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></div>
-                <span>Opretter konto...</span>
-              </>
-            ) : (
-              <>
-                <UserPlus size={20} />
-                Opret konto
-              </>
-            )}
-          </Button>
-          <p className="text-center text-xs text-gray-500 leading-relaxed">
-            Se hvordan vi behandler dine oplysninger i vores{" "}
-            <Link to="/privatlivspolitik" target="_blank" className="underline underline-offset-4 hover:text-gray-900">
-              privatlivspolitik
-            </Link>
-            .
-          </p>
-        </form>
-      </div>
-    </SplitScreen>
+        </div>
+        <div className="su-field">
+          <label htmlFor="email">E-mail</label>
+          <input
+            id="email"
+            type="email"
+            className="su-input"
+            autoComplete="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+          />
+        </div>
+        <div className="su-field">
+          <label htmlFor="password">Adgangskode</label>
+          <div className="su-password">
+            <input
+              id="password"
+              type={showPassword ? "text" : "password"}
+              className="su-input"
+              autoComplete="new-password"
+              aria-describedby="password-hint"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+              minLength={8}
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword((v) => !v)}
+              aria-label={showPassword ? "Skjul adgangskode" : "Vis adgangskode"}
+              aria-pressed={showPassword}
+            >
+              {showPassword ? "Skjul" : "Vis"}
+            </button>
+          </div>
+          <span id="password-hint" className="su-muted su-small">
+            Mindst 8 tegn
+          </span>
+        </div>
+        <label className="su-check">
+          <input type="checkbox" checked={newsletter} onChange={(e) => setNewsletter(e.target.checked)} />
+          Send mig nyhedsbrevet
+        </label>
+        <p className="su-muted su-small">
+          Sådan behandler vi dine oplysninger:{" "}
+          <Link to="/privatlivspolitik" target="_blank" className="underline underline-offset-4">
+            privatlivspolitik
+          </Link>
+        </p>
+      </form>
+    </SignupLayout>
   );
 }
 

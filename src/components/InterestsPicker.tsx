@@ -19,6 +19,8 @@ export interface InterestsPickerProps {
   initialShowAll?: boolean;
   /** The description boxes under the picked interests. Off for a quick pick (issue 11). */
   showDescriptions?: boolean;
+  /** The signup look: every interest as a chip, grouped once, nothing else. */
+  signup?: boolean;
 }
 
 export const InterestsPicker = ({
@@ -30,6 +32,7 @@ export const InterestsPicker = ({
   onboardingOnly = false,
   initialShowAll = false,
   showDescriptions = true,
+  signup = false,
 }: InterestsPickerProps) => {
   const [availableInterests, setAvailableInterests] = useState<Tables<"interests">[]>([]);
   const [showAll, setShowAll] = useState(initialShowAll);
@@ -105,6 +108,38 @@ export const InterestsPicker = ({
         </div>
       );
     });
+
+  if (signup) {
+    return (
+      <div className="su-groups">
+        {Array.from(groupByCategory(availableInterests.filter((i) => !disabledInterestIds.has(i.interest_id))).entries()).map(
+          ([category, interests]) => (
+            <section key={category} className="su-group">
+              <h2 className="su-group-title">{category}</h2>
+              <div className="su-chips">
+                <InterestFamilyGroup
+                  interests={interests}
+                  isSelected={isSelected}
+                  layout="wrap"
+                  tone="ink"
+                  renderToggle={(interest) => (
+                    <button
+                      type="button"
+                      className="su-chip"
+                      aria-pressed={isSelected(interest.interest_id)}
+                      onClick={() => pick(interest.interest_id)}
+                    >
+                      {interest.interest_da}
+                    </button>
+                  )}
+                />
+              </div>
+            </section>
+          ),
+        )}
+      </div>
+    );
+  }
 
   return (
     <>

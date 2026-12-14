@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
-import { DefaultLayout } from "../../src/components/AppShell";
+import { SignupLayout } from "@/components/signup/SignupLayout";
 import { useClientEffect } from "../../src/lib/ssr-utils";
 import { supabase } from "../../src/lib/supabase";
 import { track } from "../../src/lib/track";
@@ -50,14 +50,12 @@ function Complete() {
   }, [navigate]);
 
   return (
-    <DefaultLayout>
-      <div className="max-w-md mx-auto text-center py-12">
-        <div className="flex flex-col items-center gap-3">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900" />
-          <p className="text-gray-600">Email bekræftet — sender dig videre...</p>
-        </div>
-      </div>
-    </DefaultLayout>
+    <SignupLayout>
+      <h1 className="su-title mt-10">Tak for det.</h1>
+      <p className="su-muted" role="status">
+        Vi sender dig videre…
+      </p>
+    </SignupLayout>
   );
 }
 

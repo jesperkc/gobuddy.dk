@@ -14,7 +14,8 @@ interface InterestFamilyGroupProps<T extends Item> {
   renderToggle: (interest: T, child: boolean) => ReactNode;
   /** "grid": a cell per interest (the pickers on the profile); "wrap": chips in a row. */
   layout?: "grid" | "wrap";
-  tone?: "blue" | "red";
+  /** "ink": the signup flow, where picking a parent also opens its children. */
+  tone?: "blue" | "red" | "ink";
 }
 
 /**
@@ -46,7 +47,8 @@ export function InterestFamilyGroup<T extends Item>({
     return { topLevel, childrenOf };
   }, [interests]);
 
-  const linkTone = tone === "red" ? "text-red-500 hover:text-red-700" : "text-blue-700 hover:text-blue-900";
+  const linkTone = { blue: "text-blue-700 hover:text-blue-900", red: "text-red-500 hover:text-red-700", ink: "su-expander" }[tone];
+  const childBorder = { blue: "border-blue-200", red: "border-red-200", ink: "su-children" }[tone];
 
   return (
     <>
@@ -55,7 +57,7 @@ export function InterestFamilyGroup<T extends Item>({
         if (!children) return <Fragment key={interest.interest_id}>{renderToggle(interest, false)}</Fragment>;
 
         const picked = children.filter((c) => isSelected(c.interest_id));
-        const open = openState[interest.interest_id] ?? picked.length > 0;
+        const open = openState[interest.interest_id] ?? (picked.length > 0 || (tone === "ink" && isSelected(interest.interest_id)));
         const toggleOpen = () => setOpenState((s) => ({ ...s, [interest.interest_id]: !open }));
 
         const expander = (
@@ -97,7 +99,7 @@ export function InterestFamilyGroup<T extends Item>({
               <div
                 className={cn(
                   "flex flex-wrap gap-2 border-l-2 pl-3 py-1",
-                  tone === "red" ? "border-red-200" : "border-blue-200",
+                  childBorder,
                   layout === "grid" ? "col-span-full" : "basis-full",
                 )}
               >
