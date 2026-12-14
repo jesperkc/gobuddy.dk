@@ -1,9 +1,7 @@
 import { createFileRoute, Link, useSearch } from "@tanstack/react-router";
 import { useNavigate } from "@tanstack/react-router";
-import { MailCheck } from "lucide-react";
 import { useState } from "react";
-import { SplitScreen } from "../../src/components/SplitScreen";
-import { Button } from "../../src/components/ui/button";
+import { SignupLayout } from "@/components/signup/SignupLayout";
 import { supabase } from "../../src/lib/supabase";
 import { useClientEffect } from "../../src/lib/ssr-utils";
 import { translateAuthError } from "../../src/lib/auth-errors";
@@ -63,50 +61,37 @@ function ConfirmEmail() {
   };
 
   return (
-    <SplitScreen illustration="tennis" tagline="Vi sendte dig en bekræftelse — så er du klar.">
-      <div className="text-center">
-        <div className="inline-flex items-center justify-center">
-          <div className="h-8 w-8">
-            <MailCheck />
+    <SignupLayout
+      panel={
+        <main className="su-forest">
+          <div>
+            <h1 className="su-title su-title-xl">Tjek din indbakke.</h1>
+            <p className="text-[19px]">
+              Tryk på linket i mailen, så er din profil klar. Kan du ikke finde den, så kig i spam.
+            </p>
+            {email && <p className="break-words">Vi har sendt den til {email}.</p>}
+            {error && <p role="alert">{error}</p>}
+            {resendState === "sent" && <p role="status">Vi har sendt en ny bekræftelsesmail.</p>}
+            <button
+              type="button"
+              className="su-forest-button"
+              onClick={handleResend}
+              disabled={!email || cooldown > 0 || resendState === "sending"}
+            >
+              {resendState === "sending" ? "Sender…" : cooldown > 0 ? `Send igen om ${cooldown}s` : "Send mailen igen"}
+            </button>
+            {showFallback && (
+              <p className="text-[15px]">
+                Har du allerede bekræftet på en anden enhed?{" "}
+                <Link to="/login" className="underline underline-offset-4">
+                  Log ind her
+                </Link>
+              </p>
+            )}
           </div>
-        </div>
-        <p className="mt-4 text-gray-600">
-          Tjek din indbakke for at bekræfte din e-mailadresse{email ? ` (${email})` : ""}
-        </p>
-
-        {error && <p className="mt-4 text-sm text-red-600">{error}</p>}
-
-        <div className="mt-6">
-          {resendState === "sent" ? (
-            <p className="text-sm text-green-700">Vi har sendt en ny bekræftelsesmail.</p>
-          ) : (
-            <p className="text-sm text-gray-500">Fik du ikke mailen? Tjek dit spamfilter, eller send den igen.</p>
-          )}
-          <Button
-            type="button"
-            variant="outline"
-            className="mt-2"
-            onClick={handleResend}
-            disabled={!email || cooldown > 0 || resendState === "sending"}
-          >
-            {resendState === "sending"
-              ? "Sender..."
-              : cooldown > 0
-                ? `Send igen om ${cooldown}s`
-                : "Send bekræftelsesmail igen"}
-          </Button>
-        </div>
-
-        {showFallback && (
-          <p className="mt-6 text-sm text-gray-500">
-            Har du allerede bekræftet på en anden enhed?{" "}
-            <Link to="/login" className="text-blue-700 hover:text-blue-900 font-medium">
-              Log ind her
-            </Link>
-          </p>
-        )}
-      </div>
-    </SplitScreen>
+        </main>
+      }
+    />
   );
 }
 

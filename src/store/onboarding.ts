@@ -90,7 +90,7 @@ export type OnboardingResume = { to: "/interests" | "/location" | "/signup"; ste
 
 /**
  * Where a returning visitor should pick up the signup flow, or null when
- * they haven't started it. Mirrors the step order in OnboardingStepper.
+ * they haven't started it. Mirrors the step order of the signup flow.
  */
 export const getOnboardingResume = (state: Pick<OnboardingState, "name" | "age" | "interests" | "interestsLater" | "coordinates">): OnboardingResume | null => {
   const started = Boolean(state.name || state.age || state.interests.length || state.interestsLater || state.coordinates);

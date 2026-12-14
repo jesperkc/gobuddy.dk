@@ -8,7 +8,7 @@ import { OPENFREEMAP_STYLE, loadMaplibre } from "@/lib/openFreeMap";
  * replacement for a raster <TileLayer>; the attribution comes from the style.
  * MapLibre is loaded on first use, so it stays out of the main bundle.
  */
-export function OpenFreeMapLayer() {
+export function OpenFreeMapLayer({ styleUrl = OPENFREEMAP_STYLE }: { styleUrl?: string }) {
   const map = useMap();
   useEffect(() => {
     let layer: L.Layer | undefined;
@@ -16,12 +16,12 @@ export function OpenFreeMapLayer() {
     loadMaplibre()
       .then(() => import("@maplibre/maplibre-gl-leaflet"))
       .then(({ maplibreGL }) => {
-        if (!cancelled) layer = maplibreGL({ style: OPENFREEMAP_STYLE }).addTo(map);
+        if (!cancelled) layer = maplibreGL({ style: styleUrl }).addTo(map);
       });
     return () => {
       cancelled = true;
       layer?.remove();
     };
-  }, [map]);
+  }, [map, styleUrl]);
   return null;
 }

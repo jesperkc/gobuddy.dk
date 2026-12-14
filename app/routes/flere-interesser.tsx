@@ -1,11 +1,9 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
-import { ArrowRight } from "lucide-react";
-import { FocusLayout } from "@/components/FocusLayout";
+import { SignupLayout } from "@/components/signup/SignupLayout";
 import { ProtectedRoute, type AuthedProps } from "@/components/ProtectedRoute";
 import { InterestsPicker } from "@/components/InterestsPicker";
-import { Button } from "@/components/ui/button";
 import { supabase } from "@/lib/supabase";
 import { track } from "@/lib/track";
 import { useClientEffect } from "@/lib/ssr-utils";
@@ -100,35 +98,28 @@ function MoreInterests({ user, profile }: AuthedProps) {
   const changed = count !== startCount || Object.keys(selected).some((id) => !(id in initial));
 
   return (
-    <FocusLayout
-      title={startCount === 0 ? "Hvad kan du lide at lave?" : "Har du andre interesser?"}
+    <SignupLayout
       actions={
         <>
-          <Button type="button" variant="ghost" onClick={skip} disabled={saving}>
+          <button type="button" className="su-text-button" onClick={skip} disabled={saving}>
             Spring over
-          </Button>
-          <Button
-            type="button"
-            onClick={changed ? save : skip}
-            disabled={saving}
-            className="rounded-full bg-gray-900 hover:bg-gray-800 px-6"
-          >
+          </button>
+          <button type="button" className="su-pill" onClick={changed ? save : skip} disabled={saving}>
             {saving ? "Gemmer…" : changed ? `Gem ${count} interesse${count === 1 ? "" : "r"}` : "Videre"}
-            {!saving && <ArrowRight className="ml-2 h-4 w-4" />}
-          </Button>
+          </button>
         </>
       }
     >
+      <h1 className="su-title mt-3">{startCount === 0 ? "Hvad dyrker du?" : "Andre interesser?"}</h1>
       <InterestsPicker
         selectedInterestsWithDescriptions={selected}
         toggleInterest={toggleInterest}
         removeInterest={removeInterest}
         updateInterestDescription={updateDescription}
         disabledInterestIds={nonInterests}
-        initialShowAll
-        showDescriptions={false}
+        signup
       />
-    </FocusLayout>
+    </SignupLayout>
   );
 }
 

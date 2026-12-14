@@ -86,40 +86,40 @@ test.describe("GoBuddy Signup Flow", () => {
     await page.getByRole("link", { name: "Opret gratis profil" }).first().click();
 
     // Step 2: Interests (stubbed list)
-    await expect(page.locator("h1")).toContainText("Hvad er dine interesser?");
+    await expect(page.locator("h1")).toContainText("Hvad dyrker du?");
     await expect(page.getByRole("button", { name: "Videre" })).toBeDisabled();
-    // Radix Toggle renders a <button data-state="on|off">.
-    await page.waitForSelector("button[data-state]");
-    const toggles = page.locator("button[data-state]");
+    // Each interest is a toggle chip.
+    await page.waitForSelector("button.su-chip");
+    const toggles = page.locator("button.su-chip");
     await toggles.nth(0).click();
     await toggles.nth(1).click();
     await expect(page.getByRole("button", { name: "Videre" })).toBeEnabled();
     await page.getByRole("button", { name: "Videre" }).click();
 
     // Step 3: Location (stubbed geocoding)
-    await expect(page.locator("h1")).toContainText("Hvor i verden er du?");
+    await expect(page.locator("h1")).toContainText("Hvor bor du?");
     await expect(page.getByRole("button", { name: "Videre" })).toBeDisabled();
-    await page.getByPlaceholder("Søg efter din by").fill("Copenhagen");
+    await page.getByLabel("Eller søg efter din by").fill("Copenhagen");
     await page.waitForSelector(".search-container button");
     await page.locator(".search-container button").first().click();
     await expect(page.getByRole("button", { name: "Videre" })).toBeEnabled();
     await page.getByRole("button", { name: "Videre" }).click();
 
     // Step 4: Signup (name + age + credentials on one page)
-    await expect(page.locator("h1")).toContainText("Opret din konto");
+    await expect(page.locator("h1")).toContainText("Opret din profil");
     const testName = "Test Bruger";
     const testAge = "30";
     await page.getByLabel("Fornavn").fill(testName);
     await page.getByLabel("Alder").fill(testAge);
     const randomEmail = `test${Math.floor(Math.random() * 100000)}@example.com`;
     const testPassword = "Password123!";
-    await page.getByLabel("Email").fill(randomEmail);
+    await page.getByLabel("E-mail").fill(randomEmail);
     await page.getByLabel("Adgangskode", { exact: true }).fill(testPassword);
-    await page.getByLabel("Modtag vores nyhedsbrev").check();
+    await page.getByLabel("Send mig nyhedsbrevet").check();
 
     await Promise.all([
       page.waitForResponse("**/auth/v1/signup**"),
-      page.getByRole("button", { name: "Opret konto" }).click(),
+      page.getByRole("button", { name: "Opret profil" }).click(),
     ]);
 
     // Verify the actual POST body the app sent to Supabase matches what we
@@ -156,14 +156,14 @@ test.describe("GoBuddy Signup Flow", () => {
     });
 
     await page.goto("/signup");
-    await expect(page.locator("h1")).toContainText("Opret din konto");
+    await expect(page.locator("h1")).toContainText("Opret din profil");
 
     await page.getByLabel("Fornavn").fill("Test");
     await page.getByLabel("Alder").fill("30");
-    await page.getByLabel("Email").fill("short@example.com");
+    await page.getByLabel("E-mail").fill("short@example.com");
     const password = page.getByLabel("Adgangskode", { exact: true });
     await password.fill("short");
-    await page.getByRole("button", { name: "Opret konto" }).click();
+    await page.getByRole("button", { name: "Opret profil" }).click();
 
     // The password Input has minLength=8, so the browser's native constraint
     // validation blocks the submit: no signup request fires and we stay on /signup.
@@ -180,15 +180,15 @@ test.describe("GoBuddy Signup Flow", () => {
     });
 
     await page.goto("/signup");
-    await expect(page.locator("h1")).toContainText("Opret din konto");
+    await expect(page.locator("h1")).toContainText("Opret din profil");
 
     // Alder has min=18, so native validation blocks the submit.
     await page.getByLabel("Fornavn").fill("Ung");
     const age = page.getByLabel("Alder");
     await age.fill("16");
-    await page.getByLabel("Email").fill("young@example.com");
+    await page.getByLabel("E-mail").fill("young@example.com");
     await page.getByLabel("Adgangskode", { exact: true }).fill("Password123!");
-    await page.getByRole("button", { name: "Opret konto" }).click();
+    await page.getByRole("button", { name: "Opret profil" }).click();
 
     await expect(age).toHaveJSProperty("validity.valid", false);
     expect(signupRequested).toBe(false);
@@ -205,15 +205,15 @@ test.describe("GoBuddy Signup Flow", () => {
   test("should keep Videre disabled until required input is given", async ({ page }) => {
     // Interests: disabled until at least one interest is selected.
     await page.goto("/interests");
-    await expect(page.locator("h1")).toContainText("Hvad er dine interesser?");
+    await expect(page.locator("h1")).toContainText("Hvad dyrker du?");
     await expect(page.getByRole("button", { name: "Videre" })).toBeDisabled();
-    await page.waitForSelector("button[data-state]");
-    await page.locator("button[data-state]").first().click();
+    await page.waitForSelector("button.su-chip");
+    await page.locator("button.su-chip").first().click();
     await expect(page.getByRole("button", { name: "Videre" })).toBeEnabled();
     await page.getByRole("button", { name: "Videre" }).click();
 
     // Location: disabled until coordinates are set (no search result selected).
-    await expect(page.locator("h1")).toContainText("Hvor i verden er du?");
+    await expect(page.locator("h1")).toContainText("Hvor bor du?");
     await expect(page.getByRole("button", { name: "Videre" })).toBeDisabled();
   });
 });

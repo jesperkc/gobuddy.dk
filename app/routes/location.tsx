@@ -1,17 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { PageTitle } from "@/components/PageTitle";
 import { useNavigate } from "@tanstack/react-router";
-import { ArrowRight, Loader2, MapPin, Search } from "lucide-react";
-import { SplitScreen } from "../../src/components/SplitScreen";
+import L from "leaflet";
+import { SignupLayout } from "@/components/signup/SignupLayout";
+import photo from "@/assets/landing/hikers.webp";
+import { OPENFREEMAP_DARK_STYLE, OPENFREEMAP_STYLE } from "@/lib/openFreeMap";
 import { useOnboardingStore } from "../../src/store/onboarding";
-import { useRef, useState } from "react";
+import { useRef, useState, useSyncExternalStore } from "react";
 import { Map } from "../../src/components/Map";
-import { Button } from "../../src/components/ui/button";
-import { Or } from "../../src/components/ui/ui";
-import { InputWithIcon } from "../../src/components/ui/input-width-icon";
 import { safeGeolocation, safeSetTimeout, safeClearTimeout, ClientOnly, useClientEffect } from "../../src/lib/ssr-utils";
 import { UnauthedRoute } from "@/components/UnauthedRoute";
-import { OnboardingStepper } from "@/components/OnboardingStepper";
 import { track } from "@/lib/track";
 
 interface SearchResult {
@@ -29,9 +26,32 @@ interface SearchResult {
   };
 }
 
+const DENMARK = { center: { lat: 56.1, lng: 10.5 }, zoom: 5 };
+
+// A dot with a dashed ring: "around here" rather than an exact address.
+const marker = L.divIcon({
+  className: "su-marker",
+  iconSize: [128, 128],
+  iconAnchor: [64, 64],
+  html: '<svg width="128" height="128" viewBox="0 0 128 128" aria-hidden="true"><circle cx="64" cy="64" r="58" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="4 7" stroke-linecap="round"/><circle cx="64" cy="64" r="7" fill="currentColor"/></svg>',
+});
+
+function usePrefersDark() {
+  return useSyncExternalStore(
+    (onChange) => {
+      const query = window.matchMedia("(prefers-color-scheme: dark)");
+      query.addEventListener("change", onChange);
+      return () => query.removeEventListener("change", onChange);
+    },
+    () => window.matchMedia("(prefers-color-scheme: dark)").matches,
+    () => false,
+  );
+}
+
 function Location() {
   const navigate = useNavigate();
-  const { setAddress, setCoordinates, coordinates } = useOnboardingStore();
+  const { address, setAddress, setCoordinates, coordinates } = useOnboardingStore();
+  const dark = usePrefersDark();
   const [isLocating, setIsLocating] = useState(false);
   const [locationError, setLocationError] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
@@ -135,97 +155,79 @@ function Location() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    navigate({ to: "/signup" });
+    if (coordinates) navigate({ to: "/signup" });
   };
 
   return (
-    <SplitScreen illustration="tennis" tagline="Vi viser dig folk i nærheden — du bestemmer hvor tæt.">
-      <div>
-        <OnboardingStepper step={2} />
-        <PageTitle className="text-3xl tracking-tight">Hvor i verden er du?</PageTitle>
-        <div className="space-y-6">
-          <div className="h-[300px] w-full rounded-lg overflow-hidden shadow-md mb-6">
-            <ClientOnly
-              fallback={
-                <div className="h-[300px] w-full rounded-lg bg-gray-200 flex items-center justify-center">
-                  <div className="text-gray-500">Loading map...</div>
-                </div>
-              }
-            >
-              <Map coords={coordinates} />
-            </ClientOnly>
-          </div>
+    <SignupLayout
+      step={2}
+      photo={photo}
+      actions={
+        <>
+          <button type="button" className="su-text-button" onClick={() => navigate({ to: "/interests" })}>
+            Tilbage
+          </button>
+          <button type="submit" form="location-form" className="su-pill" disabled={!coordinates}>
+            Videre
+          </button>
+        </>
+      }
+    >
+      <h1 className="su-title">Hvor bor du?</h1>
+      <p className="su-muted">Så vi kan vise dig folk i nærheden.</p>
 
-          <Button variant="dark" onClick={handleGeolocation} disabled={isLocating} className="px-6">
-            {isLocating ? (
-              <>
-                <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></div>
-                <span>Henter placering...</span>
-              </>
-            ) : (
-              <>
-                <MapPin size={20} />
-                Del min placering
-              </>
-            )}
-          </Button>
-
-          {locationError && <div className="text-red-600 ">{locationError}</div>}
-          <Or />
-
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="search-container relative">
-              <div className="relative">
-                <InputWithIcon
-                  type="text"
-                  value={searchQuery}
-                  onChange={handleSearchInputChange}
-                  onFocus={() => setShowSuggestions(true)}
-                  placeholder="Søg efter din by"
-                  autoComplete="off"
-                  icon={<Search />}
-                />
-                {isSearching && (
-                  <Loader2 className="absolute right-3 top-1/2 transform -translate-y-1/2 w-5 h-5 animate-spin text-gray-400" />
-                )}
-              </div>
-
-              {showSuggestions && searchResults.length > 0 && (
-                <div className="absolute z-10 w-full mt-1 bg-white rounded-lg shadow-lg border border-gray-200 max-h-60 overflow-auto">
-                  {searchResults.map((result, index) => {
-                    const city = result.address.city || result.address.town || result.address.village;
-                    const location = `${city}, ${result.address.country}`;
-                    return (
-                      <button
-                        key={index}
-                        type="button"
-                        onClick={() => handleLocationSelect(result)}
-                        className="w-full text-left px-4 py-2 hover:bg-gray-50 focus:bg-gray-50 focus:outline-hidden"
-                      >
-                        <div className="flex items-center gap-2">
-                          <MapPin size={16} className="text-gray-400" />
-                          <span>{location}</span>
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-
-            <div className="flex items-center justify-between">
-              <Button type="button" variant="ghost" onClick={() => navigate({ to: "/interests" })}>
-                Tilbage
-              </Button>
-              <Button variant="dark" type="submit" disabled={!coordinates} className="px-6">
-                Videre
-                <ArrowRight className="ml-2 h-4 w-4" />
-              </Button>
-            </div>
-          </form>
-        </div>
+      <div className="su-map">
+        <ClientOnly fallback={null}>
+          <Map
+            coords={coordinates}
+            icon={marker}
+            styleUrl={dark ? OPENFREEMAP_DARK_STYLE : OPENFREEMAP_STYLE}
+            emptyView={DENMARK}
+          />
+        </ClientOnly>
+        {coordinates && address.city && <div className="su-city">{address.city}</div>}
       </div>
-    </SplitScreen>
+
+      <button type="button" className="su-pill-outline" onClick={handleGeolocation} disabled={isLocating}>
+        {isLocating ? "Henter placering…" : "Brug min placering"}
+      </button>
+      {locationError && (
+        <p className="su-error" role="alert">
+          {locationError}
+        </p>
+      )}
+
+      <form id="location-form" onSubmit={handleSubmit} className="su-field search-container">
+        <label htmlFor="city">Eller søg efter din by</label>
+        <input
+          id="city"
+          type="text"
+          className="su-input"
+          value={searchQuery}
+          onChange={handleSearchInputChange}
+          onFocus={() => setShowSuggestions(true)}
+          placeholder="F.eks. Aarhus"
+          autoComplete="off"
+        />
+        {isSearching && (
+          <span className="su-muted su-small" role="status">
+            Søger…
+          </span>
+        )}
+        {showSuggestions && searchResults.length > 0 && (
+          <div className="su-suggestions">
+            {searchResults.map((result, index) => {
+              const city = result.address.city || result.address.town || result.address.village;
+              return (
+                <button key={index} type="button" onClick={() => handleLocationSelect(result)}>
+                  {city}, {result.address.country}
+                </button>
+              );
+            })}
+          </div>
+        )}
+      </form>
+    </SignupLayout>
   );
 }
 

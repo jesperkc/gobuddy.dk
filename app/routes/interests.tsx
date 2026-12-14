@@ -1,18 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { PageTitle } from "@/components/PageTitle";
 import { useNavigate } from "@tanstack/react-router";
-import { ArrowRight } from "lucide-react";
-import { SplitScreen } from "../../src/components/SplitScreen";
+import { SignupLayout } from "@/components/signup/SignupLayout";
+import photo from "@/assets/landing/hero-cyclists.webp";
 import { useOnboardingStore } from "../../src/store/onboarding";
-import { Button } from "../../src/components/ui/button";
-import { Toggle } from "../../src/components/ui/toggle";
 import { UnauthedRoute } from "@/components/UnauthedRoute";
 import { useEffect, useMemo, useState } from "react";
 import { InterestFamilyGroup } from "@/components/InterestFamilyGroup";
 import { buildFamily, familyToggle } from "@/lib/interestFamily";
 import { supabase } from "@/lib/supabase";
 import { Tables } from "database.types";
-import { OnboardingStepper } from "@/components/OnboardingStepper";
 import { useClientEffect } from "@/lib/ssr-utils";
 import { track } from "@/lib/track";
 
@@ -96,54 +92,49 @@ function Interests() {
   };
 
   return (
-    <SplitScreen illustration="cyclist" tagline="Det er nemmere at finde din buddy, når vi ved hvad du dyrker.">
-      <div>
-        <OnboardingStepper step={1} />
-        <PageTitle className="text-3xl tracking-tight">Hvad er dine interesser?</PageTitle>
-        <p className="text-gray-600 mb-6">Vælg de ting du godt kan lide at lave</p>
-        <div className="flex flex-wrap gap-2 mb-6">
-          <InterestFamilyGroup
-            interests={shownInterests}
-            isSelected={isSelected}
-            layout="wrap"
-            renderToggle={(interest) => (
-              <Toggle
-                variant="outline"
-                pressed={isSelected(interest.interest_id)}
-                onPressedChange={() => toggleInterest(interest.interest_id)}
-                className="rounded-full px-4 py-2 h-auto text-sm font-medium data-[state=on]:bg-gray-900 data-[state=on]:text-white data-[state=on]:border-gray-900"
-              >
-                {interest.interest_da}
-              </Toggle>
-            )}
-          />
-        </div>
-
-        <div className="mb-8 rounded-2xl border border-dashed border-gray-300 p-4 flex flex-col items-start gap-3">
-          <div>
-            <p className="text-sm font-medium text-gray-900">Kan du ikke finde din interesse?</p>
-            <p className="text-sm text-gray-500">Der er mange flere at vælge imellem, når du har oprettet din konto.</p>
-          </div>
-          <Button type="button" variant="outline" onClick={pickLater} className="rounded-full">
-            Vælg senere
-          </Button>
-        </div>
-
-        <div className="flex items-center justify-between">
-          <Button type="button" variant="ghost" onClick={() => navigate({ to: "/" })}>
-            Tilbage
-          </Button>
-          <Button
-            disabled={interests.length === 0}
-            onClick={goOn}
-            className="rounded-full bg-gray-900 hover:bg-gray-800 px-6"
-          >
+    <SignupLayout
+      step={1}
+      photo={photo}
+      band={{ alt: "Tre mænd på cykeltur" }}
+      actions={
+        <>
+          <button type="button" className="su-text-button" onClick={() => navigate({ to: "/" })}>
+            Til forsiden
+          </button>
+          <button type="button" className="su-pill" disabled={interests.length === 0} onClick={goOn}>
             Videre
-            <ArrowRight className="ml-2 h-4 w-4" />
-          </Button>
-        </div>
+          </button>
+        </>
+      }
+    >
+      <h1 className="su-title">Hvad dyrker du?</h1>
+      <p className="su-muted">Vælg det, du gerne vil have nogen med til.</p>
+      <div className="su-chips">
+        <InterestFamilyGroup
+          interests={shownInterests}
+          isSelected={isSelected}
+          layout="wrap"
+          tone="ink"
+          renderToggle={(interest) => (
+            <button
+              type="button"
+              className="su-chip"
+              aria-pressed={isSelected(interest.interest_id)}
+              onClick={() => toggleInterest(interest.interest_id)}
+            >
+              {interest.interest_da}
+            </button>
+          )}
+        />
       </div>
-    </SplitScreen>
+
+      <div className="su-section flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+        <span className="su-muted text-[15px]">Mangler din interesse?</span>
+        <button type="button" className="su-text-button su-underline" onClick={pickLater}>
+          Vælg senere
+        </button>
+      </div>
+    </SignupLayout>
   );
 }
 
