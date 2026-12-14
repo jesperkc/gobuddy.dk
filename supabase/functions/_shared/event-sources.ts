@@ -266,29 +266,39 @@ const NATIONAL_TEAMS: NationalQuery[] = [
   { teamId: DENMARK_WOMEN_ID, home: "ask", interest: "kvinde-fodboldlandsholdet" },
 ];
 
-async function fetchFootball(ctx: SourceContext): Promise<ImportCandidate[]> {
+/**
+ * Requests to one of Highlightly's APIs. Each sport has its own host and its own
+ * 100 requests a day, but the same key (the key must be subscribed to the sport).
+ */
+function highlightly<M extends { date: string }>(ctx: SourceContext, host: string, product: string) {
   const key = ctx.secret("HIGHLIGHTLY_KEY");
   if (!key) throw new SourceError("Nøglen til Highlightly mangler (HIGHLIGHTLY_KEY i Supabase).");
 
   const get = async <T>(path: string): Promise<T> => {
-    const res = await ctx.fetch(`https://soccer.highlightly.net${path}`, { headers: { "x-rapidapi-key": key } });
-    if (res.status === 401 || res.status === 403) throw new SourceError("Highlightly afviste vores nøgle (HIGHLIGHTLY_KEY i Supabase).");
-    if (res.status === 429) throw new SourceError("Vi har brugt dagens forespørgsler hos Highlightly. Prøv igen i morgen.");
+    const res = await ctx.fetch(`https://${host}${path}`, { headers: { "x-rapidapi-key": key } });
+    if (res.status === 401 || res.status === 403) throw new SourceError(`Highlightly afviste vores nøgle til ${product} (HIGHLIGHTLY_KEY i Supabase).`);
+    if (res.status === 429) throw new SourceError(`Vi har brugt dagens forespørgsler til ${product} hos Highlightly. Prøv igen i morgen.`);
     if (!res.ok) throw new SourceError(`Highlightly svarede med en fejl (${res.status}). Prøv igen senere.`);
     return await res.json();
   };
 
   // Newest first, so we can stop at the first page that reaches back to today
-  const upcoming = async (filter: string): Promise<Match[]> => {
-    const matches: Match[] = [];
+  const upcoming = async (filter: string): Promise<M[]> => {
+    const matches: M[] = [];
     for (let page = 0; page < MAX_PAGES; page++) {
-      const { data } = await get<{ data?: Match[] }>(`/matches?${filter}&limit=${PAGE_SIZE}&offset=${page * PAGE_SIZE}`);
+      const { data } = await get<{ data?: M[] }>(`/matches?${filter}&limit=${PAGE_SIZE}&offset=${page * PAGE_SIZE}`);
       if (!Array.isArray(data)) throw new SourceError("Highlightly svarede med noget, vi ikke kan læse. Prøv igen senere.");
       matches.push(...data);
       if (data.length < PAGE_SIZE || data.some((m) => new Date(m.date) <= ctx.now)) break;
     }
     return matches.filter((m) => new Date(m.date) > ctx.now);
   };
+
+  return { get, upcoming };
+}
+
+async function fetchFootball(ctx: SourceContext): Promise<ImportCandidate[]> {
+  const { get, upcoming } = highlightly<Match>(ctx, "soccer.highlightly.net", "fodbold");
 
   const competition = (m: Match) => COMPETITIONS[m.league.id] ?? m.league.name ?? null;
   const teams = (m: Match, kind: ImportTeam["kind"]) => ({ home: importTeam(m.homeTeam, kind), away: importTeam(m.awayTeam, kind) });
@@ -363,11 +373,159 @@ function venueAbroad(detail: MatchDetail | undefined, host: string | null): Venu
 }
 
 // ---------------------------------------------------------------------------
+// Danish ice hockey via Highlightly's Hockey API (https://highlightly.net/hockey-api/documentation/):
+// every match in Metal Ligaen at the home team's arena, and every match of the
+// men's national team, also abroad. All tagged "Ishockeykampe".
+// Same HIGHLIGHTLY_KEY, with the Hockey API plan added (free: 100 requests a day,
+// counted apart from football). A run takes about 3.
+//
+// Checked with the real API 2026-12-13: kickoff times are real (18:00, 18:30,
+// 14:00 at weekends) and the fixture list runs about a month ahead. The API gives
+// no venues for hockey, not even in /matches/{id}, so we never ask for them.
+// National team matches are only in the list once the tournament has a schedule
+// (World Championship, Olympics, spring friendlies, Germany Cup).
+
+const HOCKEY_SOURCE_ID = "highlightly-hockey";
+const HOCKEY_INTEREST = "ishockeykampe";
+const METAL_LIGAEN_ID = 10996;
+const DENMARK_HOCKEY_ID = 1126657;
+
+/**
+ * Hockey team ids are Highlightly's own and can be the same numbers as football
+ * team ids, while `teams.id` is shared. Hockey teams are stored this much higher.
+ */
+export const HOCKEY_TEAM_ID_OFFSET = 1_000_000_000;
+const MAX_TEAM_ID = 2_147_483_647;
+
+/** Danish names by Highlightly hockey league id. Others keep the name Highlightly uses. */
+const HOCKEY_COMPETITIONS: Record<number, string> = {
+  [METAL_LIGAEN_ID]: "Metal Ligaen",
+  95245: "VM i ishockey",
+  112265: "OL i ishockey",
+  128434: "Venskabskamp i ishockey",
+};
+
+/**
+ * Where the national team's tournaments are played: one country, or one per year.
+ * Highlightly says "World" for every national team match, and its season numbers
+ * don't always match the year. A year missing here says "Udlandet". Leagues
+ * not listed are friendlies, played at the home team's.
+ */
+const HOCKEY_TOURNAMENTS: Record<number, string | Record<number, string>> = {
+  // World Championship. Add the next host when it is decided.
+  95245: { 2027: "DE" },
+  // Olympics
+  112265: {},
+  // Germany Cup
+  152262: "DE",
+};
+
+// Keyed by Highlightly hockey team id (without the offset). Arenas from Danish
+// Wikipedia's table for Superisligaen 2026-27, positions from OpenStreetMap and
+// Wikipedia. A newly promoted club is missing, and its home matches are reported
+// to the admins until it is added. Highlightly has crests but often short names
+// ("Esbjerg"), so the name is ours.
+const HOCKEY_CLUBS: Record<number, Club & { stadium: Venue }> = {
+  131838: { name: "Aalborg Pirates", color: null, stadium: { name: "Sparekassen Danmark Isarena", place: "Aalborg", latitude: 57.01806, longitude: 9.9625 } },
+  132689: { name: "Esbjerg Energy", color: null, stadium: { name: "Granly Hockey Arena", place: "Esbjerg", latitude: 55.48253, longitude: 8.43773 } },
+  133540: { name: "Frederikshavn White Hawks", color: null, stadium: { name: "Nordjyske Bank Arena", place: "Frederikshavn", latitude: 57.41657, longitude: 10.52095 } },
+  134391: { name: "Herlev Eagles", color: null, stadium: { name: "Spar Nord Arena", place: "Herlev", latitude: 55.7359, longitude: 12.42063 } },
+  135242: { name: "Herning Blue Fox", color: null, stadium: { name: "KVIK Hockey Arena", place: "Herning", latitude: 56.1576, longitude: 8.9668 } },
+  136093: { name: "Odense Bulldogs", color: null, stadium: { name: "Spar Nord Arena", place: "Odense", latitude: 55.39993, longitude: 10.35008 } },
+  136944: { name: "Rødovre Mighty Bulls", color: null, stadium: { name: "Holger Danske Arena", place: "Rødovre", latitude: 55.68031, longitude: 12.44166 } },
+  137795: { name: "Rungsted Seier Capital", color: null, stadium: { name: "HeatSave Arena", place: "Hørsholm", latitude: 55.8962, longitude: 12.517 } },
+  138646: { name: "Sønderjyske", color: null, stadium: { name: "Sydjysk Sparekasse Arena", place: "Vojens", latitude: 55.25091, longitude: 9.31236 } },
+};
+
+export function hockeyTeamId(id: number): number {
+  const stored = id + HOCKEY_TEAM_ID_OFFSET;
+  if (stored > MAX_TEAM_ID) throw new SourceError(`Highlightly har et ishockeyhold med et id, vi ikke kan gemme (${id}).`);
+  return stored;
+}
+
+function importHockeyTeam(t: Team, kind: ImportTeam["kind"]): ImportTeam {
+  const team = importTeam(t, kind);
+  const club = kind === "club" ? HOCKEY_CLUBS[t.id] : undefined;
+  return {
+    ...team,
+    id: hockeyTeamId(t.id),
+    name: club?.name ?? team.name,
+    // importTeam looks the colour up among the football clubs
+    color: club?.color ?? null,
+  };
+}
+
+/** A national team match. Highlightly gives no venue, so only the country, as far as we know it. */
+export function hockeyNationalVenue(m: Match): Venue {
+  let place: string;
+  if (m.league.id in HOCKEY_TOURNAMENTS) {
+    const hosts = HOCKEY_TOURNAMENTS[m.league.id];
+    const host = typeof hosts === "string" ? hosts : hosts[new Date(m.date).getUTCFullYear()];
+    place = (host && new Intl.DisplayNames("da", { type: "region" }).of(host)) || "Udlandet";
+  } else {
+    // Friendlies: at the home team's, as in football
+    place = m.homeTeam.id === DENMARK_HOCKEY_ID ? "Danmark" : country(m.homeTeam.name).name;
+  }
+  return { name: VENUE_TBD, place, ...NO_POSITION };
+}
+
+async function fetchHockey(ctx: SourceContext): Promise<ImportCandidate[]> {
+  const { upcoming } = highlightly<Match>(ctx, "hockey.highlightly.net", "ishockey");
+
+  const competition = (m: Match) => HOCKEY_COMPETITIONS[m.league.id] ?? m.league.name ?? null;
+  const teams = (m: Match, kind: ImportTeam["kind"]) => ({ home: importHockeyTeam(m.homeTeam, kind), away: importHockeyTeam(m.awayTeam, kind) });
+  const title = ({ home, away }: { home: ImportTeam; away: ImportTeam }) => `${home.name} – ${away.name}`;
+  const schedule = (m: Match): ImportCandidate["schedule"] => {
+    const state = m.state.description;
+    if (state === "Postponed") return "postponed";
+    if (state === "Cancelled" || state === "Abandoned") return "cancelled";
+    return state === "To be announced" ? "tbd" : "fixed";
+  };
+
+  const candidates: ImportCandidate[] = [];
+
+  for (const m of await upcoming(`leagueId=${METAL_LIGAEN_ID}`)) {
+    candidates.push({
+      external_id: String(m.id),
+      title: title(teams(m, "club")),
+      starts_at: new Date(m.date).toISOString(),
+      schedule: schedule(m),
+      venue: HOCKEY_CLUBS[m.homeTeam.id]?.stadium ?? null,
+      nationwide: false,
+      interest_slug: HOCKEY_INTEREST,
+      competition: competition(m),
+      teams: teams(m, "club"),
+    });
+  }
+
+  const national = [...(await upcoming(`homeTeamId=${DENMARK_HOCKEY_ID}`)), ...(await upcoming(`awayTeamId=${DENMARK_HOCKEY_ID}`))];
+  for (const m of national) {
+    candidates.push({
+      external_id: String(m.id),
+      title: title(teams(m, "national")),
+      starts_at: new Date(m.date).toISOString(),
+      schedule: schedule(m),
+      venue: hockeyNationalVenue(m),
+      nationwide: true,
+      interest_slug: HOCKEY_INTEREST,
+      competition: competition(m),
+      teams: teams(m, "national"),
+    });
+  }
+  return candidates;
+}
+
+// ---------------------------------------------------------------------------
 
 export const SOURCES: Record<string, EventSource> = {
   football: {
     id: "highlightly",
     interests: [...LEAGUES.map((l) => l.interest), ...NATIONAL_TEAMS.map((t) => t.interest)],
     fetch: fetchFootball,
+  },
+  hockey: {
+    id: HOCKEY_SOURCE_ID,
+    interests: [HOCKEY_INTEREST],
+    fetch: fetchHockey,
   },
 };
