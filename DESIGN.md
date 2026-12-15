@@ -200,6 +200,7 @@ All three are self-hosted through npm (`@fontsource/instrument-serif`, `@fontsou
 - **Dividers:** between two paper sections, a thin centred rule (1.5px, Rule colour, 70% width) instead of a background change.
 - **Grids:** interests are an auto-fit grid of circles (min 200px, 24px gap; two columns on phones). Event cards and steps are auto-fit grids (min 300px and 320px, 24px gap). The forest panel splits into photo and text halves (min 480px each) and stacks on phones.
 - **Split sections:** headline and intro on the left (max 420px), list on the right (the match list, the FAQ), wrapping to stacked on narrow screens.
+- **Wordmark position:** the "gobuddy" wordmark sits 25px from the top edge (as measured on the front page), at 26px with line-height 1.6, and on the same left edge as the page content (40px from the screen edge, 20px on phones). Every page uses this, the front page nav and the focus pages (signup) alike. On a focus page whose content is a narrow centred column, the wordmark lines up with that column's left edge instead, so it never sticks out past the form. Never position it with a one-off offset.
 - **Breakpoints:** 600px (phone padding, two-column interests, nav shrinks to logo and "Log ind") and 768px (step drawings switch from phone to wide versions).
 
 ## Elevation & Depth
