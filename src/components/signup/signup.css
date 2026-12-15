@@ -71,9 +71,15 @@
   flex-direction: column;
   gap: 20px;
 }
-.su-logo {
-  align-self: flex-start;
+.su-head {
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+  box-sizing: border-box;
   padding: 14px 20px 0;
+}
+.su-logo {
+  display: inline-block;
   font-family: "New Amsterdam", "Arial Narrow", sans-serif;
   font-size: 26px;
   line-height: 1.5;
@@ -134,10 +140,11 @@
     pointer-events: none;
     background: linear-gradient(rgba(17, 19, 19, 0.55), rgba(17, 19, 19, 0) 60%);
   }
-  .su-band .su-logo {
+  .su-band .su-head {
     position: absolute;
     top: 0;
     left: 0;
+    right: 0;
     z-index: 1;
     color: #fff;
   }

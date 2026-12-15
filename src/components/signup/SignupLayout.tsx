@@ -16,11 +16,14 @@ interface SignupLayoutProps {
   panel?: ReactNode;
 }
 
+/** The wordmark sits in a box as wide as the form, so it lines up with it. */
 function Wordmark({ className = "" }: { className?: string }) {
   return (
-    <Link to="/" className={`su-logo ${className}`} aria-label="GoBuddy, til forsiden">
-      gobuddy
-    </Link>
+    <div className={`su-head ${className}`}>
+      <Link to="/" className="su-logo" aria-label="GoBuddy, til forsiden">
+        gobuddy
+      </Link>
+    </div>
   );
 }
 
