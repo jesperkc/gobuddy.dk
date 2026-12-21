@@ -21,5 +21,3 @@ Most file names match the database value. These do not, and need a mapping when 
 | `icehockey` | `hockey` (Ishockeykampe) |
 | `hockey` | `hockey` (Hockey, field hockey) |
 | `bell`, `calendar`, `pin`, `plus`, `arrow`, `festival` | interface icons, not interests |
-
-`canoeing.svg` and `kayaking.svg` are currently the same drawing.
