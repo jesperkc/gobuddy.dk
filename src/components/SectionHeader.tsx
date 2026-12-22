@@ -13,12 +13,12 @@ interface SectionHeaderProps {
 /** The one heading row for page sections: title left, quiet "Se alle" link right. */
 export function SectionHeader({ title, to, search, linkLabel = "Se alle", id }: SectionHeaderProps) {
   return (
-    <div className="flex items-center justify-between gap-4 mb-4">
-      <h2 id={id} className="text-lg font-medium">
+    <div className="flex items-end justify-between gap-4 mb-5 border-t-[1.5px] border-ink pt-4">
+      <h2 id={id} className="text-3xl leading-none leading-tight">
         {title}
       </h2>
       {to && (
-        <Link to={to} search={search} className="inline-flex items-center gap-1 text-sm text-gray-500 hover:text-gray-800">
+        <Link to={to} search={search} className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-sm font-semibold text-ink underline underline-offset-4">
           {linkLabel}
           <ArrowRight className="w-3 h-3" />
         </Link>

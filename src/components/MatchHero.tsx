@@ -158,7 +158,7 @@ export function MatchArt({ home, away, className, crestsClassName, crestClassNam
   }, []);
 
   return (
-    <div ref={ref} aria-hidden="true" className={cn("relative overflow-hidden bg-gray-300", className)}>
+    <div ref={ref} aria-hidden="true" className={cn("relative overflow-hidden bg-sand", className)}>
       {!!size?.width && !!size.height && <WavingCloths home={home} away={away} {...size} />}
       <div className={cn("absolute inset-0 flex items-center justify-between px-[12%]", crestsClassName)}>
         <Crest team={home} className={crestClassName} />
@@ -184,12 +184,12 @@ export function MatchHero({ event, home, away, children }: MatchTeams & { event:
         <div className="mx-auto flex max-w-6xl flex-col gap-5 px-4 pb-6 text-white sm:flex-row sm:items-end sm:justify-between sm:px-6 sm:pb-9 lg:px-8">
           <div className="min-w-0">
             {event.competition && (
-              <Badge className="gap-1.5 rounded-full bg-white px-3 py-1 text-blue-800 hover:bg-white">
+              <Badge className="gap-1.5 rounded-full bg-white px-3 py-1 text-ink hover:bg-white">
                 <Trophy className="h-3.5 w-3.5" aria-hidden="true" />
                 {event.competition}
               </Badge>
             )}
-            <h1 className="mt-2 text-balance text-3xl font-extrabold leading-tight [text-shadow:0_2px_16px_rgb(0_0_0/0.5)] sm:text-5xl">
+            <h1 className="mt-2 text-balance text-3xl [text-shadow:0_2px_16px_rgb(0_0_0/0.5)] sm:text-6xl leading-none">
               {/* Keeps the dash off the start of a line */}
               {event.title.replace(" –", "\u00a0–")}
             </h1>

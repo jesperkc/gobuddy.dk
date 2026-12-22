@@ -32,11 +32,11 @@ function formatRelativeDate(dateStr: string): string {
 
 const SOURCE_LABELS: Record<string, { label: string; color: string }> = {
   strava: { label: "Strava", color: "bg-[#FC4C02] text-white" },
-  manual: { label: "Manuel", color: "bg-gray-100 text-gray-600" },
+  manual: { label: "Manuel", color: "bg-fog text-ink-muted" },
 };
 
 function StatChip({ children }: { children: React.ReactNode }) {
-  return <li className="rounded-full bg-gray-50 px-2.5 py-0.5 text-xs font-medium text-gray-700 ring-1 ring-gray-100">{children}</li>;
+  return <li className="rounded-full bg-rice px-2.5 py-0.5 text-xs font-medium text-ink ring-1 ring-rule">{children}</li>;
 }
 
 export function ActivityPostCard({ post, showAuthor = true, onDelete, index = 0 }: ActivityPostCardProps) {
@@ -44,7 +44,7 @@ export function ActivityPostCard({ post, showAuthor = true, onDelete, index = 0 
 
   return (
     <div
-      className="card-reveal rounded-2xl border border-gray-100 bg-white p-5 transition-all duration-200"
+      className="card-reveal border-t border-ink pt-4 pb-2"
       style={{ animationDelay: `${index * 60}ms` }}
     >
       {/* Header: [avatar | name + title]  |  [date + delete] */}
@@ -55,20 +55,20 @@ export function ActivityPostCard({ post, showAuthor = true, onDelete, index = 0 
               <Link to="/buddy/$slug" params={{ slug: post.profile.slug }} className="flex items-center gap-2 min-w-0 flex-1 mb-2">
                 <Avatar className="h-9 w-9 text-xs">
                   {post.profile.avatar_url && <AvatarImage src={post.profile.avatar_url} alt={post.profile.first_name || ""} />}
-                  <AvatarFallback className="bg-blue-100 text-blue-700">
+                  <AvatarFallback className="">
                     {post.profile.first_name?.slice(0, 2).toUpperCase() || "?"}
                   </AvatarFallback>
                 </Avatar>
-                <span className="block text-sm font-medium text-gray-900 hover:text-blue-900 no-underline truncate">
+                <span className="block text-sm font-medium text-ink hover:text-ink no-underline truncate">
                   {post.profile.first_name || "Ukendt"}
                 </span>
               </Link>
             )}
             <div className="flex items-center gap-1.5 min-w-0">
-              <h3 className="text-lg font-semibold text-gray-900 truncate min-w-0">{post.title}</h3>
+              <h3 className="text-2xl text-ink truncate min-w-0">{post.title}</h3>
               {post.private && (
                 <span title="Privat aktivitet — kun synlig for dig" className="inline-flex shrink-0">
-                  <Lock className="h-3 w-3 text-gray-400" aria-label="Privat aktivitet" />
+                  <Lock className="h-3 w-3 text-ink-muted" aria-label="Privat aktivitet" />
                 </span>
               )}
             </div>
@@ -77,7 +77,7 @@ export function ActivityPostCard({ post, showAuthor = true, onDelete, index = 0 
 
         <div className="flex items-center gap-2 shrink-0">
           {post.activity_date && (
-            <span className="text-xs text-gray-400 flex items-center gap-1">
+            <span className="text-xs text-ink-muted flex items-center gap-1">
               <Calendar className="h-3 w-3" />
               {formatRelativeDate(post.activity_date)}
             </span>
@@ -86,7 +86,7 @@ export function ActivityPostCard({ post, showAuthor = true, onDelete, index = 0 
           {onDelete && (
             <button
               onClick={() => onDelete(post.id)}
-              className="text-gray-300 hover:text-red-500 transition-colors p-1"
+              className="text-ink-muted/50 hover:text-chestnut transition-colors p-1"
               title="Slet indlæg"
             >
               <Trash2 className="h-3.5 w-3.5" />
@@ -96,7 +96,7 @@ export function ActivityPostCard({ post, showAuthor = true, onDelete, index = 0 
       </div>
 
       {/* Description */}
-      {post.description && <p className="text-sm text-gray-600 mb-3 whitespace-pre-line">{post.description}</p>}
+      {post.description && <p className="text-sm text-ink-muted mb-3 whitespace-pre-line">{post.description}</p>}
 
       {/* Stats */}
       {(post.distance_m || post.duration_s || post.elevation_m) && (
@@ -111,7 +111,7 @@ export function ActivityPostCard({ post, showAuthor = true, onDelete, index = 0 
       {post.media && post.media.length > 0 && (
         <div className="flex gap-2 mb-3 overflow-x-auto">
           {post.media.map((m) => (
-            <img key={m.id} src={m.url} alt="" className="h-32 w-auto rounded-lg object-cover flex-shrink-0" loading="lazy" />
+            <img key={m.id} src={m.url} alt="" className="h-32 w-auto rounded-none object-cover flex-shrink-0" loading="lazy" />
           ))}
         </div>
       )}
@@ -134,7 +134,7 @@ export function ActivityPostCard({ post, showAuthor = true, onDelete, index = 0 
             href={post.source_url}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 text-xs text-gray-400 hover:text-gray-600"
+            className="inline-flex items-center gap-1 text-xs text-ink-muted hover:text-ink-muted"
           >
             Se på {sourceInfo.label}
             <ExternalLink className="h-3 w-3" />

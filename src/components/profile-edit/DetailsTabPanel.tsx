@@ -36,7 +36,7 @@ export function DetailsTabPanel({
       {children}
 
       <div>
-        <h2 className="text-2xl font-bold mb-6">Personlige oplysninger</h2>
+        <h2 className="text-3xl mb-6 leading-tight">Personlige oplysninger</h2>
         <Form onSubmit={onSave} className="space-y-6">
           <div
             className={`grid grid-cols-1 gap-6 ${showLastName ? "sm:grid-cols-2" : ""}`}

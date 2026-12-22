@@ -190,7 +190,7 @@ export function ProposalDialog({ open, onOpenChange, buddyId, buddyName, onSent 
             />
           </div>
 
-          {preview && <p className="text-sm text-gray-600 rounded-xl bg-gray-50 px-3 py-2 whitespace-pre-line">{preview}</p>}
+          {preview && <p className="text-sm text-ink-muted rounded-none bg-rice px-3 py-2 whitespace-pre-line">{preview}</p>}
 
           <Button type="submit" disabled={!canSubmit} className="w-full" size="lg">
             {submitting ? "Sender..." : `Send forslag${buddyName ? ` til ${buddyName}` : ""}`}

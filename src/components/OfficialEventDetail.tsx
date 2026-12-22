@@ -81,17 +81,17 @@ export function OfficialEventDetail({ event, profile, isOpen, busy, hideJoin = f
     <div className="grid gap-8 lg:grid-cols-3">
       <div className="space-y-8 lg:col-span-2">
         {isHidden(event) && (
-          <p className="rounded-2xl bg-yellow-50 p-4 text-sm text-yellow-900">Skjult: kun administratorer kan se denne side.</p>
+          <p className="rounded-none bg-yellow-50 p-4 text-sm text-yellow-900">Skjult: kun administratorer kan se denne side.</p>
         )}
 
-        {event.image_url && <img src={event.image_url} alt="" className="aspect-video w-full rounded-2xl object-cover" />}
+        {event.image_url && <img src={event.image_url} alt="" className="aspect-video w-full rounded-none object-cover" />}
 
         {(event.description || event.event_url) && (
           <section aria-labelledby="about-title">
-            <h2 id="about-title" className="text-lg font-medium mb-1">
+            <h2 id="about-title" className="text-2xl mb-1 leading-tight">
               Om begivenheden
             </h2>
-            {event.description && <p className="text-gray-700 whitespace-pre-wrap">{event.description}</p>}
+            {event.description && <p className="text-ink whitespace-pre-wrap">{event.description}</p>}
             {event.event_url && <ExternalEventLink href={event.event_url}>Se begivenhedens side</ExternalEventLink>}
           </section>
         )}
@@ -106,31 +106,31 @@ export function OfficialEventDetail({ event, profile, isOpen, busy, hideJoin = f
 
         {/* Who else is going */}
         <section aria-labelledby="going-title">
-          <h2 id="going-title" className="text-lg font-medium mb-1">
+          <h2 id="going-title" className="text-2xl mb-1 leading-tight">
             Find en at følges med
           </h2>
           {verified === false ? (
             <LockedNote />
           ) : others.length === 0 ? (
-            <p className="text-sm text-gray-500">
+            <p className="text-sm text-ink-muted">
               {isGoing ? "Du er den første. Vi viser de andre her, når de melder sig til." : "Ingen andre har meldt sig til endnu."}
             </p>
           ) : (
             <>
-              <p className="text-sm text-gray-500 mb-4">
+              <p className="text-sm text-ink-muted mb-4">
                 {others.length === 1 ? "1 anden fra GoBuddy skal med." : `${others.length} andre fra GoBuddy skal med.`}
               </p>
               <ul className="grid gap-3 sm:grid-cols-2">
                 {others.map(({ person, shared }) => (
-                  <li key={person.profile_id} className="flex flex-col gap-3 rounded-2xl border border-gray-100 bg-white p-4">
+                  <li key={person.profile_id} className="flex flex-col gap-3 rounded-none border border-rule bg-white p-4">
                     <Link
                       to="/buddy/$slug"
                       params={{ slug: person.slug }}
-                      className="flex items-center gap-3 font-medium text-gray-900 hover:text-blue-900"
+                      className="flex items-center gap-3 font-medium text-ink hover:text-ink"
                     >
                       <Avatar className="h-11 w-11">
                         {person.avatar_url && <AvatarImage src={person.avatar_url} alt="" />}
-                        <AvatarFallback className="bg-blue-100 text-blue-700">
+                        <AvatarFallback className="">
                           {person.first_name?.slice(0, 2).toUpperCase() ?? "?"}
                         </AvatarFallback>
                       </Avatar>
@@ -138,14 +138,14 @@ export function OfficialEventDetail({ event, profile, isOpen, busy, hideJoin = f
                     </Link>
                     {shared.length > 0 && (
                       <div>
-                        <p className="text-xs text-gray-500 mb-1.5">
+                        <p className="text-xs text-ink-muted mb-1.5">
                           {shared.length} fælles interesse{shared.length !== 1 ? "r" : ""}
                         </p>
                         <div className="flex flex-wrap gap-1.5">
                           {shared.slice(0, 4).map((i) => (
                             <InterestBadge key={i.interest_id} name={i.interest_da} icon={i.icon} variant="shared" />
                           ))}
-                          {shared.length > 4 && <span className="text-xs text-gray-500 self-center">+{shared.length - 4}</span>}
+                          {shared.length > 4 && <span className="text-xs text-ink-muted self-center">+{shared.length - 4}</span>}
                         </div>
                       </div>
                     )}
@@ -165,10 +165,10 @@ export function OfficialEventDetail({ event, profile, isOpen, busy, hideJoin = f
         {/* Meetups around the event */}
         {(meetups.length > 0 || (isOpen && !isHidden(event))) && (
           <section aria-labelledby="meetups-title">
-            <h2 id="meetups-title" className="text-lg font-medium mb-1">
+            <h2 id="meetups-title" className="text-2xl mb-1 leading-tight">
               Mødes I før eller efter?
             </h2>
-            <p className="text-sm text-gray-500 mb-4">Fx en øl inden, fælles transport eller mad bagefter.</p>
+            <p className="text-sm text-ink-muted mb-4">Fx en øl inden, fælles transport eller mad bagefter.</p>
             {meetups.length > 0 && (
               <div className="grid gap-4 sm:grid-cols-2 mb-4">
                 {meetups.map((m, i) => (
@@ -190,16 +190,16 @@ export function OfficialEventDetail({ event, profile, isOpen, busy, hideJoin = f
 
       {/* Facts and actions. First on mobile: when, where, am I going. */}
       <aside className="order-first lg:order-none">
-        <div className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm sm:p-6 lg:sticky lg:top-24">
+        <div className="rounded-none border border-rule bg-white p-5 sm:p-6 lg:sticky lg:top-24">
           <div className="mb-4 flex flex-wrap gap-2">
             <OfficialBadge />
             {myTeam && <MyTeamBadge />}
           </div>
-          <dl className="space-y-3 text-gray-700">
+          <dl className="space-y-3 text-ink">
             {event.competition && (
               <div className="flex gap-2.5">
                 <dt>
-                  <Trophy className="h-5 w-5 text-gray-400" aria-hidden="true" />
+                  <Trophy className="h-5 w-5 text-ink-muted" aria-hidden="true" />
                   <span className="sr-only">Turnering</span>
                 </dt>
                 <dd>{event.competition}</dd>
@@ -207,24 +207,24 @@ export function OfficialEventDetail({ event, profile, isOpen, busy, hideJoin = f
             )}
             <div className="flex gap-2.5">
               <dt>
-                <Calendar className="h-5 w-5 text-gray-400" aria-hidden="true" />
+                <Calendar className="h-5 w-5 text-ink-muted" aria-hidden="true" />
                 <span className="sr-only">Hvornår</span>
               </dt>
               <dd className="first-letter:capitalize">{formatEventDate(event)}</dd>
             </div>
             <div className="flex gap-2.5">
               <dt>
-                <MapPin className="h-5 w-5 text-gray-400" aria-hidden="true" />
+                <MapPin className="h-5 w-5 text-ink-muted" aria-hidden="true" />
                 <span className="sr-only">Hvor</span>
               </dt>
               <dd>
                 {event.venue_name}
-                {address && <span className="block text-sm text-gray-500">{address}</span>}
+                {address && <span className="block text-sm text-ink-muted">{address}</span>}
               </dd>
             </div>
             <div className="flex gap-2.5">
               <dt>
-                <Users className="h-5 w-5 text-gray-400" aria-hidden="true" />
+                <Users className="h-5 w-5 text-ink-muted" aria-hidden="true" />
                 <span className="sr-only">Deltagere</span>
               </dt>
               <dd>{going === 0 ? "Ingen fra GoBuddy endnu" : `${going} fra GoBuddy skal med`}</dd>
@@ -234,7 +234,7 @@ export function OfficialEventDetail({ event, profile, isOpen, busy, hideJoin = f
           {isOpen && (
             <div className="mt-5 space-y-2">
               {isGoing ? (
-                <div className="flex items-center justify-between gap-3 rounded-xl bg-green-50 py-2 pl-4 pr-2 text-green-800">
+                <div className="flex items-center justify-between gap-3 rounded-none bg-shelduck py-2 pl-4 pr-2 text-rifle">
                   <span className="flex items-center gap-2 font-medium">
                     <Check className="h-4 w-4" aria-hidden="true" />
                     Du skal med
@@ -258,14 +258,14 @@ export function OfficialEventDetail({ event, profile, isOpen, busy, hideJoin = f
                       <ExternalLink />
                     </a>
                   </Button>
-                  <p className="text-xs text-gray-500">Du køber selv billet hos arrangøren. At melde sig til her reserverer ikke en plads.</p>
+                  <p className="text-xs text-ink-muted">Du køber selv billet hos arrangøren. At melde sig til her reserverer ikke en plads.</p>
                 </>
               )}
             </div>
           )}
 
           {hasPosition(event) && (
-            <div className="isolate mt-5 h-44 overflow-hidden rounded-xl border border-gray-100">
+            <div className="isolate mt-5 h-44 overflow-hidden rounded-none border border-rule">
               <Map coords={{ lat: event.latitude, lng: event.longitude }} />
             </div>
           )}
@@ -274,7 +274,7 @@ export function OfficialEventDetail({ event, profile, isOpen, busy, hideJoin = f
             <Link
               to="/godaddy/events/$eventId/edit"
               params={{ eventId: event.event_id }}
-              className="mt-4 inline-block text-sm text-gray-500 hover:text-gray-800"
+              className="mt-4 inline-block text-sm text-ink-muted hover:text-ink"
             >
               Rediger i admin
             </Link>

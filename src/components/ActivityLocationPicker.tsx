@@ -170,23 +170,23 @@ export function ActivityLocationPicker({
           icon={<Search />}
         />
         {(isSearching || isReversing) && (
-          <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 animate-spin text-gray-400" />
+          <Loader2 className="absolute right-3 top-1/2/2 w-5 h-5 animate-spin text-ink-muted" />
         )}
 
         {showSuggestions && searchResults.length > 0 && (
-          <div className="absolute z-[1000] w-full mt-1 bg-white rounded-lg shadow-lg border border-gray-200 max-h-60 overflow-auto">
+          <div className="absolute z-[1000] w-full mt-1 bg-white rounded-none border border-rule max-h-60 overflow-auto">
             {searchResults.map((result, index) => (
               <button
                 key={index}
                 type="button"
                 onClick={() => handleSelect(result)}
-                className="w-full text-left px-4 py-2 hover:bg-gray-50 focus:bg-gray-50 focus:outline-hidden"
+                className="w-full text-left px-4 py-2 hover:bg-rice focus:bg-rice focus:outline-hidden"
               >
                 <div className="flex items-center gap-2">
-                  <MapPin size={16} className="text-gray-400 shrink-0" />
+                  <MapPin size={16} className="text-ink-muted shrink-0" />
                   <span className="min-w-0">
-                    <span className="block truncate font-medium text-gray-900">{shortPlaceName(result)}</span>
-                    <span className="block truncate text-xs text-gray-500">{result.display_name}</span>
+                    <span className="block truncate font-medium text-ink">{shortPlaceName(result)}</span>
+                    <span className="block truncate text-xs text-ink-muted">{result.display_name}</span>
                   </span>
                 </div>
               </button>
@@ -195,13 +195,13 @@ export function ActivityLocationPicker({
         )}
       </div>
 
-      {addressHint && <p className="text-xs text-gray-500 line-clamp-2 break-words -mt-1">{addressHint}</p>}
+      {addressHint && <p className="text-xs text-ink-muted line-clamp-2 break-words -mt-1">{addressHint}</p>}
 
       {coordinates && (
-        <p className="text-xs text-gray-500">{hint}</p>
+        <p className="text-xs text-ink-muted">{hint}</p>
       )}
       {coordinates && (
-        <div className="relative h-[250px] w-full rounded-lg overflow-hidden border border-gray-100">
+        <div className="relative h-[250px] w-full rounded-none overflow-hidden border border-rule">
           {/* Fixed center marker */}
           <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-[500]">
             <img src="/location-icon.svg" alt="" className="w-16 h-16" />

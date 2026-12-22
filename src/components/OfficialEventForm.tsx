@@ -139,7 +139,7 @@ export function OfficialEventForm({ event }: { event?: EventWithDetails }) {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="max-w-2xl space-y-6 rounded-2xl border border-gray-100 bg-white p-5 shadow-sm sm:p-6">
+    <form onSubmit={handleSubmit} className="max-w-2xl space-y-6 rounded-none border border-rule bg-white p-5 sm:p-6">
       <div className="space-y-2">
         <Label htmlFor="title">Titel *</Label>
         <Input id="title" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Fx FCK – Brøndby" required maxLength={200} />
@@ -147,7 +147,7 @@ export function OfficialEventForm({ event }: { event?: EventWithDetails }) {
 
       <div className="space-y-2">
         <Label htmlFor="image">Billede</Label>
-        {imagePreview && <img src={imagePreview} alt="" className="aspect-video w-full rounded-xl object-cover" />}
+        {imagePreview && <img src={imagePreview} alt="" className="aspect-video w-full rounded-none object-cover" />}
         <Input
           id="image"
           ref={fileRef}
@@ -175,7 +175,7 @@ export function OfficialEventForm({ event }: { event?: EventWithDetails }) {
             </Button>
           )}
         </div>
-        <p className="text-xs text-gray-500">Vises i bredformat (16:9). Brug kun billeder, vi har lov til at bruge.</p>
+        <p className="text-xs text-ink-muted">Vises i bredformat (16:9). Brug kun billeder, vi har lov til at bruge.</p>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
@@ -254,7 +254,7 @@ export function OfficialEventForm({ event }: { event?: EventWithDetails }) {
 
       <div className="space-y-2">
         <Label htmlFor="interest-search">Interesser</Label>
-        <p className="text-xs text-gray-500">Bestemmer, hvem der ser begivenheden på forsiden og under Aktiviteter.</p>
+        <p className="text-xs text-ink-muted">Bestemmer, hvem der ser begivenheden på forsiden og under Aktiviteter.</p>
         <InputWithIcon
           id="interest-search"
           type="search"
@@ -280,13 +280,13 @@ export function OfficialEventForm({ event }: { event?: EventWithDetails }) {
         <Textarea id="description" value={description} onChange={(e) => setDescription(e.target.value)} rows={5} />
       </div>
 
-      <div className="space-y-5 border-t border-gray-100 pt-5">
+      <div className="space-y-5 border-t border-rule pt-5">
         <div className="space-y-1">
           <div className="flex items-center gap-3">
             <Switch id="nationwide" checked={nationwide} onCheckedChange={setNationwide} />
             <Label htmlFor="nationwide">Vis i hele landet</Label>
           </div>
-          <p className="text-xs text-gray-500">Ellers vises den først for brugere inden for 50 km. Brug det fx til landskampe.</p>
+          <p className="text-xs text-ink-muted">Ellers vises den først for brugere inden for 50 km. Brug det fx til landskampe.</p>
         </div>
         <div className="flex items-center gap-3">
           <Switch id="visible" checked={visible} onCheckedChange={setVisible} />

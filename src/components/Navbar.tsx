@@ -25,7 +25,6 @@ import {
   navigationMenuTriggerStyle,
 } from "@/components/ui/navigation-menu";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
-import { GobuddyLogo } from "./GobuddyLogo";
 import { useAuth } from "@/contexts/AuthContext";
 import { isBrowser } from "@/lib/ssr-utils";
 import { useUserProfileStore } from "@/store/userProfile";
@@ -54,11 +53,11 @@ const UserMenu = ({ userName, userEmail, userAvatar, isAdmin, handleLogout }: Us
     <DropdownMenuTrigger asChild>
       <Button
         variant="ghost"
-        className="h-10 w-10 p-0 ring-2 ring-green-500 ring-offset-2 ring-offset-white transition-shadow hover:bg-transparent hover:ring-green-600 data-[state=open]:ring-green-600 dark:ring-offset-black"
+        className="h-10 w-10 p-0 hover:bg-transparent"
       >
         <Avatar className="h-10 w-10">
           <AvatarImage src={userAvatar} alt={userName} />
-          <AvatarFallback className="bg-blue-500 text-sm font-semibold text-white">{getInitials(userName)}</AvatarFallback>
+          <AvatarFallback className="text-sm font-semibold">{getInitials(userName)}</AvatarFallback>
         </Avatar>
         <span className="sr-only">Brugermenu</span>
       </Button>
@@ -97,14 +96,12 @@ export interface NavbarNavItem {
 export interface NavbarProps extends React.HTMLAttributes<HTMLElement> {
   navigationLinks?: NavbarNavItem[];
   userAvatar?: string;
-  /** Show the wordmark next to the logo icon */
-  logoWithText?: boolean;
   /** Max-width class for the inner container, should match the page content width */
   containerClassName?: string;
 }
 
 export const Navbar = React.forwardRef<HTMLElement, NavbarProps>(
-  ({ className, navigationLinks = [], userAvatar, logoWithText = false, containerClassName = "max-w-6xl", ...props }, ref) => {
+  ({ className, navigationLinks = [], userAvatar, containerClassName = "max-w-6xl", ...props }, ref) => {
     const [mobileOpen, setMobileOpen] = useState(false);
     const { logout, user, isAdmin } = useAuth();
     const { profile, loadProfile } = useUserProfileStore();
@@ -125,7 +122,7 @@ export const Navbar = React.forwardRef<HTMLElement, NavbarProps>(
     return (
       <header
         ref={ref}
-        className={cn("sticky top-0 z-50 w-full border-b bg-white dark:bg-black [&_*]:no-underline", className)}
+        className={cn("sticky top-0 z-50 w-full border-b border-rule bg-white dark:bg-black [&_*]:no-underline", className)}
         {...props}
       >
         <div className={cn("mx-auto flex h-16 items-center justify-between gap-4 px-4 sm:px-6 lg:px-8", containerClassName)}>
@@ -141,7 +138,7 @@ export const Navbar = React.forwardRef<HTMLElement, NavbarProps>(
               <SheetContent side="left" className="w-72">
                 <SheetHeader>
                   <SheetTitle>
-                    <GobuddyLogo className="h-7 logo" colorLeft="#27d489" colorRight="#2d7bc4" />
+                    <span className="font-mark text-[26px]">gobuddy</span>
                   </SheetTitle>
                   <SheetDescription className="sr-only">Navigation</SheetDescription>
                 </SheetHeader>
@@ -164,13 +161,8 @@ export const Navbar = React.forwardRef<HTMLElement, NavbarProps>(
               </SheetContent>
             </Sheet>
 
-            <Link to="/" className="flex items-center">
-              <GobuddyLogo
-                className={logoWithText ? "h-12 logo" : "h-8 logo"}
-                withText={logoWithText}
-                colorLeft="#27d489"
-                colorRight="#2d7bc4"
-              />
+            <Link to="/" className="flex items-center font-mark text-[26px] leading-[1.6] text-ink dark:text-white">
+              gobuddy
             </Link>
           </div>
 
@@ -183,9 +175,9 @@ export const Navbar = React.forwardRef<HTMLElement, NavbarProps>(
                     <Link
                       to={item.href}
                       activeOptions={{ exact: item.href === "/godaddy" }}
-                      activeProps={{ className: "text-foreground" }}
-                      inactiveProps={{ className: "text-muted-foreground" }}
-                      className={cn(navigationMenuTriggerStyle(), "gap-2 bg-transparent")}
+                      activeProps={{ className: "font-semibold text-ink border-ink" }}
+                      inactiveProps={{ className: "text-ink border-transparent" }}
+                      className={cn(navigationMenuTriggerStyle(), "gap-2 rounded-none border-b-[1.5px] bg-transparent px-1 mx-2 hover:bg-transparent focus:bg-transparent data-[active]:bg-transparent")}
                     >
                       {item.icon}
                       {item.label}

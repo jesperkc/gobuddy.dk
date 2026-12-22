@@ -20,7 +20,7 @@ export function ProfilePhotoDialog({
   name,
   initials,
   avatarClassName = "h-16 w-16 text-2xl",
-  fallbackClassName = "bg-blue-100 text-blue-700",
+  fallbackClassName = "",
 }: ProfilePhotoDialogProps) {
   const [open, setOpen] = useState(false);
   const hasPhoto = !!avatarUrl;
@@ -28,7 +28,7 @@ export function ProfilePhotoDialog({
   return (
     <>
       <Avatar
-        className={`${avatarClassName} ${hasPhoto ? "cursor-pointer ring-offset-2 hover:ring-2 hover:ring-blue-300 transition-shadow" : ""}`}
+        className={`${avatarClassName} ${hasPhoto ? "cursor-pointer ring-offset-2 hover:ring-2 hover:ring-rule transition-shadow" : ""}`}
         onClick={() => hasPhoto && setOpen(true)}
       >
         {avatarUrl && <AvatarImage src={avatarUrl} alt={name || ""} />}
@@ -44,7 +44,7 @@ export function ProfilePhotoDialog({
             <img
               src={avatarUrl}
               alt={name || "Profilbillede"}
-              className="w-full h-auto rounded-xl object-cover"
+              className="w-full h-auto rounded-none object-cover"
             />
           )}
         </DialogContent>

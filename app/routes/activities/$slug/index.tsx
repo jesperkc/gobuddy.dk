@@ -42,7 +42,7 @@ function EventDetailPage({ user, profile }: AuthedProps) {
         <div className="space-y-4">
           <Skeleton className="h-8 w-64" />
           <Skeleton className="h-4 w-48" />
-          <Skeleton className="h-64 rounded-2xl" />
+          <Skeleton className="h-64 rounded-none" />
         </div>
       </DefaultLayout>
     );
@@ -51,9 +51,9 @@ function EventDetailPage({ user, profile }: AuthedProps) {
   if (!event) {
     return (
       <DefaultLayout>
-        <div className="text-center text-gray-400">
+        <div className="text-center text-ink-muted">
           <p className="text-lg font-medium">Aktivitet ikke fundet</p>
-          <Link to="/activities" className="text-blue-700 hover:underline mt-2 inline-block">
+          <Link to="/activities" className="text-ink hover:underline mt-2 inline-block">
             ← Tilbage til aktiviteter
           </Link>
         </div>
@@ -116,7 +116,7 @@ function EventDetailPage({ user, profile }: AuthedProps) {
   };
 
   const backLink = (
-    <Link to="/activities" className="inline-flex items-center gap-1 text-sm text-gray-500 hover:text-gray-700 mb-4">
+    <Link to="/activities" className="inline-flex items-center gap-1 text-sm text-ink-muted hover:text-ink mb-4">
       <ArrowLeft className="h-4 w-4" />
       Alle aktiviteter
     </Link>
@@ -129,14 +129,14 @@ function EventDetailPage({ user, profile }: AuthedProps) {
           <MatchHero event={event} {...teams}>
             {isOpen &&
               (isParticipant ? (
-                <p className="flex shrink-0 items-center justify-center gap-2 rounded-full bg-white/95 px-6 py-2.5 font-medium text-green-800">
+                <p className="flex shrink-0 items-center justify-center gap-2 rounded-full bg-white/95 px-6 py-2.5 font-medium text-rifle">
                   <Check className="h-4 w-4" aria-hidden="true" />
                   Du skal med
                 </p>
               ) : (
                 <Button
                   size="lg"
-                  className="h-12 shrink-0 bg-green-500 text-base font-semibold text-green-950 hover:bg-green-400"
+                  className="h-12 shrink-0 bg-jungle text-base font-semibold text-rifle hover:bg-jungle"
                   onClick={handleJoin}
                   disabled={actionLoading}
                 >
@@ -149,7 +149,7 @@ function EventDetailPage({ user, profile }: AuthedProps) {
       header={
         <div>
           {backLink}
-          <h1 className="text-2xl font-bold text-gray-900">{event.title}</h1>
+          <h1 className="text-5xl text-ink leading-none">{event.title}</h1>
         </div>
       }
     >
@@ -158,19 +158,19 @@ function EventDetailPage({ user, profile }: AuthedProps) {
 
         {/* Status banners */}
         {isCancelled && (
-          <div className="rounded-lg bg-red-50 border border-red-200 p-3 mb-4 flex items-center gap-2 text-red-700 text-sm">
+          <div className="rounded-none bg-heath border border-chestnut/40 p-3 mb-4 flex items-center gap-2 text-chestnut text-sm">
             <AlertTriangle className="h-4 w-4 shrink-0" />
             Denne aktivitet er aflyst
           </div>
         )}
         {isPast && !isCancelled && (
-          <div className="rounded-lg bg-gray-50 border border-gray-200 p-3 mb-4 text-gray-500 text-sm">
+          <div className="rounded-none bg-rice border border-rule p-3 mb-4 text-ink-muted text-sm">
             Denne aktivitet er afsluttet
           </div>
         )}
 
         {isInvitation && (
-          <div className="rounded-lg bg-green-50 border border-green-200 p-3 mb-4 text-green-800 text-sm">
+          <div className="rounded-none bg-shelduck border border-shelduck p-3 mb-4 text-rifle text-sm">
             {event.creator?.first_name ?? "Nogen"} har foreslået det her til dig. Sig ja, hvis tidspunktet passer.
           </div>
         )}
@@ -191,12 +191,12 @@ function EventDetailPage({ user, profile }: AuthedProps) {
           <Link
             to="/activities/$slug"
             params={{ slug: parent.slug }}
-            className="flex items-center gap-3 rounded-2xl border border-gray-100 bg-white p-4 text-gray-700 hover:border-gray-300"
+            className="flex items-center gap-3 rounded-none border border-rule bg-white p-4 text-ink hover:border-ink"
           >
-            <Ticket className="h-5 w-5 shrink-0 text-gray-400" aria-hidden="true" />
+            <Ticket className="h-5 w-5 shrink-0 text-ink-muted" aria-hidden="true" />
             <span>
-              I forbindelse med <span className="font-medium text-gray-900">{parent.title}</span>
-              <span className="block text-sm text-gray-500">
+              I forbindelse med <span className="font-medium text-ink">{parent.title}</span>
+              <span className="block text-sm text-ink-muted">
                 {formatEventDate(parent)} · {parent.venue_name}
               </span>
             </span>
@@ -204,7 +204,7 @@ function EventDetailPage({ user, profile }: AuthedProps) {
         )}
 
         {/* Meta */}
-        <div className="flex flex-col gap-1.5 text-sm text-gray-500 mb-4">
+        <div className="flex flex-col gap-1.5 text-sm text-ink-muted mb-4">
           <span className="flex items-center gap-1.5">
             <Calendar className="h-4 w-4" />
             <span className="capitalize">{formatEventDate(event)}</span>
@@ -222,7 +222,7 @@ function EventDetailPage({ user, profile }: AuthedProps) {
 
         {/* Description */}
         {event.description && (
-          <p className="text-gray-700 mb-6 whitespace-pre-wrap">{event.description}</p>
+          <p className="text-ink mb-6 whitespace-pre-wrap">{event.description}</p>
         )}
 
         {/* Interests */}
@@ -239,7 +239,7 @@ function EventDetailPage({ user, profile }: AuthedProps) {
         )}
 
         {/* Map */}
-        <div className="rounded-2xl overflow-hidden border border-gray-100 mb-6">
+        <div className="rounded-none overflow-hidden border border-rule mb-6">
           <Map coords={{ lat: event.latitude, lng: event.longitude }} />
         </div>
 
@@ -278,11 +278,11 @@ function EventDetailPage({ user, profile }: AuthedProps) {
         {/* Creator */}
         {event.creator && (
         <div className="mb-6">
-          <h2 className="text-sm font-semibold text-gray-700 mb-2">Oprettet af</h2>
+          <h2 className="text-ink mb-2 font-sans text-[13px] font-semibold">Oprettet af</h2>
           <Link
             to="/buddy/$slug"
             params={{ slug: event.creator.slug }}
-            className="inline-flex items-center gap-2 text-sm text-gray-700 hover:text-blue-900"
+            className="inline-flex items-center gap-2 text-sm text-ink hover:text-ink"
           >
             <Avatar className="h-7 w-7">
               <AvatarFallback className="text-xs">
@@ -297,7 +297,7 @@ function EventDetailPage({ user, profile }: AuthedProps) {
         {/* Participants */}
         {event.event_participants.length > 0 && (
           <div>
-            <h2 className="text-sm font-semibold text-gray-700 mb-2">
+            <h2 className="text-ink mb-2 font-sans text-[13px] font-semibold">
               Deltagere ({event.event_participants.length})
             </h2>
             <div className="flex flex-wrap gap-2">
@@ -306,7 +306,7 @@ function EventDetailPage({ user, profile }: AuthedProps) {
                   key={p.profile_id}
                   to="/buddy/$slug"
                   params={{ slug: p.slug }}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-gray-50 px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-100"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-rice px-3 py-1.5 text-sm text-ink hover:bg-fog"
                 >
                   <Avatar className="h-5 w-5">
                     <AvatarFallback className="text-[10px]">

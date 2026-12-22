@@ -84,11 +84,11 @@ function CreatePostForm({
   };
 
   return (
-    <form onSubmit={handleSubmit} className="rounded-2xl border border-blue-100 bg-blue-50/50 p-5 mb-6 space-y-4">
-      <h3 className="text-lg font-semibold text-gray-900">Nyt indlæg</h3>
+    <form onSubmit={handleSubmit} className="rounded-none border border-rule bg-heath/50 p-5 mb-6 space-y-4">
+      <h3 className="text-lg font-semibold text-ink">Nyt indlæg</h3>
 
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">Titel *</label>
+        <label className="block text-sm font-medium text-ink mb-1">Titel *</label>
         <Input
           type="text"
           value={title}
@@ -99,7 +99,7 @@ function CreatePostForm({
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">Beskrivelse</label>
+        <label className="block text-sm font-medium text-ink mb-1">Beskrivelse</label>
         <Textarea
           value={description}
           onChange={(e) => setDescription(e.target.value)}
@@ -111,7 +111,7 @@ function CreatePostForm({
 
       {interests.length > 0 && (
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Interesse</label>
+          <label className="block text-sm font-medium text-ink mb-1">Interesse</label>
           <Select value={interestId} onValueChange={(value) => setInterestId(value === "__none__" ? "" : value)}>
             <SelectTrigger className="w-full">
               <SelectValue placeholder="Vælg interesse (valgfrit)" />
@@ -134,13 +134,13 @@ function CreatePostForm({
       {isSport && (
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label htmlFor="post-distance" className="block text-sm font-medium text-gray-700 mb-1">
+            <label htmlFor="post-distance" className="block text-sm font-medium text-ink mb-1">
               Distance (km)
             </label>
             <Input id="post-distance" type="number" inputMode="decimal" min="0" step="0.1" value={distanceKm} onChange={(e) => setDistanceKm(e.target.value)} />
           </div>
           <div>
-            <label htmlFor="post-duration" className="block text-sm font-medium text-gray-700 mb-1">
+            <label htmlFor="post-duration" className="block text-sm font-medium text-ink mb-1">
               Varighed (min)
             </label>
             <Input id="post-duration" type="number" inputMode="numeric" min="0" step="1" value={durationMin} onChange={(e) => setDurationMin(e.target.value)} />
@@ -183,7 +183,7 @@ function FeedPage({ user }: AuthedProps) {
         <div className="flex items-center justify-between">
           <div>
             <PageTitle>Feed</PageTitle>
-            <p className="text-gray-500 mt-1">Se hvad andre buddies har været i gang med</p>
+            <p className="text-ink-muted mt-1">Se hvad andre buddies har været i gang med</p>
           </div>
           {!showCreateForm && (
             <Button onClick={() => setShowCreateForm(true)}>
@@ -202,15 +202,15 @@ function FeedPage({ user }: AuthedProps) {
         {loading && (
           <div className="space-y-4">
             {Array.from({ length: 3 }).map((_, i) => (
-              <Skeleton key={i} className="h-40 rounded-2xl" />
+              <Skeleton key={i} className="h-40 rounded-none" />
             ))}
           </div>
         )}
 
-        {error && <p className="text-red-600 text-sm">{error}</p>}
+        {error && <p className="text-chestnut text-sm">{error}</p>}
 
         {!loading && !error && posts.length === 0 && (
-          <div className="text-center py-16 text-gray-400">
+          <div className="text-center py-16 text-ink-muted">
             <Frown className="h-12 w-12 mx-auto mb-3 opacity-50" />
             <p className="text-lg font-medium">Ingen indlæg endnu</p>
             <p className="text-sm mt-1">Tilslut Strava eller opret dit første indlæg!</p>

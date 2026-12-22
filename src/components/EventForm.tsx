@@ -156,7 +156,7 @@ export function EventForm({ onSubmit, submitting, myInterests, initialData, subm
     <form onSubmit={handleSubmit} className="space-y-6">
       {/* Interests */}
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-2">Interesser</label>
+        <label className="block text-sm font-medium text-ink mb-2">Interesser</label>
         <ActivityInterestsPicker
           interests={myInterests}
           selectedIds={selectedInterestIds}
@@ -171,7 +171,7 @@ export function EventForm({ onSubmit, submitting, myInterests, initialData, subm
 
       {/* Location */}
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-2">Sted *</label>
+        <label className="block text-sm font-medium text-ink mb-2">Sted *</label>
         <ActivityLocationPicker
           coordinates={coordinates}
           placeName={placeName}
@@ -182,7 +182,7 @@ export function EventForm({ onSubmit, submitting, myInterests, initialData, subm
 
       {/* Meeting point */}
       <div>
-        <label htmlFor="event-meeting-point" className="block text-sm font-medium text-gray-700 mb-1">Mødested (valgfri)</label>
+        <label htmlFor="event-meeting-point" className="block text-sm font-medium text-ink mb-1">Mødested (valgfri)</label>
         <Input
           id="event-meeting-point"
           value={meetingPoint}
@@ -194,7 +194,7 @@ export function EventForm({ onSubmit, submitting, myInterests, initialData, subm
 
       {/* Date type */}
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-2">Hvornår? *</label>
+        <label className="block text-sm font-medium text-ink mb-2">Hvornår? *</label>
         <div className="flex flex-wrap gap-2">
           {DATE_TYPE_OPTIONS.map((opt) => (
             <button
@@ -202,7 +202,7 @@ export function EventForm({ onSubmit, submitting, myInterests, initialData, subm
               type="button"
               onClick={() => setDateType(opt.value)}
               className={`rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors ${
-                dateType === opt.value ? "bg-blue-600 text-white" : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                dateType === opt.value ? "bg-ink text-white" : "bg-fog text-ink hover:bg-fog"
               }`}
             >
               {opt.label}
@@ -232,7 +232,7 @@ export function EventForm({ onSubmit, submitting, myInterests, initialData, subm
                 type="button"
                 onClick={() => toggleWeekday(day.value)}
                 className={`rounded-full px-3 py-1.5 text-sm font-medium transition-colors ${
-                  eventWeekdays.includes(day.value) ? "bg-blue-600 text-white" : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                  eventWeekdays.includes(day.value) ? "bg-ink text-white" : "bg-fog text-ink hover:bg-fog"
                 }`}
               >
                 {day.label}
@@ -244,13 +244,13 @@ export function EventForm({ onSubmit, submitting, myInterests, initialData, subm
 
       {/* Time */}
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-2">Tidspunkt</label>
+        <label className="block text-sm font-medium text-ink mb-2">Tidspunkt</label>
         <div className="flex flex-wrap gap-2 mb-3">
           <button
             type="button"
             onClick={() => setTimeMode("none")}
             className={`rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors ${
-              timeMode === "none" ? "bg-blue-600 text-white" : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+              timeMode === "none" ? "bg-ink text-white" : "bg-fog text-ink hover:bg-fog"
             }`}
           >
             Ikke angivet
@@ -259,7 +259,7 @@ export function EventForm({ onSubmit, submitting, myInterests, initialData, subm
             type="button"
             onClick={() => setTimeMode("specific")}
             className={`rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors ${
-              timeMode === "specific" ? "bg-blue-600 text-white" : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+              timeMode === "specific" ? "bg-ink text-white" : "bg-fog text-ink hover:bg-fog"
             }`}
           >
             Bestemt klokkeslæt
@@ -268,7 +268,7 @@ export function EventForm({ onSubmit, submitting, myInterests, initialData, subm
             type="button"
             onClick={() => setTimeMode("timeofday")}
             className={`rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors ${
-              timeMode === "timeofday" ? "bg-blue-600 text-white" : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+              timeMode === "timeofday" ? "bg-ink text-white" : "bg-fog text-ink hover:bg-fog"
             }`}
           >
             Tid på dagen
@@ -294,7 +294,7 @@ export function EventForm({ onSubmit, submitting, myInterests, initialData, subm
                   setTimeOfDay((prev) => (prev.includes(opt.value) ? prev.filter((t) => t !== opt.value) : [...prev, opt.value]))
                 }
                 className={`rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors ${
-                  timeOfDay.includes(opt.value) ? "bg-blue-600 text-white" : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                  timeOfDay.includes(opt.value) ? "bg-ink text-white" : "bg-fog text-ink hover:bg-fog"
                 }`}
               >
                 {opt.label}
@@ -306,7 +306,7 @@ export function EventForm({ onSubmit, submitting, myInterests, initialData, subm
 
       {/* Max participants */}
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">Maks antal deltagere</label>
+        <label className="block text-sm font-medium text-ink mb-1">Maks antal deltagere</label>
         <Input
           type="number"
           value={maxParticipants}
@@ -319,7 +319,7 @@ export function EventForm({ onSubmit, submitting, myInterests, initialData, subm
 
       {/* Title */}
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">Titel *</label>
+        <label className="block text-sm font-medium text-ink mb-1">Titel *</label>
         <Input
           type="text"
           value={displayTitle}
@@ -335,7 +335,7 @@ export function EventForm({ onSubmit, submitting, myInterests, initialData, subm
 
       {/* Description */}
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">Beskrivelse</label>
+        <label className="block text-sm font-medium text-ink mb-1">Beskrivelse</label>
         <Textarea
           value={description}
           onChange={(e) => setDescription(e.target.value)}

@@ -13,7 +13,7 @@ export function DefaultLayout({ children, header, hero }: AppShellProps) {
     <div className="min-h-screen">
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:absolute focus:z-[100] focus:top-2 focus:left-2 focus:px-4 focus:py-2 focus:bg-blue-600 focus:text-white focus:rounded-md"
+        className="sr-only focus:not-sr-only focus:absolute focus:z-[100] focus:top-2 focus:left-2 focus:px-4 focus:py-2 focus:bg-ink focus:text-white focus:rounded-md"
       >
         Gå til indhold
       </a>
@@ -26,8 +26,8 @@ export function DefaultLayout({ children, header, hero }: AppShellProps) {
           </>
         ) : header ? (
           <>
-            <div className="bg-white border-b border-gray-100 pt-20 shadow-sm">
-              <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pb-6">{header}</div>
+            <div className="bg-white pt-24 -mb-2">
+              <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">{header}</div>
             </div>
             <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">{children}</div>
           </>

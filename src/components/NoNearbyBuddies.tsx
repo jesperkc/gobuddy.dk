@@ -29,9 +29,9 @@ export function NoNearbyBuddies({ radiusKm, nearestKm }: NoNearbyBuddiesProps) {
   };
 
   return (
-    <section className="rounded-2xl bg-gray-50 p-5 sm:p-6">
-      <h2 className="text-base font-medium mb-1">Der er ingen med dine interesser inden for {radiusKm} km — endnu</h2>
-      <p className="text-sm text-gray-600 mb-4">
+    <section className="rounded-none bg-rice p-5 sm:p-6">
+      <h2 className="text-2xl mb-1 leading-tight">Der er ingen med dine interesser inden for {radiusKm} km — endnu</h2>
+      <p className="text-sm text-ink-muted mb-4">
         {nearestKm !== null
           ? `Den nærmeste er ${formatDistance(nearestKm)} væk. `
           : "Vi er stadig ved at vokse. "}

@@ -12,7 +12,7 @@ import { isFavouriteMatch, useMyFavourites } from "@/lib/favouriteTeams";
 /** Marks a concert, match or other big event, as opposed to something a buddy arranged. */
 export function OfficialBadge({ className }: { className?: string }) {
   return (
-    <span className={cn("inline-flex items-center gap-1 rounded-full bg-gray-900 px-2.5 py-1 text-xs font-medium text-white", className)}>
+    <span className={cn("inline-flex items-center gap-1 bg-white px-2.5 py-1.5 text-xs font-semibold text-ink ring-1 ring-ink/10", className)}>
       <Ticket className="h-3.5 w-3.5" aria-hidden="true" />
       Officiel begivenhed
     </span>
@@ -26,7 +26,7 @@ export function ExternalEventLink({ href, children }: { href: string; children: 
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      className="relative z-10 inline-flex items-center gap-1 py-1.5 text-sm font-medium text-blue-700 hover:underline"
+      className="relative z-10 inline-flex items-center gap-1 py-1.5 text-sm font-medium text-ink hover:underline"
     >
       {children}
       <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
@@ -48,7 +48,7 @@ export function OfficialEventCard({ event, distanceKm, index = 0 }: OfficialEven
   return (
     // The title link covers the whole card, so the external links can sit on top of it
     <article
-      className="card-reveal relative flex flex-col overflow-hidden rounded-2xl border border-gray-100 bg-white hover:shadow-lg hover:-translate-y-1 transition-all duration-200"
+      className="card-reveal group relative flex flex-col"
       style={{ animationDelay: `${index * 60}ms` }}
     >
       {(event.image_url || teams) && (
@@ -63,20 +63,20 @@ export function OfficialEventCard({ event, distanceKm, index = 0 }: OfficialEven
         </div>
       )}
 
-      <div className="p-5">
+      <div className={cn("pt-4", !event.image_url && !teams && "border-t border-ink")}>
         {!event.image_url && !teams && (
           <div className="mb-3 flex flex-wrap gap-2">
             <OfficialBadge />
             {myTeam && <MyTeamBadge />}
           </div>
         )}
-        <h3 className="text-lg font-semibold text-gray-900 mb-2">
+        <h3 className="text-2xl leading-tight text-ink mb-2">
           <Link to="/activities/$slug" params={{ slug: event.slug }} className="no-underline text-inherit after:absolute after:inset-0">
             {event.title}
           </Link>
         </h3>
 
-        <div className="flex flex-col gap-1.5 text-sm text-gray-500 mb-3">
+        <div className="flex flex-col gap-1.5 text-sm text-ink-muted mb-3">
           {event.competition && (
             <span className="flex items-center gap-1.5">
               <Trophy className="h-4 w-4 shrink-0" />
@@ -90,7 +90,7 @@ export function OfficialEventCard({ event, distanceKm, index = 0 }: OfficialEven
           <span className="flex items-center gap-1.5">
             <MapPin className="h-4 w-4 shrink-0" />
             {event.venue_name === VENUE_TBD ? event.place_name : event.venue_name}
-            {hasPosition(event) && distanceKm != null && <span className="text-gray-400">· {formatDistance(distanceKm)}</span>}
+            {hasPosition(event) && distanceKm != null && <span className="text-ink-muted">· {formatDistance(distanceKm)}</span>}
           </span>
           <span className="flex items-center gap-1.5">
             <Users className="h-4 w-4 shrink-0" />
@@ -98,7 +98,7 @@ export function OfficialEventCard({ event, distanceKm, index = 0 }: OfficialEven
           </span>
         </div>
 
-        {event.description && <p className="text-sm text-gray-700 line-clamp-3 mb-3">{event.description}</p>}
+        {event.description && <p className="text-sm text-ink line-clamp-3 mb-3">{event.description}</p>}
 
         {event.event_interests.length > 0 && (
           <div className="flex flex-wrap gap-1.5">

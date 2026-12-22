@@ -31,7 +31,7 @@ function EventPageHarness({ initial = null, startAs = "invitee" }: { initial?: T
         </button>
       </div>
 
-      <h1 className="text-2xl font-bold">Løb med Jesper</h1>
+      <h1 className="text-5xl leading-none">Løb med Jesper</h1>
       <div className="flex flex-col gap-1.5 text-sm text-gray-500">
         <span className="flex items-center gap-1.5">
           <Calendar className="h-4 w-4" />

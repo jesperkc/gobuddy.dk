@@ -47,8 +47,8 @@ export function InterestFamilyGroup<T extends Item>({
     return { topLevel, childrenOf };
   }, [interests]);
 
-  const linkTone = { blue: "text-blue-700 hover:text-blue-900", red: "text-red-500 hover:text-red-700", ink: "su-expander" }[tone];
-  const childBorder = { blue: "border-blue-200", red: "border-red-200", ink: "su-children" }[tone];
+  const linkTone = { blue: "text-ink hover:text-ink", red: "text-chestnut hover:text-chestnut", ink: "su-expander" }[tone];
+  const childBorder = { blue: "border-rule", red: "border-chestnut/40", ink: "su-children" }[tone];
 
   return (
     <>
@@ -75,7 +75,7 @@ export function InterestFamilyGroup<T extends Item>({
         );
         const hint =
           !open && picked.length > 0 ? (
-            <span className="text-xs text-gray-500 truncate max-w-full px-1">{picked.map((c) => c.interest_da).join(", ")}</span>
+            <span className="text-xs text-ink-muted truncate max-w-full px-1">{picked.map((c) => c.interest_da).join(", ")}</span>
           ) : null;
 
         return (

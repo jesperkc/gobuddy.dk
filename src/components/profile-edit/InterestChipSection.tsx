@@ -62,7 +62,7 @@ export function InterestChipSection({
   return (
     <div className="space-y-4">
       {picked.length === 0 ? (
-        <p className="text-sm text-gray-600">{emptyText}</p>
+        <p className="text-sm text-ink-muted">{emptyText}</p>
       ) : (
         <ul className="flex flex-wrap gap-2" aria-label="Valgt">
           {picked.map((interest) => {
@@ -72,14 +72,14 @@ export function InterestChipSection({
                 <button
                   type="button"
                   onClick={() => setEditingId(interest.interest_id)}
-                  className="inline-flex items-center gap-1.5 min-h-10 rounded-full bg-green-100 px-3.5 py-2 text-sm font-semibold text-green-900 hover:bg-green-200 focus-visible:outline-2 focus-visible:outline-blue-500"
+                  className="inline-flex items-center gap-1.5 min-h-10 rounded-full bg-shelduck px-3.5 py-2 text-sm font-semibold text-rifle hover:bg-shelduck focus-visible:outline-2 focus-visible:outline-ink"
                   aria-label={`${interest.interest_da}: ${description ? "ret beskrivelse" : "tilføj beskrivelse"}`}
                 >
                   {interest.interest_da}
                   {description ? (
-                    <Pencil className="h-3.5 w-3.5 text-blue-700" aria-hidden="true" />
+                    <Pencil className="h-3.5 w-3.5 text-ink" aria-hidden="true" />
                   ) : (
-                    <span className="text-xs font-medium text-blue-700" aria-hidden="true">
+                    <span className="text-xs font-medium text-ink" aria-hidden="true">
                       + tekst
                     </span>
                   )}
@@ -125,7 +125,7 @@ export function InterestChipSection({
       )}
 
       <Sheet open={!!editing} onOpenChange={(open) => !open && setEditingId(null)}>
-        <SheetContent side="bottom" className="rounded-t-2xl sm:max-w-lg sm:mx-auto pb-8">
+        <SheetContent side="bottom" className="rounded-t-none sm:max-w-lg sm:mx-auto pb-8">
           {editing && (
             <div className="space-y-4">
               <SheetHeader className="text-left">
@@ -133,7 +133,7 @@ export function InterestChipSection({
                 <SheetDescription>Andre kan se teksten på din profil.</SheetDescription>
               </SheetHeader>
               <div>
-                <Label htmlFor="interest-description" className="block text-sm font-medium text-gray-700 mb-2">
+                <Label htmlFor="interest-description" className="block text-sm font-medium text-ink mb-2">
                   Hvor, hvordan og hvor ofte?
                 </Label>
                 <Textarea
@@ -144,7 +144,7 @@ export function InterestChipSection({
                   maxLength={INTEREST_DESCRIPTION_MAX}
                   className="resize-none text-base"
                 />
-                <div className="mt-1 text-right text-xs text-gray-500 tabular-nums">
+                <div className="mt-1 text-right text-xs text-ink-muted tabular-nums">
                   {(selected[editing.interest_id] ?? "").length}/{INTEREST_DESCRIPTION_MAX}
                 </div>
               </div>
@@ -153,7 +153,7 @@ export function InterestChipSection({
                   type="button"
                   variant="outline"
                   size="lg"
-                  className="flex-1 px-4 text-red-700 border-red-200 hover:bg-red-50 hover:text-red-800"
+                  className="flex-1 px-4 text-chestnut border-chestnut/40 hover:bg-heath hover:text-chestnut"
                   onClick={() => {
                     removeInterest(editing.interest_id);
                     setEditingId(null);

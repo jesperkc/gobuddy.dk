@@ -83,7 +83,7 @@ function Login() {
           </div>
 
           <div className="text-right">
-            <Link to="/forgot-password" className="text-sm text-blue-700 hover:text-blue-900">
+            <Link to="/forgot-password" className="text-sm text-ink hover:text-ink">
               Glemt adgangskode?
             </Link>
           </div>
@@ -102,9 +102,9 @@ function Login() {
             )}
           </Button>
         </Form>
-        <p className="mt-6 text-center text-gray-600">
+        <p className="mt-6 text-center text-ink-muted">
           Har du ikke en konto?{" "}
-          <Link to="/" className="text-blue-700 hover:text-blue-900 font-medium">
+          <Link to="/" className="text-ink hover:text-ink font-medium">
             Opret en konto her
           </Link>
         </p>

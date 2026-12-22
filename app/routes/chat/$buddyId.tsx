@@ -186,12 +186,12 @@ function ChatPage({ user }: AuthedProps) {
     <DefaultLayout
       header={
         <div className="flex items-center gap-3">
-          <Link to="/chat" className="text-gray-500 hover:text-gray-800">
+          <Link to="/chat" className="text-ink-muted hover:text-ink">
             <ArrowLeft className="w-5 h-5" />
           </Link>
           <Link to="/buddy/$slug" params={{ slug: buddySlug || buddyId }} className="flex items-center gap-3 no-underline text-inherit">
             <Avatar className="h-9 w-9">
-              <AvatarFallback className="bg-blue-100 text-blue-700 text-sm">{buddyInitials}</AvatarFallback>
+              <AvatarFallback className=" text-sm">{buddyInitials}</AvatarFallback>
             </Avatar>
             <p className="font-medium leading-tight">{buddyName || "Anonym"}</p>
           </Link>
@@ -206,14 +206,14 @@ function ChatPage({ user }: AuthedProps) {
             <div className="space-y-3 animate-pulse">
               {[1, 2, 3].map((i) => (
                 <div key={i} className={`flex ${i % 2 === 0 ? "justify-end" : ""}`}>
-                  <div className={`h-10 rounded-2xl ${i % 2 === 0 ? "bg-blue-100 w-40" : "bg-gray-100 w-48"}`} />
+                  <div className={`h-10 rounded-none ${i % 2 === 0 ? "bg-heath w-40" : "bg-fog w-48"}`} />
                 </div>
               ))}
             </div>
           )}
 
           {!loading && messages.length === 0 && (
-            <div className="text-center text-gray-400 text-sm py-12">Skriv den første besked for at starte samtalen! 👋</div>
+            <div className="text-center text-ink-muted text-sm py-12">Skriv den første besked for at starte samtalen! 👋</div>
           )}
 
           {messages.map((msg, index) => {
@@ -232,19 +232,19 @@ function ChatPage({ user }: AuthedProps) {
               <EmojiMessage content={msg.content} count={emojiCount} isMe={isMe} time={time} size="lg" />
             ) : (
               <div
-                className={`min-w-0 px-4 py-2 rounded-2xl text-sm ${unsendable ? "" : "max-w-[75%]"} ${
-                  isMe ? "bg-blue-600 text-white rounded-br-md" : "bg-gray-100 text-gray-900 rounded-bl-md"
+                className={`min-w-0 px-4 py-2 rounded-none text-sm ${unsendable ? "" : "max-w-[75%]"} ${
+                  isMe ? "bg-ink text-white rounded-br-md" : "bg-fog text-ink rounded-bl-md"
                 }`}
               >
                 <p className="whitespace-pre-wrap break-words">{msg.content}</p>
-                <p className={`text-xs mt-1 ${isMe ? "text-blue-200" : "text-gray-400"}`}>{time}</p>
+                <p className={`text-xs mt-1 ${isMe ? "text-white/80" : "text-ink-muted"}`}>{time}</p>
               </div>
             );
 
             return (
               <div key={msg.id}>
                 {shouldShowDateSeparator(index) && (
-                  <div className="text-center text-xs text-gray-400 py-3">{formatDateSeparator(msg.created_at)}</div>
+                  <div className="text-center text-xs text-ink-muted py-3">{formatDateSeparator(msg.created_at)}</div>
                 )}
                 <div className={`flex ${isMe ? "justify-end" : "justify-start"} mb-1`}>
                   {unsendable ? (
@@ -272,7 +272,7 @@ function ChatPage({ user }: AuthedProps) {
             type="button"
             variant="ghost"
             size="icon"
-            className="h-10 w-10 shrink-0 text-blue-700 hover:bg-blue-50"
+            className="h-10 w-10 shrink-0 text-ink hover:bg-heath"
             title="Foreslå en tur"
             aria-label="Foreslå en tur"
             onClick={() => {

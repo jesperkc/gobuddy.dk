@@ -85,7 +85,7 @@ function InboxPage({ user }: AuthedProps) {
       header={
         <div>
           <PageTitle>Beskeder</PageTitle>
-          <p className="text-gray-500 mt-1">Dine samtaler med buddies</p>
+          <p className="text-ink-muted mt-1">Dine samtaler med buddies</p>
         </div>
       }
     >
@@ -94,12 +94,12 @@ function InboxPage({ user }: AuthedProps) {
         {loading && (
           <div className="space-y-3">
             {[1, 2, 3].map((i) => (
-              <div key={i} className="rounded-xl border p-4 animate-pulse">
+              <div key={i} className="rounded-none border p-4 animate-pulse">
                 <div className="flex items-center gap-3">
-                  <div className="h-10 w-10 rounded-full bg-gray-200" />
+                  <div className="h-10 w-10 rounded-full bg-fog" />
                   <div className="flex-1 space-y-2">
-                    <div className="h-4 bg-gray-200 rounded w-1/3" />
-                    <div className="h-3 bg-gray-100 rounded w-2/3" />
+                    <div className="h-4 bg-fog rounded w-1/3" />
+                    <div className="h-3 bg-fog rounded w-2/3" />
                   </div>
                 </div>
               </div>
@@ -108,11 +108,11 @@ function InboxPage({ user }: AuthedProps) {
         )}
 
         {!loading && threads.length === 0 && (
-          <div className="rounded-xl border border-dashed border-gray-300 p-8 text-center">
-            <MessageCircle className="w-10 h-10 text-gray-400 mx-auto mb-3" />
-            <h2 className="text-lg font-medium mb-1">Ingen beskeder endnu</h2>
-            <p className="text-gray-500 text-sm max-w-sm mx-auto">Find en buddy og foreslå et meetup for at starte en samtale!</p>
-            <Link to="/buddies" className="inline-flex items-center gap-1 text-blue-700 hover:text-blue-900 mt-4 text-sm font-medium">
+          <div className="rounded-none border border-dashed border-ink p-8 text-center">
+            <MessageCircle className="w-10 h-10 text-ink-muted mx-auto mb-3" />
+            <h2 className="text-2xl mb-1 leading-tight">Ingen beskeder endnu</h2>
+            <p className="text-ink-muted text-sm max-w-sm mx-auto">Find en buddy og foreslå et meetup for at starte en samtale!</p>
+            <Link to="/buddies" className="inline-flex items-center gap-1 text-ink hover:text-ink mt-4 text-sm font-medium">
               Find buddies
               <ArrowRight className="w-4 h-4" />
             </Link>
@@ -129,17 +129,17 @@ function InboxPage({ user }: AuthedProps) {
                   key={thread.buddy_id}
                   to="/chat/$buddyId"
                   params={{ buddyId: thread.buddy_id }}
-                  className="flex items-center gap-3 rounded-xl border p-4 hover:bg-gray-50 transition-colors no-underline text-inherit"
+                  className="flex items-center gap-3 rounded-none border p-4 hover:bg-rice transition-colors no-underline text-inherit"
                 >
                   <Avatar className="h-10 w-10">
-                    <AvatarFallback className="bg-blue-100 text-blue-700 text-sm">{initials}</AvatarFallback>
+                    <AvatarFallback className=" text-sm">{initials}</AvatarFallback>
                   </Avatar>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between">
                       <span className="font-medium">{thread.buddy_name || "Anonym"}</span>
-                      <span className="text-xs text-gray-400">{formatTime(thread.last_message.created_at)}</span>
+                      <span className="text-xs text-ink-muted">{formatTime(thread.last_message.created_at)}</span>
                     </div>
-                    <p className="text-sm text-gray-500 truncate mt-0.5">
+                    <p className="text-sm text-ink-muted truncate mt-0.5">
                       {thread.last_message.unsent_at
                         ? unsentText(
                             isHighfiveContent(thread.last_message.content) ? "highfive" : "message",

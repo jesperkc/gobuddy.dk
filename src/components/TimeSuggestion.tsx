@@ -95,7 +95,7 @@ export function TimeSuggestionCard({ suggestion, viewer, onApprove, onDecline, o
   const when = formatSuggestionTime(suggestion.date, suggestion.time);
 
   const tone =
-    status === "approved" ? "bg-green-50 border-green-200 text-green-800" : status === "pending" ? "bg-blue-50 border-blue-200 text-blue-800" : "bg-gray-50 border-gray-200 text-gray-600";
+    status === "approved" ? "bg-shelduck border-shelduck text-rifle" : status === "pending" ? "bg-heath border-rule text-ink" : "bg-rice border-rule text-ink-muted";
 
   const heading = {
     pending: viewer === "creator" ? `${suggestedBy} foreslår et andet tidspunkt` : "Du har foreslået et andet tidspunkt",
@@ -105,7 +105,7 @@ export function TimeSuggestionCard({ suggestion, viewer, onApprove, onDecline, o
   }[status];
 
   return (
-    <div className={`rounded-lg border p-3 text-sm ${tone}`} role="region" aria-label="Forslag til nyt tidspunkt">
+    <div className={`rounded-none border p-3 text-sm ${tone}`} role="region" aria-label="Forslag til nyt tidspunkt">
       <p className="flex items-center gap-1.5 font-medium">
         <CalendarClock className="h-4 w-4" />
         {heading}

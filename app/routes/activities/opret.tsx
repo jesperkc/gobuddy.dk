@@ -111,15 +111,15 @@ function CreateEventPage({ user }: AuthedProps) {
     >
       <div className="space-y-6">
         {parent && (
-          <div className="rounded-2xl bg-gray-50 p-5">
-            <p className="text-gray-700">
-              I forbindelse med <span className="font-medium text-gray-900">{parent.title}</span>
+          <div className="rounded-none bg-rice p-5">
+            <p className="text-ink">
+              I forbindelse med <span className="font-medium text-ink">{parent.title}</span>
             </p>
-            <p className="text-sm text-gray-500">{hasPosition(parent) ? "Vi har udfyldt dag og sted. Ret dem, hvis I mødes et andet sted." : "Vi har udfyldt dagen. Vælg, hvor I mødes."}</p>
+            <p className="text-sm text-ink-muted">{hasPosition(parent) ? "Vi har udfyldt dag og sted. Ret dem, hvis I mødes et andet sted." : "Vi har udfyldt dagen. Vælg, hvor I mødes."}</p>
           </div>
         )}
         {parent === undefined ? (
-          <Skeleton className="h-96 rounded-2xl" />
+          <Skeleton className="h-96 rounded-none" />
         ) : (
           <EventForm
             onSubmit={handleSubmit}

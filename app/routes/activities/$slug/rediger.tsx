@@ -86,7 +86,7 @@ function EditEventPage({ user }: AuthedProps) {
         <div className="space-y-4">
           <Skeleton className="h-8 w-64" />
           <Skeleton className="h-4 w-48" />
-          <Skeleton className="h-64 rounded-2xl" />
+          <Skeleton className="h-64 rounded-none" />
         </div>
       </DefaultLayout>
     );
@@ -95,7 +95,7 @@ function EditEventPage({ user }: AuthedProps) {
   if (!event) {
     return (
       <DefaultLayout>
-        <div className="text-center text-gray-400">
+        <div className="text-center text-ink-muted">
           <p className="text-lg font-medium">Aktivitet ikke fundet</p>
         </div>
       </DefaultLayout>
@@ -106,7 +106,7 @@ function EditEventPage({ user }: AuthedProps) {
   if (user?.id !== event.creator_id || isOfficial(event)) {
     return (
       <DefaultLayout>
-        <div className="text-center text-gray-400">
+        <div className="text-center text-ink-muted">
           <p className="text-lg font-medium">Du kan kun redigere dine egne aktiviteter</p>
         </div>
       </DefaultLayout>

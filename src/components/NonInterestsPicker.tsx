@@ -62,7 +62,7 @@ export const NonInterestsPicker = ({
       if (visible.length === 0) return null;
       return (
         <div key={category}>
-          <h4 className="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-3">{category}</h4>
+          <h4 className="text-sm font-semibold text-ink-muted uppercase tracking-wider mb-3">{category}</h4>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
             <InterestFamilyGroup
               interests={visible}
@@ -91,10 +91,10 @@ export const NonInterestsPicker = ({
       {/* Selection counter */}
       {selectedNonInterests.size > 0 && (
         <div className="flex items-center gap-2 mb-4">
-          <span className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-red-100 text-red-700 text-sm font-semibold">
+          <span className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-heath text-chestnut text-sm font-semibold">
             {selectedNonInterests.size}
           </span>
-          <span className="text-sm text-gray-500">
+          <span className="text-sm text-ink-muted">
             {selectedNonInterests.size === 1 ? "ikke-interesse valgt" : "ikke-interesser valgt"}
           </span>
         </div>
@@ -108,7 +108,7 @@ export const NonInterestsPicker = ({
         <>
           <button
             onClick={() => setShowAll(!showAll)}
-            className="flex items-center gap-1.5 text-sm font-medium text-red-500 hover:text-red-700 mb-6 cursor-pointer"
+            className="flex items-center gap-1.5 text-sm font-medium text-chestnut hover:text-chestnut mb-6 cursor-pointer"
           >
             {showAll ? (
               <>
@@ -133,13 +133,13 @@ export const NonInterestsPicker = ({
             return (
               <span
                 key={interestId}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium bg-red-50 text-red-700 border border-red-200"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium bg-heath text-chestnut border border-chestnut/40"
               >
                 <Ban className="w-3.5 h-3.5" />
                 {interest.interest_da}
                 <button
                   onClick={() => toggleNonInterest(interestId)}
-                  className="ml-1 text-red-400 hover:text-red-600"
+                  className="ml-1 text-chestnut hover:text-chestnut"
                   aria-label={`Fjern ${interest.interest_da}`}
                 >
                   ×

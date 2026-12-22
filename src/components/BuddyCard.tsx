@@ -1,9 +1,8 @@
-import { MapPin, Users, Sparkles, Hand } from "lucide-react";
+import { MapPin, Users, Hand } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { formatDistance } from "@/lib/geo";
 import { InterestBadge } from "@/components/InterestBadge";
-import { InterestIcon } from "@/components/InterestIcon";
 
 export interface BuddyProfile {
   profile_id: string;
@@ -102,36 +101,38 @@ export function BuddyCard({ buddy, sharedInterestIds, relatedInterests = [], dis
     <Link
       to="/buddy/$slug"
       params={{ slug: buddy.slug }}
-      className="card-reveal flex flex-col items-center rounded-2xl border border-gray-100 bg-white p-5 hover:shadow-lg hover:-translate-y-1 transition-all duration-200 no-underline text-inherit"
+      className="card-reveal group flex flex-col border-t border-ink pt-4 no-underline text-inherit"
       style={{ animationDelay: `${index * 60}ms` }}
     >
+      <div className="flex items-center gap-3">
       {/* Avatar */}
-      <div className="relative mb-3">
-        <Avatar className="h-16 w-16 text-xl">
+      <div className="relative shrink-0">
+        <Avatar className="h-14 w-14 text-base">
           {buddy.avatar_url && (
             <AvatarImage src={buddy.avatar_url} alt={buddy.first_name || ""} />
           )}
-          <AvatarFallback className="bg-blue-100 text-blue-700">
+          <AvatarFallback className="">
             {initials}
           </AvatarFallback>
         </Avatar>
         {hi5Sent && (
-          <div className="absolute -top-1 -right-1 h-5 w-5 rounded-full bg-green-100 text-green-600 flex items-center justify-center ring-2 ring-white">
+          <div className="absolute -top-1 -right-1 h-5 w-5 rounded-full bg-shelduck text-rifle flex items-center justify-center ring-2 ring-white">
             <Hand className="w-3 h-3 -rotate-12" />
           </div>
         )}
       </div>
 
+      <div className="min-w-0">
       {/* Name + age */}
-      <h3 className="font-semibold text-base leading-tight text-center">
+      <h3 className="text-xl leading-tight group-hover:underline underline-offset-4">
         {buddy.first_name || "Anonym"}
         {buddy.age && (
-          <span className="text-gray-500 text-sm font-normal ml-1">{buddy.age}</span>
+          <span className="text-ink-muted text-sm font-normal ml-1">{buddy.age}</span>
         )}
       </h3>
 
       {/* Location + distance */}
-      <div className="flex items-center gap-2 mt-1 text-xs text-gray-500">
+      <div className="flex items-center gap-2 mt-1 text-xs text-ink-muted">
         {buddy.city && (
           <span className="flex items-center gap-1">
             <MapPin className="w-3 h-3" />
@@ -142,18 +143,20 @@ export function BuddyCard({ buddy, sharedInterestIds, relatedInterests = [], dis
           <span>{formatDistance(distanceKm)}</span>
         )}
       </div>
+      </div>
+      </div>
 
       {/* Shared interests */}
       {(sharedCount > 0 || relatedCount > 0) && (
-        <div className="mt-3 w-full">
-          <p className="text-xs text-gray-500 mb-1.5 flex items-center justify-center gap-1">
+        <div className="mt-3">
+          <p className="text-xs text-ink-muted mb-1.5 flex items-center gap-1">
             <Users className="w-3 h-3" />
             {sharedCount} fælles
             {relatedCount > 0 && (
               <span className="ml-1">· {relatedCount} relaterede</span>
             )}
           </p>
-          <div className="flex flex-wrap justify-center gap-1.5">
+          <div className="flex flex-wrap gap-1.5">
             {sharedInterests.map((interest) => (
               <InterestBadge
                 key={interest.interest_id}
@@ -163,22 +166,10 @@ export function BuddyCard({ buddy, sharedInterestIds, relatedInterests = [], dis
               />
             ))}
             {relatedInterests.map((interest) => (
-              <span
-                key={interest.interest_id}
-                className="inline-flex items-center gap-1 px-2 py-0.5 bg-violet-50 text-violet-700 rounded-full text-xs font-medium ring-1 ring-violet-100"
-              >
-                <Sparkles className="w-3 h-3" />
-                {interest.interest_da}
-              </span>
+              <InterestBadge key={interest.interest_id} name={interest.interest_da} icon={interest.icon} variant="related" />
             ))}
             {otherInterests.map((interest) => (
-              <span
-                key={interest.interest_id}
-                className="inline-flex items-center gap-1 px-2 py-0.5 bg-gray-50 text-gray-600 rounded-full text-xs font-medium ring-1 ring-gray-100"
-              >
-                <InterestIcon icon={interest.icon} size={14} />
-                {interest.interest_da}
-              </span>
+              <InterestBadge key={interest.interest_id} name={interest.interest_da} icon={interest.icon} />
             ))}
           </div>
         </div>

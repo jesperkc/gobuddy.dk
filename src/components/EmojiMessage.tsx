@@ -24,7 +24,7 @@ export function EmojiMessage({
   return (
     <div className={`message-fade-in flex min-w-0 flex-col ${isMe ? "items-end" : "items-start"}`}>
       <p className={`${count <= 3 ? s.few : s.many} break-words leading-tight ${isMe ? "text-right" : ""}`}>{content.trim()}</p>
-      <p className={`${s.time} mt-1 text-gray-400`}>{time}</p>
+      <p className={`${s.time} mt-1 text-ink-muted`}>{time}</p>
     </div>
   );
 }

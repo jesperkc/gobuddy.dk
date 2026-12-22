@@ -25,10 +25,10 @@ export function LocationTabPanel({
 }: LocationTabPanelProps) {
   return (
     <div>
-      <h2 className="text-2xl font-bold mb-6">Placering</h2>
+      <h2 className="text-3xl mb-6 leading-tight">Placering</h2>
 
       {adminMode && (
-        <p className="text-gray-600 mb-4">
+        <p className="text-ink-muted mb-4">
           {address.city
             ? `Valgt: ${[address.postcode, address.city].filter(Boolean).join(" ")}${address.country ? `, ${address.country}` : ""}`
             : "Brugeren har ingen placering endnu."}

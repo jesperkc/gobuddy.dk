@@ -25,10 +25,10 @@ export function StaticPinMap({ lat, lng }: { lat: number; lng: number }) {
   }, [lat, lng]);
 
   return (
-    <div className="relative w-full overflow-hidden bg-gray-100" style={{ height: SNAPSHOT_HEIGHT }} aria-hidden>
+    <div className="relative w-full overflow-hidden bg-fog" style={{ height: SNAPSHOT_HEIGHT }} aria-hidden>
       {src && <img src={src} alt="" className="absolute inset-0 h-full w-full object-cover" draggable={false} />}
-      <img src="/location-icon.svg" alt="" className="absolute left-1/2 top-1/2 w-12 h-12 -translate-x-1/2 -translate-y-1/2" />
-      <span className="absolute bottom-0 right-0 bg-white/70 px-1 text-[9px] leading-tight text-gray-600">© OpenStreetMap</span>
+      <img src="/location-icon.svg" alt="" className="absolute left-1/2 top-1/2 w-12 h-12 -translate-x-1/2/2" />
+      <span className="absolute bottom-0 right-0 bg-white/70 px-1 text-[9px] leading-tight text-ink-muted">© OpenStreetMap</span>
     </div>
   );
 }

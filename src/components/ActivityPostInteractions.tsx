@@ -41,9 +41,9 @@ export function ActivityPostInteractions({ post }: Props) {
   };
 
   return (
-    <div className="mt-4 pt-3 border-t border-gray-100">
+    <div className="mt-4 pt-3 border-t border-rule">
       {/* Action bar */}
-      <div className="flex items-center gap-4 text-xs text-gray-500 mb-3">
+      <div className="flex items-center gap-4 text-xs text-ink-muted mb-3">
         <button
           type="button"
           onClick={() => toggleLike(post.id)}
@@ -51,10 +51,10 @@ export function ActivityPostInteractions({ post }: Props) {
           aria-pressed={liked}
           aria-label={liked ? "Fjern highfive" : "Giv highfive"}
           className={`group inline-flex items-center gap-1.5 transition-colors ${
-            liked ? "text-green-600" : "hover:text-gray-700"
+            liked ? "text-rifle" : "hover:text-ink"
           } disabled:opacity-50 disabled:cursor-not-allowed`}
         >
-          <Hand className={`h-4 w-4 transition-transform group-hover:scale-110 ${liked ? "fill-green-100" : ""}`} />
+          <Hand className={`h-4 w-4 transition-transform group-hover:scale-110 ${liked ? "fill-shelduck" : ""}`} />
           <span className="font-medium tabular-nums">{likeCount}</span>
           <span className="hidden sm:inline">{likeCount === 1 ? "Highfive" : "Highfives"}</span>
         </button>
@@ -75,7 +75,7 @@ export function ActivityPostInteractions({ post }: Props) {
                 <Link to="/buddy/$slug" params={{ slug: c.profile.slug }} className="no-underline shrink-0">
                   <Avatar className="h-7 w-7 text-[10px]">
                     {c.profile.avatar_url && <AvatarImage src={c.profile.avatar_url} alt={c.profile.first_name || ""} />}
-                    <AvatarFallback className="bg-blue-100 text-blue-700">
+                    <AvatarFallback className="">
                       {c.profile.first_name?.slice(0, 2).toUpperCase() || "?"}
                     </AvatarFallback>
                   </Avatar>
@@ -83,25 +83,25 @@ export function ActivityPostInteractions({ post }: Props) {
               )}
 
               <div className="flex-1 min-w-0">
-                <div className="rounded-2xl bg-gray-50 px-3 py-2">
+                <div className="rounded-none bg-rice px-3 py-2">
                   {c.profile && (
                     <Link
                       to="/buddy/$slug"
                       params={{ slug: c.profile.slug }}
-                      className="text-xs font-medium text-gray-900 hover:text-blue-900 no-underline"
+                      className="text-xs font-medium text-ink hover:text-ink no-underline"
                     >
                       {c.profile.first_name || "Ukendt"}
                     </Link>
                   )}
-                  <p className="text-sm text-gray-800 whitespace-pre-wrap break-words">{c.body}</p>
+                  <p className="text-sm text-ink whitespace-pre-wrap break-words">{c.body}</p>
                 </div>
                 <div className="flex items-center gap-3 mt-1 px-3">
-                  <span className="text-[10px] text-gray-400">{timeAgo(c.created_at)}</span>
+                  <span className="text-[10px] text-ink-muted">{timeAgo(c.created_at)}</span>
                   {canDeleteComment(c.profile_id) && (
                     <button
                       type="button"
                       onClick={() => deleteComment(post.id, c.id)}
-                      className="text-[10px] text-gray-400 hover:text-red-500 inline-flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity"
+                      className="text-[10px] text-ink-muted hover:text-chestnut inline-flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity"
                       aria-label="Slet kommentar"
                     >
                       <Trash2 className="h-3 w-3" />
@@ -124,13 +124,13 @@ export function ActivityPostInteractions({ post }: Props) {
             onChange={(e) => setDraft(e.target.value)}
             placeholder="Skriv en kommentar..."
             maxLength={2000}
-            className="flex-1 rounded-full bg-gray-50 border border-gray-100 px-4 py-2 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-200 focus:border-blue-300 transition"
+            className="flex-1 rounded-full bg-rice border border-rule px-4 py-2 text-sm text-ink placeholder:text-ink-muted focus:outline-none focus:ring-2 focus:ring-rule focus:border-rule transition"
           />
           <button
             type="submit"
             disabled={!draft.trim() || submitting}
             aria-label="Send kommentar"
-            className="inline-flex items-center justify-center h-9 w-9 rounded-full bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+            className="inline-flex items-center justify-center h-9 w-9 rounded-full bg-ink text-white hover:opacity-85 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
           >
             <Send className="h-4 w-4" />
           </button>

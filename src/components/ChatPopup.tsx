@@ -225,10 +225,10 @@ export function ChatPopup() {
       <div className="fixed bottom-0 right-4 z-50 w-80 sm:w-96 animate-in slide-in-from-bottom-2 duration-200">
         <button
           onClick={() => setMinimized(false)}
-          className="w-full flex items-center gap-3 px-4 py-3 bg-blue-600 text-white rounded-t-xl shadow-lg hover:bg-blue-800 transition-colors cursor-pointer"
+          className="w-full flex items-center gap-3 px-4 py-3 bg-ink text-white rounded-t-none shadow-lg hover:opacity-85 transition-colors cursor-pointer"
         >
           <Avatar className="h-7 w-7">
-            <AvatarFallback className="bg-blue-400 text-white text-xs">{buddyInitials}</AvatarFallback>
+            <AvatarFallback className="bg-ink text-white text-xs">{buddyInitials}</AvatarFallback>
           </Avatar>
           <span className="font-medium text-sm flex-1 text-left truncate">{buddyName || "Anonym"}</span>
           <X
@@ -245,9 +245,9 @@ export function ChatPopup() {
   }
 
   return (
-    <div className="fixed bottom-0 right-4 z-50 w-80 sm:w-96 flex flex-col bg-white rounded-t-xl shadow-2xl border border-gray-200 animate-in slide-in-from-bottom-4 duration-300">
+    <div className="fixed bottom-0 right-4 z-50 w-80 sm:w-96 flex flex-col bg-white rounded-t-none shadow-2xl border border-rule animate-in slide-in-from-bottom-4 duration-300">
       {/* Header */}
-      <div className="flex items-center gap-2 px-4 py-3 bg-blue-600 rounded-t-xl shrink-0">
+      <div className="flex items-center gap-2 px-4 py-3 bg-ink rounded-t-none shrink-0">
         {buddySlug ? (
           <Link
             to="/buddy/$slug"
@@ -256,14 +256,14 @@ export function ChatPopup() {
             onClick={closeChat}
           >
             <Avatar className="h-7 w-7">
-              <AvatarFallback className="bg-blue-400 text-white text-xs">{buddyInitials}</AvatarFallback>
+              <AvatarFallback className="bg-ink text-white text-xs">{buddyInitials}</AvatarFallback>
             </Avatar>
             <span className="font-medium text-sm text-white truncate">{buddyName || "Anonym"}</span>
           </Link>
         ) : (
           <div className="flex items-center gap-2 flex-1 min-w-0">
             <Avatar className="h-7 w-7">
-              <AvatarFallback className="bg-blue-400 text-white text-xs">{buddyInitials}</AvatarFallback>
+              <AvatarFallback className="bg-ink text-white text-xs">{buddyInitials}</AvatarFallback>
             </Avatar>
             <span className="font-medium text-sm text-white truncate">{buddyName || "Anonym"}</span>
           </div>
@@ -307,14 +307,14 @@ export function ChatPopup() {
           <div className="space-y-3 animate-pulse mt-auto">
             {[1, 2, 3].map((i) => (
               <div key={i} className={`flex ${i % 2 === 0 ? "justify-end" : ""}`}>
-                <div className={`h-8 rounded-2xl ${i % 2 === 0 ? "bg-blue-100 w-32" : "bg-gray-100 w-40"}`} />
+                <div className={`h-8 rounded-none ${i % 2 === 0 ? "bg-heath w-32" : "bg-fog w-40"}`} />
               </div>
             ))}
           </div>
         )}
 
         {!loading && messages.length === 0 && (
-          <div className="text-center text-gray-400 text-xs py-8 my-auto">Skriv den første besked! 👋</div>
+          <div className="text-center text-ink-muted text-xs py-8 my-auto">Skriv den første besked! 👋</div>
         )}
 
         {messages.map((msg, index) => {
@@ -333,19 +333,19 @@ export function ChatPopup() {
             <EmojiMessage content={msg.content} count={emojiCount} isMe={isMe} time={time} />
           ) : (
             <div
-              className={`message-fade-in min-w-0 px-3 py-1.5 rounded-2xl ${unsendable ? "" : "max-w-[80%]"} ${
-                isMe ? "bg-blue-600 text-white rounded-br-md" : "bg-gray-100 text-gray-900 rounded-bl-md"
+              className={`message-fade-in min-w-0 px-3 py-1.5 rounded-none ${unsendable ? "" : "max-w-[80%]"} ${
+                isMe ? "bg-ink text-white rounded-br-md" : "bg-fog text-ink rounded-bl-md"
               }`}
             >
               <p className="whitespace-pre-wrap break-words text-base">{msg.content}</p>
-              <p className={`text-[10px] mt-0.5 ${isMe ? "text-blue-200" : "text-gray-400"}`}>{time}</p>
+              <p className={`text-[10px] mt-0.5 ${isMe ? "text-white/80" : "text-ink-muted"}`}>{time}</p>
             </div>
           );
 
           return (
             <div key={msg.id}>
               {shouldShowDateSeparator(index) && (
-                <div className="text-center text-xs text-gray-400 py-2">{formatDateSeparator(msg.created_at)}</div>
+                <div className="text-center text-xs text-ink-muted py-2">{formatDateSeparator(msg.created_at)}</div>
               )}
               <div className={`flex ${isMe ? "justify-end" : "justify-start"} mb-1`}>
                 {unsendable ? (
@@ -368,12 +368,12 @@ export function ChatPopup() {
       </div>
 
       {/* Input */}
-      <form onSubmit={handleSend} className="flex items-center gap-2 px-3 py-2.5 border-t bg-gray-50 rounded-b-none">
+      <form onSubmit={handleSend} className="flex items-center gap-2 px-3 py-2.5 border-t bg-rice rounded-b-none">
         <Button
           type="button"
           variant="ghost"
           size="icon"
-          className="h-9 w-9 shrink-0 text-blue-700 hover:bg-blue-50"
+          className="h-9 w-9 shrink-0 text-ink hover:bg-heath"
           title="Foreslå en tur"
           aria-label="Foreslå en tur"
           onClick={() => {

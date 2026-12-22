@@ -107,7 +107,7 @@ function Interests() {
         </>
       }
     >
-      <h1 className="su-title">Hvad dyrker du?</h1>
+      <h1 className="su-title leading-none">Hvad dyrker du?</h1>
       <p className="su-muted">Vælg det, du gerne vil have nogen med til.</p>
       <div className="su-chips">
         <InterestFamilyGroup

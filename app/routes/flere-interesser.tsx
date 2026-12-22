@@ -110,7 +110,7 @@ function MoreInterests({ user, profile }: AuthedProps) {
         </>
       }
     >
-      <h1 className="su-title mt-3">{startCount === 0 ? "Hvad dyrker du?" : "Andre interesser?"}</h1>
+      <h1 className="su-title mt-3 leading-none">{startCount === 0 ? "Hvad dyrker du?" : "Andre interesser?"}</h1>
       <InterestsPicker
         selectedInterestsWithDescriptions={selected}
         toggleInterest={toggleInterest}

@@ -53,9 +53,9 @@ export function BioPrompt() {
   }, [user, generate]);
 
   return (
-    <section className="card-reveal rounded-2xl border border-gray-100 bg-white p-5 sm:p-6 shadow-sm">
-      <h2 className="text-xl font-semibold tracking-tight text-gray-900 text-balance">Fortæl lidt om dig selv</h2>
-      <p className="text-sm text-gray-500 mt-1.5 mb-6">Et par linjer er nok. Det gør det nemmere for andre at sige hej.</p>
+    <section className="card-reveal rounded-none border border-rule bg-white p-5 sm:p-6">
+      <h2 className="text-3xl text-ink text-balance leading-tight">Fortæl lidt om dig selv</h2>
+      <p className="text-sm text-ink-muted mt-1.5 mb-6">Et par linjer er nok. Det gør det nemmere for andre at sige hej.</p>
       <BioForm
         id="bio-prompt"
         label="Om dig"
@@ -77,7 +77,7 @@ export function BioPrompt() {
             if (user) skipBio(user.id);
             track("bio_skipped");
           }}
-          className="w-full sm:w-auto rounded-full text-gray-600"
+          className="w-full sm:w-auto rounded-full text-ink-muted"
         >
           Spring over
         </Button>

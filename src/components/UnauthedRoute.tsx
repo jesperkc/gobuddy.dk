@@ -18,8 +18,8 @@ export const UnauthedRoute: React.FC<UnauthedRouteProps> = ({ children, redirect
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="flex flex-col items-center space-y-4">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
-          <p className="text-gray-600">Loading...</p>
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-ink"></div>
+          <p className="text-ink-muted">Loading...</p>
         </div>
       </div>
     );
@@ -30,8 +30,8 @@ export const UnauthedRoute: React.FC<UnauthedRouteProps> = ({ children, redirect
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="flex flex-col items-center space-y-4">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
-          <p className="text-gray-600">Checking authentication...</p>
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-ink"></div>
+          <p className="text-ink-muted">Checking authentication...</p>
         </div>
       </div>
     );

@@ -232,7 +232,7 @@ function HomePage({ user, profile }: AuthedProps) {
             {getGreeting()} {profile?.first_name}
           </PageTitle>
           {hasLocation && (
-            <p className="text-gray-500 mt-1 flex items-center gap-1">
+            <p className="text-ink-muted mt-1 flex items-center gap-1">
               <MapPin className="w-4 h-4" />
               {profile.city}
             </p>
@@ -283,15 +283,15 @@ function HomePage({ user, profile }: AuthedProps) {
 
         {/* Profile completion nudge: people reply to profiles with a photo and a few words */}
         {profile && openTasks.length > 0 && (
-          <section className="rounded-2xl bg-gray-50 p-5 sm:p-6">
+          <section className="rounded-none bg-rice p-5 sm:p-6">
             <div className="flex items-center justify-between gap-4 mb-1">
-              <h2 className="text-base font-medium">Gør din profil klar</h2>
-              <span className="text-xs text-gray-500">
+              <h2 className="text-2xl leading-tight">Gør din profil klar</h2>
+              <span className="text-xs text-ink-muted">
                 {profileTasks.length - openTasks.length} af {profileTasks.length}
               </span>
             </div>
             <div
-              className="h-1.5 rounded-full bg-gray-200 mb-3 overflow-hidden"
+              className="h-1.5 rounded-full bg-fog mb-3 overflow-hidden"
               role="progressbar"
               aria-valuemin={0}
               aria-valuemax={profileTasks.length}
@@ -299,11 +299,11 @@ function HomePage({ user, profile }: AuthedProps) {
               aria-label="Profil udfyldt"
             >
               <div
-                className="h-full rounded-full bg-green-500 transition-all"
+                className="h-full rounded-full bg-jungle transition-all"
                 style={{ width: `${((profileTasks.length - openTasks.length) / profileTasks.length) * 100}%` }}
               />
             </div>
-            <p className="text-sm text-gray-500 mb-4">Folk svarer oftere, når de kan se et billede og lidt om dig.</p>
+            <p className="text-sm text-ink-muted mb-4">Folk svarer oftere, når de kan se et billede og lidt om dig.</p>
             <div className="space-y-2">
               {openTasks.map((t) => (
                 <ProfileTask key={t.label} label={t.label} to={"to" in t ? t.to : "/profile-edit"} />
@@ -357,7 +357,7 @@ function HomePage({ user, profile }: AuthedProps) {
                 ))}
               </div>
             ) : (
-              <p className="text-sm text-gray-500">Ingen aktiviteter i dit feed endnu.</p>
+              <p className="text-sm text-ink-muted">Ingen aktiviteter i dit feed endnu.</p>
             )}
           </div>
         </div>
@@ -370,10 +370,10 @@ function ProfileTask({ label, to }: { label: string; to: string }) {
   return (
     <Link
       to={to}
-      className="flex items-center justify-between p-3 bg-white rounded-xl border border-gray-200 hover:border-gray-400 transition-colors"
+      className="flex items-center justify-between p-3 bg-white rounded-none border border-rule hover:border-ink transition-colors"
     >
       <span className="text-sm">{label}</span>
-      <ArrowRight className="w-4 h-4 text-gray-400" />
+      <ArrowRight className="w-4 h-4 text-ink-muted" />
     </Link>
   );
 }

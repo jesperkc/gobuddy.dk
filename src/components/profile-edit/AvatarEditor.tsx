@@ -204,14 +204,14 @@ export function AvatarEditor({
 
   return (
     <div>
-      <h2 className="text-2xl font-bold mb-4">Profilbillede</h2>
+      <h2 className="text-3xl mb-4 leading-tight">Profilbillede</h2>
       <div className="flex items-center gap-6">
         <div className="relative group">
           <Avatar className="h-24 w-24 text-3xl">
             {avatarUrl && (
               <AvatarImage src={avatarUrl} alt={profileName || ""} />
             )}
-            <AvatarFallback className="bg-blue-100 text-blue-700">
+            <AvatarFallback className="">
               {profileName?.slice(0, 2).toUpperCase() || "?"}
             </AvatarFallback>
           </Avatar>
@@ -251,7 +251,7 @@ export function AvatarEditor({
               Fjern billede
             </Button>
           )}
-          <p className="text-xs text-gray-400">Max 5 MB · JPG, PNG, WebP</p>
+          <p className="text-xs text-ink-muted">Max 5 MB · JPG, PNG, WebP</p>
         </div>
       </div>
 

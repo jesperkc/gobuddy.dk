@@ -147,11 +147,11 @@ export const LocationPicker = ({ coordinates, setAddress, setCoordinates, initia
 
   return (
     <div className="space-y-6">
-      <div className="h-[300px] w-full rounded-lg overflow-hidden shadow-md mb-6">
+      <div className="h-[300px] w-full rounded-none overflow-hidden mb-6">
         <Map coords={coordinates} onClick={adminMode ? handleMapClick : undefined} />
       </div>
 
-      {adminMode && <p className="text-sm text-gray-500 -mt-4">Søg efter en by, eller klik på kortet for at placere brugeren præcist.</p>}
+      {adminMode && <p className="text-sm text-ink-muted -mt-4">Søg efter en by, eller klik på kortet for at placere brugeren præcist.</p>}
 
       {!adminMode && (
         <>
@@ -173,7 +173,7 @@ export const LocationPicker = ({ coordinates, setAddress, setCoordinates, initia
         </>
       )}
 
-      {locationError && <div className="text-red-600 ">{locationError}</div>}
+      {locationError && <div className="text-chestnut ">{locationError}</div>}
 
       <div className="search-container relative">
         <div className="relative">
@@ -186,11 +186,11 @@ export const LocationPicker = ({ coordinates, setAddress, setCoordinates, initia
             autoComplete="off"
             icon={<Search />}
           />
-          {isSearching && <Loader2 className="absolute right-3 top-1/2 transform -translate-y-1/2 w-5 h-5 animate-spin text-gray-400" />}
+          {isSearching && <Loader2 className="absolute right-3 top-1/2 transform/2 w-5 h-5 animate-spin text-ink-muted" />}
         </div>
 
         {showSuggestions && searchResults.length > 0 && (
-          <div className="absolute z-10 w-full mt-1 bg-white rounded-lg shadow-lg border border-gray-200 max-h-60 overflow-auto">
+          <div className="absolute z-10 w-full mt-1 bg-white rounded-none border border-rule max-h-60 overflow-auto">
             {searchResults.map((result, index) => {
               const city = result.address.city || result.address.town || result.address.village;
               const location = `${city}, ${result.address.country}`;
@@ -199,10 +199,10 @@ export const LocationPicker = ({ coordinates, setAddress, setCoordinates, initia
                   key={index}
                   type="button"
                   onClick={() => handleLocationSelect(result)}
-                  className="w-full text-left px-4 py-2 hover:bg-gray-50 focus:bg-gray-50 focus:outline-hidden"
+                  className="w-full text-left px-4 py-2 hover:bg-rice focus:bg-rice focus:outline-hidden"
                 >
                   <div className="flex items-center gap-2">
-                    <MapPin size={16} className="text-gray-400" />
+                    <MapPin size={16} className="text-ink-muted" />
                     <span>{location}</span>
                   </div>
                 </button>
