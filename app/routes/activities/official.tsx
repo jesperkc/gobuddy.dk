@@ -36,7 +36,7 @@ function OfficialEventsPage(props: AuthedProps) {
       }
     >
       <div className="space-y-6">
-        {!error && official.length > 0 && <ActivityFilterChips label="Vis begivenheder" value={vis} onChange={setFilter} />}
+        {!error && official.length > 0 && <ActivityFilterChips variant="ink" label="Vis begivenheder" value={vis} onChange={setFilter} />}
         {loading && <ActivitiesSkeleton />}
         {error && <p className="text-red-600 text-sm">{error}</p>}
         {!loading && !error && official.length === 0 && (

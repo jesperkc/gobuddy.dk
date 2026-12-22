@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Toggle } from "@/components/ui/toggle";
 import { NEARBY_RADIUS_KM } from "@/lib/geo";
+import { cn } from "@/lib/utils";
 import type { Activities, ActivityFilter, MeetupGroup } from "@/lib/useActivities";
 import { type EventWithDetails, formatEventDate } from "@/store/events";
 
@@ -49,11 +50,14 @@ export function OfficialEventsSection({
     <div className="py-8 text-center text-gray-500">
       <p>{filter === "mine" ? "Du har ikke tilmeldt dig nogen officielle begivenheder endnu." : NO_OFFICIAL_FOR_ME}</p>
       <div className="mt-4 flex flex-wrap justify-center gap-2">
-        <Button variant="outline" onClick={() => onFilterChange("alle")}>
+        <Button
+          className="h-12 rounded-full bg-ink bg-none px-6 text-[15px] font-semibold text-white shadow-none hover:bg-ink hover:opacity-85"
+          onClick={() => onFilterChange("alle")}
+        >
           Vis alle ({official.length})
         </Button>
         {filter === undefined && missingPreferences && (
-          <Button asChild variant="ghost">
+          <Button asChild variant="link" className="h-12 text-[15px] font-semibold text-ink underline underline-offset-4">
             <Link to="/profile-edit" search={{ tab: "interests" }}>
               Tilføj interesser eller favorithold
             </Link>
@@ -137,20 +141,22 @@ export function ActivityFilterChips({
   value,
   onChange,
   label,
+  variant = "blue",
 }: {
   value: ActivityFilter;
   onChange: (v: ActivityFilter) => void;
   label: string;
+  variant?: "blue" | "ink";
 }) {
   return (
-    <div role="group" aria-label={label} className="flex flex-wrap gap-2">
+    <div role="group" aria-label={label} className={cn("flex flex-wrap", variant === "ink" ? "gap-1.5" : "gap-2")}>
       {FILTERS.map((f) => (
         <Toggle
           key={f.label}
-          variant="blue"
+          variant={variant}
           pressed={value === f.value}
           onPressedChange={() => onChange(f.value)}
-          className="rounded-full px-4 py-1.5 h-auto"
+          className={cn("rounded-full px-4 py-1.5 h-auto", variant === "ink" && "min-h-11 px-[18px]")}
         >
           {f.label}
         </Toggle>
