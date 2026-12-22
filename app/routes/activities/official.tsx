@@ -23,7 +23,7 @@ function OfficialEventsPage(props: AuthedProps) {
   const favourites = useMyFavourites();
   const missingPreferences =
     !props.profile?.user_interests?.some((i) => !i.is_non_interest) ||
-    (favourites.teams.length === 0 && favourites.countries.length === 0);
+    (favourites.teamIds.size === 0 && favourites.countries.size === 0);
 
   return (
     <DefaultLayout
