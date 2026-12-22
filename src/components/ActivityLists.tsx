@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ArrowLeft, Frown, Plus, Ticket } from "lucide-react";
 import { EventCard } from "@/components/EventCard";
@@ -7,16 +6,19 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Toggle } from "@/components/ui/toggle";
 import { NEARBY_RADIUS_KM } from "@/lib/geo";
-import type { Activities, MeetupGroup } from "@/lib/useActivities";
+import { cn } from "@/lib/utils";
+import type { Activities, ActivityFilter, MeetupGroup } from "@/lib/useActivities";
 import { type EventWithDetails, formatEventDate } from "@/store/events";
 
 /** How many of each kind the landing page shows. */
 const PREVIEW_MEETUPS = 4;
 const PREVIEW_OFFICIAL = 3;
 
+const NO_OFFICIAL_FOR_ME = `Der er ingen officielle begivenheder inden for ${NEARBY_RADIUS_KM} km, der passer til dine interesser, lige nu.`;
+
 function OfficialEventGrid({ events, getDistance }: { events: EventWithDetails[]; getDistance: Activities["getDistance"] }) {
   if (events.length === 0) {
-    return <p className="text-gray-500">Der er ingen officielle begivenheder inden for {NEARBY_RADIUS_KM} km, der passer til dine interesser, lige nu.</p>;
+    return <p className="text-gray-500">{NO_OFFICIAL_FOR_ME}</p>;
   }
   return (
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -27,20 +29,42 @@ function OfficialEventGrid({ events, getDistance }: { events: EventWithDetails[]
   );
 }
 
-/** Big official events: the ones for me, with a button to show all of them. */
-export function OfficialEventsSection({ activities: { official, myOfficial, getDistance } }: { activities: Activities }) {
-  const [showAll, setShowAll] = useState(false);
+/** Big official events: the ones for me, the ones I have joined, or all of them (issue 45). */
+export function OfficialEventsSection({
+  activities: { official, myOfficial, joinedOfficial, getDistance },
+  filter,
+  onFilterChange,
+  missingPreferences,
+}: {
+  activities: Activities;
+  filter: ActivityFilter;
+  onFilterChange: (v: ActivityFilter) => void;
+  /** No interests or no favourite teams yet, so "For dig" has less to go on. */
+  missingPreferences: boolean;
+}) {
+  const shown = filter === "mine" ? joinedOfficial : filter === "alle" ? official : myOfficial;
+
+  if (shown.length > 0) return <OfficialEventGrid events={shown} getDistance={getDistance} />;
 
   return (
-    <section>
-      <SectionHeader title={showAll ? "Alle officielle begivenheder" : "Officielle begivenheder for dig"} />
-      <OfficialEventGrid events={showAll ? official : myOfficial} getDistance={getDistance} />
-      {myOfficial.length < official.length && (
-        <Button variant="outline" className="mt-4" onClick={() => setShowAll((v) => !v)}>
-          {showAll ? "Vis kun dem for mig" : `Vis alle (${official.length})`}
+    <div className="py-8 text-center text-gray-500">
+      <p>{filter === "mine" ? "Du har ikke tilmeldt dig nogen officielle begivenheder endnu." : NO_OFFICIAL_FOR_ME}</p>
+      <div className="mt-4 flex flex-wrap justify-center gap-2">
+        <Button
+          className="h-12 rounded-full bg-ink bg-none px-6 text-[15px] font-semibold text-white shadow-none hover:bg-ink hover:opacity-85"
+          onClick={() => onFilterChange("alle")}
+        >
+          Vis alle ({official.length})
         </Button>
-      )}
-    </section>
+        {filter === undefined && missingPreferences && (
+          <Button asChild variant="link" className="h-12 text-[15px] font-semibold text-ink underline underline-offset-4">
+            <Link to="/profile-edit" search={{ tab: "interests" }}>
+              Tilføj interesser eller favorithold
+            </Link>
+          </Button>
+        )}
+      </div>
+    </div>
   );
 }
 
@@ -106,25 +130,33 @@ export function MeetupGroups({ activities, groups }: { activities: Activities; g
   );
 }
 
-export type MeetupFilter = "mine" | "alle" | undefined;
-
-const FILTERS: { value: MeetupFilter; label: string }[] = [
+const FILTERS: { value: ActivityFilter; label: string }[] = [
   { value: undefined, label: "For dig" },
   { value: "mine", label: "Mine" },
   { value: "alle", label: "Alle" },
 ];
 
 /** One tap between the ones for me, the ones I made or joined, and everything. */
-export function MeetupFilterChips({ value, onChange }: { value: MeetupFilter; onChange: (v: MeetupFilter) => void }) {
+export function ActivityFilterChips({
+  value,
+  onChange,
+  label,
+  variant = "blue",
+}: {
+  value: ActivityFilter;
+  onChange: (v: ActivityFilter) => void;
+  label: string;
+  variant?: "blue" | "ink";
+}) {
   return (
-    <div role="group" aria-label="Vis aktiviteter" className="flex flex-wrap gap-2">
+    <div role="group" aria-label={label} className={cn("flex flex-wrap", variant === "ink" ? "gap-1.5" : "gap-2")}>
       {FILTERS.map((f) => (
         <Toggle
           key={f.label}
-          variant="blue"
+          variant={variant}
           pressed={value === f.value}
           onPressedChange={() => onChange(f.value)}
-          className="rounded-full px-4 py-1.5 h-auto"
+          className={cn("rounded-full px-4 py-1.5 h-auto", variant === "ink" && "min-h-11 px-[18px]")}
         >
           {f.label}
         </Toggle>
