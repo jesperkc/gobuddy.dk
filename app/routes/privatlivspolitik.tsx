@@ -8,7 +8,7 @@ import { MIN_AGE } from "@/lib/age";
 const CONTROLLER_NAME = "Jesper Klitgaard";
 const CONTROLLER_ADDRESS = "Theodore Roosevelts Vej 1, 2450 København SV";
 const CONTACT_EMAIL = "hej@gobuddy.dk";
-const LAST_UPDATED = "11. december 2026";
+const LAST_UPDATED = "22. december 2026";
 
 const SECTIONS = [
   { id: "ansvarlig", title: "Hvem er ansvarlig" },
@@ -54,6 +54,11 @@ const DATA_ROWS: DataRow[] = [
     data: "Beskeder",
     purpose: "Levere dine beskeder til den, du skriver med.",
     basis: "Aftale",
+  },
+  {
+    data: "Hvilket partnerlink du kom fra (fx en klubs)",
+    purpose: "Se, hvilke samarbejder der giver nye brugere. Gemmes kun, hvis du opretter en profil via sådan et link.",
+    basis: "Legitim interesse (art. 6, stk. 1, litra f)",
   },
   {
     data: "Nyhedsbrev",

@@ -9,6 +9,7 @@ import { isBrowser, safeWindow } from "../../src/lib/ssr-utils";
 import { translateAuthError } from "../../src/lib/auth-errors";
 import { MAX_AGE, MIN_AGE } from "@/lib/age";
 import { track } from "@/lib/track";
+import { getReferral } from "@/lib/referral";
 import { useClientEffect } from "../../src/lib/ssr-utils";
 
 export interface SignupRequestData {
@@ -33,6 +34,8 @@ export interface SignupProfileData {
   latitude?: number;
   interests: string[];
   newsletter: boolean;
+  /** The partner link they came from (issue 48). */
+  ref?: string;
 }
 
 function Signup() {
@@ -64,6 +67,7 @@ function Signup() {
           latitude: coordinates?.lat,
           interests: interests.map((id) => ({ interest_id: id, description: "" })),
           newsletter,
+          ref: getReferral(),
         },
         emailRedirectTo:
           isBrowser && safeWindow?.location ? `${safeWindow.location.protocol}//${safeWindow.location.host}/complete` : "/complete", // fallback for SSR
@@ -107,7 +111,8 @@ function Signup() {
       if (signUpError) throw signUpError;
 
       if (data.user) {
-        track("signup_submitted");
+        const ref = getReferral();
+        track("signup_submitted", ref ? { ref } : undefined);
         reset();
         // With "Confirm email" off in Supabase a session is issued right away and
         // the user lands in the app (verification is requested later). With it on,
