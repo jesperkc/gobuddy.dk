@@ -29,6 +29,10 @@ import { GobuddyLogo } from "./GobuddyLogo";
 import { useAuth } from "@/contexts/AuthContext";
 import { isBrowser } from "@/lib/ssr-utils";
 import { useUserProfileStore } from "@/store/userProfile";
+import { useNotificationsStore } from "@/store/notifications";
+import { useNotificationsSync } from "@/lib/useNotificationsSync";
+import { CountBadge } from "./CountBadge";
+import { NotificationBell } from "./NotificationBell";
 
 // Initials for the avatar fallback, e.g. "Jesper Klitgaard" -> "JK"
 const getInitials = (name?: string) =>
@@ -109,6 +113,16 @@ export const Navbar = React.forwardRef<HTMLElement, NavbarProps>(
     const { logout, user, isAdmin } = useAuth();
     const { profile, loadProfile } = useUserProfileStore();
     const navigate = useNavigate();
+    useNotificationsSync(user?.id);
+    const unreadMessages = useNotificationsStore((s) => s.unreadMessages);
+    const badge = (href: string) =>
+      href === "/chat" &&
+      unreadMessages > 0 && (
+        <>
+          <CountBadge count={unreadMessages} />
+          <span className="sr-only">{unreadMessages} ulæste</span>
+        </>
+      );
 
     const handleLogout = async () => {
       setMobileOpen(false);
@@ -158,6 +172,7 @@ export const Navbar = React.forwardRef<HTMLElement, NavbarProps>(
                     >
                       {item.icon}
                       {item.label}
+                      {badge(item.href)}
                     </Link>
                   ))}
                 </nav>
@@ -189,6 +204,7 @@ export const Navbar = React.forwardRef<HTMLElement, NavbarProps>(
                     >
                       {item.icon}
                       {item.label}
+                      {badge(item.href)}
                     </Link>
                   </NavigationMenuLink>
                 </NavigationMenuItem>
@@ -198,6 +214,7 @@ export const Navbar = React.forwardRef<HTMLElement, NavbarProps>(
 
           {/* Right: user menu */}
           <div className="flex items-center gap-2">
+            {isBrowser && user && <NotificationBell />}
             {isBrowser && user ? (
               <UserMenu
                 userName={profile?.first_name}

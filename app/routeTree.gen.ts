@@ -22,6 +22,7 @@ import { Route as HomeRouteImport } from './routes/home'
 import { Route as InterestsRouteImport } from './routes/interests'
 import { Route as LocationRouteImport } from './routes/location'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as NotifikationerRouteImport } from './routes/notifikationer'
 import { Route as PrivatlivspolitikRouteImport } from './routes/privatlivspolitik'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as ProfileEditRouteImport } from './routes/profile-edit'
@@ -117,6 +118,11 @@ const LocationRoute = LocationRouteImport.update({
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NotifikationerRoute = NotifikationerRouteImport.update({
+  id: '/notifikationer',
+  path: '/notifikationer',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PrivatlivspolitikRoute = PrivatlivspolitikRouteImport.update({
@@ -291,6 +297,7 @@ export interface FileRoutesByFullPath {
   '/interests': typeof InterestsRoute
   '/location': typeof LocationRoute
   '/login': typeof LoginRoute
+  '/notifikationer': typeof NotifikationerRoute
   '/privatlivspolitik': typeof PrivatlivspolitikRoute
   '/profile': typeof ProfileRoute
   '/profile-edit': typeof ProfileEditRoute
@@ -336,6 +343,7 @@ export interface FileRoutesByTo {
   '/interests': typeof InterestsRoute
   '/location': typeof LocationRoute
   '/login': typeof LoginRoute
+  '/notifikationer': typeof NotifikationerRoute
   '/privatlivspolitik': typeof PrivatlivspolitikRoute
   '/profile': typeof ProfileRoute
   '/profile-edit': typeof ProfileEditRoute
@@ -383,6 +391,7 @@ export interface FileRoutesById {
   '/interests': typeof InterestsRoute
   '/location': typeof LocationRoute
   '/login': typeof LoginRoute
+  '/notifikationer': typeof NotifikationerRoute
   '/privatlivspolitik': typeof PrivatlivspolitikRoute
   '/profile': typeof ProfileRoute
   '/profile-edit': typeof ProfileEditRoute
@@ -431,6 +440,7 @@ export interface FileRouteTypes {
     | '/interests'
     | '/location'
     | '/login'
+    | '/notifikationer'
     | '/privatlivspolitik'
     | '/profile'
     | '/profile-edit'
@@ -476,6 +486,7 @@ export interface FileRouteTypes {
     | '/interests'
     | '/location'
     | '/login'
+    | '/notifikationer'
     | '/privatlivspolitik'
     | '/profile'
     | '/profile-edit'
@@ -522,6 +533,7 @@ export interface FileRouteTypes {
     | '/interests'
     | '/location'
     | '/login'
+    | '/notifikationer'
     | '/privatlivspolitik'
     | '/profile'
     | '/profile-edit'
@@ -569,6 +581,7 @@ export interface RootRouteChildren {
   InterestsRoute: typeof InterestsRoute
   LocationRoute: typeof LocationRoute
   LoginRoute: typeof LoginRoute
+  NotifikationerRoute: typeof NotifikationerRoute
   PrivatlivspolitikRoute: typeof PrivatlivspolitikRoute
   ProfileRoute: typeof ProfileRoute
   ProfileEditRoute: typeof ProfileEditRoute
@@ -680,6 +693,13 @@ declare module '@tanstack/react-router' {
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/notifikationer': {
+      id: '/notifikationer'
+      path: '/notifikationer'
+      fullPath: '/notifikationer'
+      preLoaderRoute: typeof NotifikationerRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/privatlivspolitik': {
@@ -952,6 +972,7 @@ const rootRouteChildren: RootRouteChildren = {
   InterestsRoute: InterestsRoute,
   LocationRoute: LocationRoute,
   LoginRoute: LoginRoute,
+  NotifikationerRoute: NotifikationerRoute,
   PrivatlivspolitikRoute: PrivatlivspolitikRoute,
   ProfileRoute: ProfileRoute,
   ProfileEditRoute: ProfileEditRoute,
