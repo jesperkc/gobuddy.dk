@@ -9,6 +9,8 @@ export default {
         height: "height",
       },
       fontFamily: {
+        instrument: ['"Instrument Serif"', "Georgia", "serif"],
+        oswald: ["Oswald", '"Arial Narrow"', "sans-serif"],
         baloo: ['"Baloo 2 Variable"', '"Baloo 2"', "system-ui", "sans-serif"],
         sans: ['"Inter Variable"', '"Inter"', "system-ui", "sans-serif"],
       },
@@ -18,6 +20,10 @@ export default {
         sm: "calc(var(--radius) - 4px)",
       },
       colors: {
+        // Component library (claude.ai/artifact/DjMFk8YhAsJbqWErbKuUvx)
+        ink: { DEFAULT: "#111313", muted: "#4a4e4e" },
+        rule: "#D9D3C7",
+        notify: "#D45735",
         background: "hsl(var(--background))",
         foreground: "hsl(var(--foreground))",
         card: {

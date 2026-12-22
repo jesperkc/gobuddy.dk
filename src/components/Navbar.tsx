@@ -31,7 +31,6 @@ import { isBrowser } from "@/lib/ssr-utils";
 import { useUserProfileStore } from "@/store/userProfile";
 import { useNotificationsStore } from "@/store/notifications";
 import { useNotificationsSync } from "@/lib/useNotificationsSync";
-import { CountBadge } from "./CountBadge";
 import { NotificationBell } from "./NotificationBell";
 
 // Initials for the avatar fallback, e.g. "Jesper Klitgaard" -> "JK"
@@ -115,14 +114,9 @@ export const Navbar = React.forwardRef<HTMLElement, NavbarProps>(
     const navigate = useNavigate();
     useNotificationsSync(user?.id);
     const unreadMessages = useNotificationsStore((s) => s.unreadMessages);
-    const badge = (href: string) =>
-      href === "/chat" &&
-      unreadMessages > 0 && (
-        <>
-          <CountBadge count={unreadMessages} />
-          <span className="sr-only">{unreadMessages} ulæste</span>
-        </>
-      );
+    // "Beskeder (3)": a plain count, the red badge is for the bell
+    const label = (item: NavbarNavItem) =>
+      item.href === "/chat" && unreadMessages > 0 ? `${item.label} (${unreadMessages})` : item.label;
 
     const handleLogout = async () => {
       setMobileOpen(false);
@@ -171,8 +165,7 @@ export const Navbar = React.forwardRef<HTMLElement, NavbarProps>(
                       className="flex items-center gap-3 rounded-md px-3 py-2 font-medium transition-colors hover:bg-accent hover:text-accent-foreground"
                     >
                       {item.icon}
-                      {item.label}
-                      {badge(item.href)}
+                      {label(item)}
                     </Link>
                   ))}
                 </nav>
@@ -203,8 +196,7 @@ export const Navbar = React.forwardRef<HTMLElement, NavbarProps>(
                       className={cn(navigationMenuTriggerStyle(), "gap-2 bg-transparent")}
                     >
                       {item.icon}
-                      {item.label}
-                      {badge(item.href)}
+                      {label(item)}
                     </Link>
                   </NavigationMenuLink>
                 </NavigationMenuItem>
