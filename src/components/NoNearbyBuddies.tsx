@@ -32,30 +32,30 @@ export function NoNearbyBuddies({ radiusKm, nearestKm }: NoNearbyBuddiesProps) {
   return (
     <section className="flex items-center justify-between gap-10 border-t-[1.5px] border-ink pt-6">
       <div>
-      <h2 className="max-w-xl text-4xl leading-none sm:text-5xl text-balance">Ingen med dine interesser inden for {radiusKm} km endnu</h2>
-      <p className="mt-4 mb-6 max-w-lg text-ink-muted">
-        {nearestKm !== null
-          ? `Den nærmeste er ${formatDistance(nearestKm)} væk. `
-          : "Vi er stadig ved at vokse. "}
-        Kender du nogen, der ville være med? Så er I allerede to.
-      </p>
-      <div className="flex flex-col sm:flex-row gap-3">
-        <Button variant="dark" onClick={handleInvite} size="lg">
-          <Share2 className="w-4 h-4" />
-          Inviter en ven
-        </Button>
-        <Button asChild variant="outline" size="lg">
-          <Link to="/activities">
-            <Calendar className="w-4 h-4" />
-            Se aktiviteter
-          </Link>
-        </Button>
-        {nearestKm !== null && (
-          <Button asChild variant="ghost" size="lg">
-            <Link to="/buddies">Se alle buddies</Link>
+        <h2 className="max-w-xl text-4xl leading-none sm:text-5xl text-balance">Der er ingen med dine interesser inden for {radiusKm} km endnu</h2>
+        <p className="mt-4 mb-6 max-w-lg text-ink-muted">
+          {nearestKm !== null
+            ? `Den nærmeste er ${formatDistance(nearestKm)} væk. `
+            : "Vi er stadig ved at vokse. "}
+          Kender du nogen, der ville være med? Så er I allerede to.
+        </p>
+        <div className="flex flex-col sm:flex-row gap-3">
+          <Button variant="dark" onClick={handleInvite} size="lg">
+            <Share2 className="w-4 h-4" />
+            Inviter en ven
           </Button>
-        )}
-      </div>
+          <Button asChild variant="outline" size="lg">
+            <Link to="/activities">
+              <Calendar className="w-4 h-4" />
+              Se aktiviteter
+            </Link>
+          </Button>
+          {nearestKm !== null && (
+            <Button asChild variant="ghost" size="lg">
+              <Link to="/buddies">Se alle buddies</Link>
+            </Button>
+          )}
+        </div>
       </div>
       <div aria-hidden="true" className="hidden shrink-0 items-center lg:flex">
         <img src={hikersImg} alt="" className="size-36 rounded-full object-cover" />
