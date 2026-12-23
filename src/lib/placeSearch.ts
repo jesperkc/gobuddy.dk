@@ -1,33 +1,34 @@
 /** Town search for signup and the profile, on OpenStreetMap's Nominatim. */
 
+export interface PlaceAddress {
+  suburb?: string;
+  quarter?: string;
+  city?: string;
+  town?: string;
+  village?: string;
+  hamlet?: string;
+  municipality?: string;
+  postcode?: string;
+  country: string;
+  country_code: string;
+}
+
 export interface SearchResult {
   lat: string;
   lon: string;
-  address: {
-    suburb?: string;
-    quarter?: string;
-    city?: string;
-    town?: string;
-    village?: string;
-    hamlet?: string;
-    municipality?: string;
-    postcode?: string;
-    country: string;
-    country_code: string;
-  };
+  address: PlaceAddress;
 }
 
-/** The most local name, so a search for "Valby" answers Valby and not København. */
-export function placeName({ address: a }: SearchResult): string {
-  return a.suburb || a.quarter || a.hamlet || a.village || a.town || a.city || "";
-}
-
-/** Adds the larger town, to tell places with the same name apart. */
-export function placeLabel(result: SearchResult): string {
-  const { city, town, municipality } = result.address;
-  const name = placeName(result);
-  const parent = city || town || municipality;
-  return parent && parent !== name ? `${name}, ${parent}` : name;
+/**
+ * What we save and show as a member's town: "Gug (Aalborg)" when we know the
+ * district, otherwise just the town.
+ */
+export function placeName(a: PlaceAddress): string {
+  const name = a.suburb || a.quarter || a.hamlet || a.village || a.town || a.city;
+  if (!name) return a.municipality || "";
+  // A hamlet may only have a village around it.
+  const parent = a.city || a.town || (name === a.hamlet ? a.village : undefined);
+  return parent && parent !== name ? `${name} (${parent})` : name;
 }
 
 /** Danish towns and districts only, so no roads or shops. One row per name. */
@@ -39,8 +40,8 @@ export async function searchPlaces(query: string): Promise<SearchResult[]> {
   const seen = new Set<string>();
   return results
     .filter((result) => {
-      const label = placeLabel(result);
-      if (!placeName(result) || seen.has(label)) return false;
+      const label = placeName(result.address);
+      if (!label || seen.has(label)) return false;
       seen.add(label);
       return true;
     })

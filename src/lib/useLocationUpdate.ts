@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import type { User } from "@supabase/supabase-js";
 import { supabase } from "./supabase";
 import { haversineDistance } from "./geo";
+import { placeName } from "./placeSearch";
 
 /**
  * Checks browser geolocation on mount and updates the user's profile
@@ -33,7 +34,7 @@ export function useLocationUpdate(
             `https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}&accept-language=da_DK`,
           );
           const geo = await res.json();
-          city = geo.address?.city || geo.address?.town || geo.address?.village || geo.address?.municipality;
+          city = geo.address && placeName(geo.address);
         } catch {
           // ignore
         }

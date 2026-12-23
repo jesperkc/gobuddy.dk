@@ -10,7 +10,7 @@ import { Map } from "../../src/components/Map";
 import { safeGeolocation, safeSetTimeout, safeClearTimeout, ClientOnly, useClientEffect } from "../../src/lib/ssr-utils";
 import { UnauthedRoute } from "@/components/UnauthedRoute";
 import { track } from "@/lib/track";
-import { placeLabel, placeName, searchPlaces, type SearchResult } from "@/lib/placeSearch";
+import { placeName, searchPlaces, type SearchResult } from "@/lib/placeSearch";
 
 const DENMARK = { center: { lat: 56.1, lng: 10.5 }, zoom: 5 };
 
@@ -91,8 +91,8 @@ function Location() {
     );
     const address = await response.json();
     if (address.address) {
-      const { city, town, village, municipality, postcode, country, country_code } = address.address;
-      const cityName = city || town || village || municipality || "";
+      const { postcode, country, country_code } = address.address;
+      const cityName = placeName(address.address);
       setAddress({
         postcode: postcode ?? "",
         city: cityName,
@@ -119,7 +119,7 @@ function Location() {
   };
 
   const handleLocationSelect = (result: SearchResult) => {
-    const cityName = placeName(result);
+    const cityName = placeName(result.address);
     setAddress({
       postcode: result.address.postcode ?? "",
       city: cityName,
@@ -199,8 +199,8 @@ function Location() {
         {showSuggestions && searchResults.length > 0 && (
           <div className="su-suggestions">
             {searchResults.map((result) => (
-              <button key={placeLabel(result)} type="button" onClick={() => handleLocationSelect(result)}>
-                {placeLabel(result)}
+              <button key={placeName(result.address)} type="button" onClick={() => handleLocationSelect(result)}>
+                {placeName(result.address)}
               </button>
             ))}
           </div>

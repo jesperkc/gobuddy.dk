@@ -1,6 +1,6 @@
 import { Loader2, MapPin, Search } from "lucide-react";
 import { useState } from "react";
-import { placeLabel, placeName, searchPlaces, type SearchResult } from "@/lib/placeSearch";
+import { placeName, searchPlaces, type SearchResult } from "@/lib/placeSearch";
 import { Map } from "./Map";
 import { Button } from "./ui/button";
 import { InputWithIcon } from "./ui/input-width-icon";
@@ -61,7 +61,7 @@ export const LocationPicker = ({ coordinates, setAddress, setCoordinates, initia
     );
     const addressData = await response.json();
     if (addressData.address) {
-      const city = addressData.address.city || addressData.address.town || addressData.address.village || "";
+      const city = placeName(addressData.address);
       setAddress({
         postcode: addressData.address.postcode || "",
         city,
@@ -111,7 +111,7 @@ export const LocationPicker = ({ coordinates, setAddress, setCoordinates, initia
   };
 
   const handleLocationSelect = (result: SearchResult) => {
-    const cityName = placeName(result);
+    const cityName = placeName(result.address);
     setAddress({
       postcode: result.address.postcode ?? "",
       city: cityName,
@@ -183,7 +183,7 @@ export const LocationPicker = ({ coordinates, setAddress, setCoordinates, initia
                 >
                   <div className="flex items-center gap-2">
                     <MapPin size={16} className="text-ink-muted" />
-                    <span>{placeLabel(result)}</span>
+                    <span>{placeName(result.address)}</span>
                   </div>
                 </button>
               );
