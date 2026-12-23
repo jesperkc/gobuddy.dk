@@ -10,21 +10,7 @@ import { Map } from "../../src/components/Map";
 import { safeGeolocation, safeSetTimeout, safeClearTimeout, ClientOnly, useClientEffect } from "../../src/lib/ssr-utils";
 import { UnauthedRoute } from "@/components/UnauthedRoute";
 import { track } from "@/lib/track";
-
-interface SearchResult {
-  display_name: string;
-  lat: string;
-  lon: string;
-  address: {
-    city?: string;
-    town?: string;
-    village?: string;
-    state?: string;
-    postcode: string;
-    country: string;
-    country_code: string;
-  };
-}
+import { placeLabel, placeName, searchPlaces, type SearchResult } from "@/lib/placeSearch";
 
 const DENMARK = { center: { lat: 56.1, lng: 10.5 }, zoom: 5 };
 
@@ -91,11 +77,7 @@ function Location() {
 
     setIsSearching(true);
     try {
-      const response = await fetch(
-        `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}&addressdetails=1&limit=5`,
-      );
-      const data: SearchResult[] = await response.json();
-      setSearchResults(data.filter((result) => result.address.city || result.address.town || result.address.village));
+      setSearchResults(await searchPlaces(query));
     } catch (error) {
       console.error("Search error:", error);
     } finally {
@@ -137,9 +119,9 @@ function Location() {
   };
 
   const handleLocationSelect = (result: SearchResult) => {
-    const cityName = result.address.city || result.address.town || result.address.village || "";
+    const cityName = placeName(result);
     setAddress({
-      postcode: result.address.postcode,
+      postcode: result.address.postcode ?? "",
       city: cityName,
       country: result.address.country,
       country_code: result.address.country_code,
@@ -216,14 +198,11 @@ function Location() {
         )}
         {showSuggestions && searchResults.length > 0 && (
           <div className="su-suggestions">
-            {searchResults.map((result, index) => {
-              const city = result.address.city || result.address.town || result.address.village;
-              return (
-                <button key={index} type="button" onClick={() => handleLocationSelect(result)}>
-                  {city}, {result.address.country}
-                </button>
-              );
-            })}
+            {searchResults.map((result) => (
+              <button key={placeLabel(result)} type="button" onClick={() => handleLocationSelect(result)}>
+                {placeLabel(result)}
+              </button>
+            ))}
           </div>
         )}
       </form>
