@@ -1,8 +1,9 @@
 import { Link } from "@tanstack/react-router";
-import { Calendar, MapPin, Ticket, Users } from "lucide-react";
+import { MapPin, Ticket, Users } from "lucide-react";
 import { type EventWithDetails, formatEventDate, isOfficial } from "@/store/events";
 import { OfficialEventCard } from "@/components/OfficialEventCard";
 import { formatDistance } from "@/lib/geo";
+import { ActivityTile } from "@/components/ActivityTile";
 import { InterestBadge } from "@/components/InterestBadge";
 
 interface EventCardProps {
@@ -23,27 +24,29 @@ export function EventCard({ event, distanceKm, index = 0, parentTitle }: EventCa
     <Link
       to="/activities/$slug"
       params={{ slug: event.slug }}
-      className="card-reveal block rounded-2xl border border-gray-100 bg-white p-5 hover:shadow-lg hover:-translate-y-1 transition-all duration-200 no-underline text-inherit"
+      className="card-reveal group block border-t border-ink pt-4 no-underline text-inherit"
       style={{ animationDelay: `${index * 60}ms` }}
     >
-      <h3 className="text-lg font-semibold text-gray-900 mb-2">{event.title}</h3>
+      <div className="mb-3 flex items-center gap-4">
+        <ActivityTile icon={interests[0]?.icon} />
+        <div className="min-w-0">
+          <p className="font-serif text-lg leading-tight text-ink-muted first-letter:uppercase">{formatEventDate(event)}</p>
+          <h3 className="text-2xl leading-tight text-ink group-hover:underline underline-offset-4">{event.title}</h3>
+        </div>
+      </div>
       {parentTitle && (
-        <p className="flex items-center gap-1.5 text-sm text-gray-700 -mt-1 mb-2">
+        <p className="flex items-center gap-1.5 text-sm text-ink mb-2">
           <Ticket className="h-4 w-4 shrink-0" />
           Til {parentTitle}
         </p>
       )}
 
-      <div className="flex flex-col gap-1.5 text-sm text-gray-500 mb-3">
-        <span className="flex items-center gap-1.5">
-          <Calendar className="h-4 w-4 shrink-0" />
-          <span className="capitalize">{formatEventDate(event)}</span>
-        </span>
+      <div className="flex flex-col gap-1.5 text-sm text-ink-muted mb-3">
         <span className="flex items-center gap-1.5">
           <MapPin className="h-4 w-4 shrink-0" />
           {event.place_name.split(",")[0].trim()}
           {distanceKm != null && (
-            <span className="text-gray-400">· {formatDistance(distanceKm)}</span>
+            <span className="text-ink-muted">· {formatDistance(distanceKm)}</span>
           )}
         </span>
         <span className="flex items-center gap-1.5">
@@ -66,7 +69,7 @@ export function EventCard({ event, distanceKm, index = 0, parentTitle }: EventCa
       )}
 
       {event.creator && (
-        <p className="text-xs text-gray-400 mt-3">
+        <p className="text-xs text-ink-muted mt-3">
           Oprettet af {event.creator.first_name ?? "Ukendt"}
         </p>
       )}

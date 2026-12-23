@@ -5,6 +5,7 @@ import { DefaultLayout } from "../../../src/components/AppShell";
 import { supabase } from "../../../src/lib/supabase";
 import { Avatar, AvatarFallback } from "../../../src/components/ui/avatar";
 import { InterestIcon } from "@/components/InterestIcon";
+import { ActivityTile } from "@/components/ActivityTile";
 import { SectionHeader } from "@/components/SectionHeader";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
@@ -91,22 +92,22 @@ async function fetchRelated(interestId: string): Promise<RelatedInterest[]> {
 function BuddyPreviewCard({ buddy, index }: { buddy: BuddyPreview; index: number }) {
   const initials = buddy.first_name ? buddy.first_name.slice(0, 2).toUpperCase() : "?";
   return (
-    <li className="card-reveal rounded-2xl border border-gray-100 bg-white p-5" style={{ animationDelay: `${Math.min(index, 12) * 40}ms` }}>
+    <li className="card-reveal rounded-none border border-rule bg-white p-5" style={{ animationDelay: `${Math.min(index, 12) * 40}ms` }}>
       <div className="flex items-center gap-3">
         <Avatar className="h-11 w-11">
-          <AvatarFallback className="bg-blue-100 text-sm font-medium text-blue-700">{initials}</AvatarFallback>
+          <AvatarFallback className="bg-heath text-sm font-medium text-ink">{initials}</AvatarFallback>
         </Avatar>
         <div className="min-w-0">
-          <p className="truncate font-medium text-gray-900">{buddy.first_name || "Anonym"}</p>
+          <p className="truncate font-medium text-ink">{buddy.first_name || "Anonym"}</p>
           {buddy.city && (
-            <p className="flex items-center gap-1 text-sm text-gray-500">
+            <p className="flex items-center gap-1 text-sm text-ink-muted">
               <MapPin aria-hidden className="h-3.5 w-3.5 shrink-0" />
               <span className="truncate">{buddy.city}</span>
             </p>
           )}
         </div>
       </div>
-      {buddy.description && <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-gray-600 text-pretty">{buddy.description}</p>}
+      {buddy.description && <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-ink-muted text-pretty">{buddy.description}</p>}
     </li>
   );
 }
@@ -173,7 +174,7 @@ function InterestPage() {
     <DefaultLayout>
       <div className="space-y-12 sm:space-y-14">
         <div className="pt-4 sm:pt-10">
-          <Link to="/interesser" className="inline-flex items-center gap-1.5 text-sm text-gray-500 no-underline hover:text-gray-900">
+          <Link to="/interesser" className="inline-flex items-center gap-1.5 text-sm text-ink-muted no-underline hover:text-ink">
             <ArrowLeft aria-hidden className="h-4 w-4" />
             Alle interesser
           </Link>
@@ -188,12 +189,10 @@ function InterestPage() {
           {!loading && interest && (
             <header className="mt-6 grid gap-6 lg:grid-cols-[1fr_auto] lg:items-end lg:gap-12">
               <div className="flex items-center gap-4 sm:gap-5">
-                <div className="flex size-16 shrink-0 items-center justify-center rounded-full bg-green-100 text-green-800 sm:size-20">
-                  <InterestIcon icon={interest.icon} size={40} className="size-8 sm:size-10" />
-                </div>
+                <ActivityTile icon={interest.icon} />
                 <div className="min-w-0">
-                  <h1 className="text-4xl font-bold leading-tight tracking-tight text-gray-900 text-balance sm:text-5xl">{name}</h1>
-                  <p className="mt-1 text-lg text-gray-600 text-pretty">Find folk i nærheden, der også dyrker {nameLower}.</p>
+                  <h1 className="text-5xl text-ink text-balance sm:text-6xl leading-none">{name}</h1>
+                  <p className="mt-1 text-lg text-ink-muted text-pretty">Find folk i nærheden, der også dyrker {nameLower}.</p>
                 </div>
               </div>
 
@@ -203,7 +202,7 @@ function InterestPage() {
                     Find buddies til {nameLower}
                     <ArrowRight />
                   </Button>
-                  <p className="text-sm text-gray-500 sm:pl-6 lg:pl-0">Gratis. {name} er allerede valgt for dig.</p>
+                  <p className="text-sm text-ink-muted sm:pl-6 lg:pl-0">Gratis. {name} er allerede valgt for dig.</p>
                 </div>
               )}
             </header>
@@ -222,14 +221,14 @@ function InterestPage() {
                 </ul>
               </section>
             ) : (
-              <section className="rounded-2xl border border-gray-100 bg-white px-6 py-10 text-center sm:py-12">
-                <div className="mx-auto mb-4 flex size-14 items-center justify-center rounded-full bg-green-100 text-green-800">
+              <section className="rounded-none border border-rule bg-white px-6 py-10 text-center sm:py-12">
+                <div className="mx-auto mb-4 flex size-14 items-center justify-center rounded-full bg-shelduck text-rifle">
                   <InterestIcon icon={interest.icon} size={28} />
                 </div>
-                <h2 className="text-xl font-semibold text-gray-900">Ingen buddies med {nameLower} endnu</h2>
+                <h2 className="text-3xl text-ink leading-tight">Ingen buddies med {nameLower} endnu</h2>
                 {isAuthenticated ? (
                   <>
-                    <p className="mx-auto mt-2 max-w-sm text-gray-600 text-pretty">
+                    <p className="mx-auto mt-2 max-w-sm text-ink-muted text-pretty">
                       Tilføj {nameLower} på din profil, så er du den første, andre finder her.
                     </p>
                     <Button asChild variant="outline" className="mt-5 no-underline">
@@ -237,7 +236,7 @@ function InterestPage() {
                     </Button>
                   </>
                 ) : (
-                  <p className="mx-auto mt-2 max-w-sm text-gray-600 text-pretty">
+                  <p className="mx-auto mt-2 max-w-sm text-ink-muted text-pretty">
                     Opret en profil med {nameLower} som interesse, så er du den første, andre finder her.
                   </p>
                 )}
@@ -253,9 +252,9 @@ function InterestPage() {
                       <Link
                         to="/interesser/$slug"
                         params={{ slug: r.slug }}
-                        className="group inline-flex h-10 items-center gap-2 rounded-full border border-gray-200 bg-white pl-3 pr-4 text-sm font-medium text-gray-800 no-underline transition-colors hover:border-gray-900 hover:bg-gray-900 hover:text-white"
+                        className="group inline-flex h-10 items-center gap-2 rounded-full border border-rule bg-white pl-3 pr-4 text-sm font-medium text-ink no-underline transition-colors hover:border-ink hover:bg-ink hover:text-white"
                       >
-                        <InterestIcon icon={r.icon} size={18} className="text-green-700 transition-colors group-hover:text-white" />
+                        <InterestIcon icon={r.icon} size={18} className="text-rifle transition-colors group-hover:text-white" />
                         {r.interest_da}
                       </Link>
                     </li>
@@ -267,9 +266,9 @@ function InterestPage() {
         )}
 
         {!loading && !interest && (
-          <section className="rounded-2xl border border-gray-100 bg-white px-6 py-12 text-center">
-            <h1 className="text-2xl font-bold text-gray-900">Interessen blev ikke fundet</h1>
-            <p className="mx-auto mt-2 max-w-sm text-gray-600">Den er måske omdøbt eller fjernet. Find den i oversigten over alle interesser.</p>
+          <section className="rounded-none border border-rule bg-white px-6 py-12 text-center">
+            <h1 className="text-5xl text-ink leading-none">Interessen blev ikke fundet</h1>
+            <p className="mx-auto mt-2 max-w-sm text-ink-muted">Den er måske omdøbt eller fjernet. Find den i oversigten over alle interesser.</p>
             <Button asChild variant="dark" className="mt-5 no-underline">
               <Link to="/interesser">Se alle interesser</Link>
             </Button>

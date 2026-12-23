@@ -445,8 +445,8 @@ export function ProfileEdit({ user }: Pick<AuthedProps, "user">) {
       <div className={cn("space-y-6", dirty && "pb-28")}>
         <ErrorBanner message={error} />
 
-        <div className="rounded-2xl border border-gray-200 bg-white shadow-sm lg:grid lg:grid-cols-[13rem_minmax(0,1fr)]">
-          <div className="px-4 pt-2 sm:px-6 lg:border-r lg:border-gray-200 lg:px-0 lg:py-6 lg:pr-4">
+        <div className="rounded-none border border-rule bg-white lg:grid lg:grid-cols-[13rem_minmax(0,1fr)]">
+          <div className="px-4 pt-2 sm:px-6 lg:border-r lg:border-rule lg:px-0 lg:py-6 lg:pr-4">
             <ProfileTabBar fill sideOnDesktop tabs={tabs} activeTab={activeTab} onTabChange={(id) => setTab(id as TabType)} />
           </div>
 
@@ -478,12 +478,12 @@ export function ProfileEdit({ user }: Pick<AuthedProps, "user">) {
                 />
 
                 {!groups ? (
-                  <p className="text-sm text-gray-500">Indlæser interesser...</p>
+                  <p className="text-sm text-ink-muted">Indlæser interesser...</p>
                 ) : interestTab === "sport" ? (
                   <section className="space-y-4">
                     <div>
-                      <h2 className="text-2xl font-bold">Sport</h2>
-                      <p className="text-gray-600">Det du selv dyrker. Tryk på en sport for at skrive om den.</p>
+                      <h2 className="text-3xl leading-tight">Sport</h2>
+                      <p className="text-ink-muted">Det du selv dyrker. Tryk på en sport for at skrive om den.</p>
                     </div>
                     <InterestChipSection
                       interests={groups.sport}
@@ -501,8 +501,8 @@ export function ProfileEdit({ user }: Pick<AuthedProps, "user">) {
                   <div className="space-y-10">
                     <section className="space-y-4">
                       <div>
-                        <h2 className="text-2xl font-bold">Kampe</h2>
-                        <p className="text-gray-600">Kampe du gerne vil se sammen med andre.</p>
+                        <h2 className="text-3xl leading-tight">Kampe</h2>
+                        <p className="text-ink-muted">Kampe du gerne vil se sammen med andre.</p>
                       </div>
                       <InterestChipSection
                         interests={groups.kampe}
@@ -518,8 +518,8 @@ export function ProfileEdit({ user }: Pick<AuthedProps, "user">) {
                     </section>
                     <section className="space-y-4">
                       <div>
-                        <h2 className="text-2xl font-bold">Mine hold</h2>
-                        <p className="text-gray-600">
+                        <h2 className="text-3xl leading-tight">Mine hold</h2>
+                        <p className="text-ink-muted">
                           Hvilke hold holder du med? Deres kampe bliver vist først og markeret med "Dit hold", og holdene vises på
                           din profil.
                         </p>
@@ -535,8 +535,8 @@ export function ProfileEdit({ user }: Pick<AuthedProps, "user">) {
                 ) : interestTab === "koncerter" ? (
                   <section className="space-y-4">
                     <div>
-                      <h2 className="text-2xl font-bold">Koncerter</h2>
-                      <p className="text-gray-600">Find nogen at tage til koncert med.</p>
+                      <h2 className="text-3xl leading-tight">Koncerter</h2>
+                      <p className="text-ink-muted">Find nogen at tage til koncert med.</p>
                     </div>
                     <InterestChipSection
                       interests={groups.koncerter}
@@ -553,11 +553,11 @@ export function ProfileEdit({ user }: Pick<AuthedProps, "user">) {
                 ) : (
                   <section className="space-y-4">
                     <div>
-                      <h2 className="text-2xl font-bold flex items-center gap-2">
-                        <Ban className="w-6 h-6 text-red-500" aria-hidden="true" />
+                      <h2 className="text-3xl flex items-center gap-2 leading-tight">
+                        <Ban className="w-6 h-6 text-chestnut" aria-hidden="true" />
                         Ikke-interesser
                       </h2>
-                      <p className="text-gray-600">
+                      <p className="text-ink-muted">
                         Vælg de ting du <strong>ikke</strong> er interesseret i. Det hjælper med at finde bedre matches.
                       </p>
                     </div>
@@ -573,8 +573,8 @@ export function ProfileEdit({ user }: Pick<AuthedProps, "user">) {
 
             {activeTab === "location" && (
               <section className="space-y-4">
-                <h2 className="text-2xl font-bold">Placering</h2>
-                <p className="text-gray-600">{form.address.city ? `Nu: ${form.address.city}` : "Vælg hvor du bor."}</p>
+                <h2 className="text-3xl leading-tight">Placering</h2>
+                <p className="text-ink-muted">{form.address.city ? `Nu: ${form.address.city}` : "Vælg hvor du bor."}</p>
                 <LocationPicker
                   coordinates={form.coordinates}
                   setAddress={(address) => setForm((f) => ({ ...f, address }))}
@@ -586,8 +586,8 @@ export function ProfileEdit({ user }: Pick<AuthedProps, "user">) {
             {activeTab === "account" && (
               <div className="space-y-10">
                 <section>
-                  <h2 className="text-2xl font-bold mb-2">Tilslutninger</h2>
-                  <p className="text-gray-600 mb-6">Forbind dine konti for at vise mere om dig selv</p>
+                  <h2 className="text-3xl mb-2 leading-tight">Tilslutninger</h2>
+                  <p className="text-ink-muted mb-6">Forbind dine konti for at vise mere om dig selv</p>
                   <StravaSection
                     userId={user.id}
                     justConnected={search.strava_connected}

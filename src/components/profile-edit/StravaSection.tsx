@@ -232,38 +232,38 @@ export function StravaSection({ userId, justConnected, onInterestsImported }: St
   };
 
   return (
-    <div className="border rounded-lg p-6">
+    <div className="border rounded-none p-6">
       <div className="flex items-center gap-3 mb-4">
-        <div className="w-10 h-10 rounded-lg bg-[#FC4C02] flex items-center justify-center">
+        <div className="w-10 h-10 rounded-none bg-[#FC4C02] flex items-center justify-center">
           <svg viewBox="0 0 24 24" className="w-6 h-6 text-white fill-current">
             <path d="M15.387 17.944l-2.089-4.116h-3.065L15.387 24l5.15-10.172h-3.066m-7.008-5.599l2.836 5.598h4.172L10.463 0l-7 13.828h4.169" />
           </svg>
         </div>
         <div>
           <h3 className="text-lg font-semibold">Strava</h3>
-          <p className="text-sm text-gray-500">Forbind din Strava-konto for at vise aktiviteter og sportsinteresser</p>
+          <p className="text-sm text-ink-muted">Forbind din Strava-konto for at vise aktiviteter og sportsinteresser</p>
         </div>
       </div>
 
       {stravaLoading ? (
-        <div className="flex items-center gap-2 text-gray-500">
+        <div className="flex items-center gap-2 text-ink-muted">
           <Loader2 className="w-4 h-4 animate-spin" />
           Indlæser...
         </div>
       ) : stravaConnection ? (
         <div className="space-y-6">
           {/* Connected status */}
-          <div className="flex items-center justify-between bg-green-50 border border-green-200 rounded-lg p-4">
+          <div className="flex items-center justify-between bg-shelduck border border-shelduck rounded-none p-4">
             <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-full bg-green-100 flex items-center justify-center">
-                <Check className="w-4 h-4 text-green-600" />
+              <div className="w-8 h-8 rounded-full bg-shelduck flex items-center justify-center">
+                <Check className="w-4 h-4 text-rifle" />
               </div>
               <div>
-                <p className="font-medium text-green-800">
+                <p className="font-medium text-rifle">
                   Forbundet som {(stravaConnection.athlete_data as unknown as StravaAthlete)?.firstname || "ukendt"}{" "}
                   {(stravaConnection.athlete_data as unknown as StravaAthlete)?.lastname || ""}
                 </p>
-                <p className="text-sm text-green-600">
+                <p className="text-sm text-rifle">
                   Tilsluttet {new Date(stravaConnection.created_at).toLocaleDateString("da-DK")}
                 </p>
               </div>
@@ -273,7 +273,7 @@ export function StravaSection({ userId, justConnected, onInterestsImported }: St
               size="sm"
               onClick={disconnectStrava}
               disabled={saving}
-              className="text-red-600 border-red-200 hover:bg-red-50"
+              className="text-chestnut border-chestnut/40 hover:bg-heath"
             >
               <Link2Off className="w-3.5 h-3.5 mr-1.5" />
               Afbryd
@@ -313,7 +313,7 @@ export function StravaSection({ userId, justConnected, onInterestsImported }: St
               const stats = Array.from(statsMap.values()).sort((a, b) => b.count - a.count);
               return stats.length > 0 ? (
                 <div>
-                  <h4 className="text-sm font-medium text-gray-500 uppercase tracking-wide mb-3">
+                  <h4 className="text-sm font-medium text-ink-muted uppercase tracking-wide mb-3">
                     Aktivitetsstatistik ({activityPosts.length} aktiviteter)
                   </h4>
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
@@ -328,26 +328,26 @@ export function StravaSection({ userId, justConnected, onInterestsImported }: St
           {/* Recent activities */}
           {stravaActivities.length > 0 && (
             <div>
-              <h4 className="text-sm font-medium text-gray-500 uppercase tracking-wide mb-3">Seneste aktiviteter</h4>
+              <h4 className="text-sm font-medium text-ink-muted uppercase tracking-wide mb-3">Seneste aktiviteter</h4>
               <div className="space-y-2">
                 {stravaActivities.slice(0, 5).map((activity) => (
-                  <div key={activity.id} className="flex items-center justify-between py-2 px-3 bg-gray-50 rounded-lg">
+                  <div key={activity.id} className="flex items-center justify-between py-2 px-3 bg-rice rounded-none">
                     <div>
                       <p className="font-medium text-sm flex items-center gap-1.5">
                         {activity.name}
                         {activity.visibility && activity.visibility !== "everyone" && (
                           <span title="Privat aktivitet — kun synlig for dig" className="inline-flex">
-                            <Lock className="h-3 w-3 text-gray-400" aria-label="Privat aktivitet" />
+                            <Lock className="h-3 w-3 text-ink-muted" aria-label="Privat aktivitet" />
                           </span>
                         )}
                       </p>
-                      <p className="text-xs text-gray-500">
+                      <p className="text-xs text-ink-muted">
                         {activity.sport_type} · {new Date(activity.start_date_local).toLocaleDateString("da-DK")}
                       </p>
                     </div>
                     <div className="text-right text-sm">
                       <p className="font-medium">{(activity.distance / 1000).toFixed(1)} km</p>
-                      <p className="text-xs text-gray-500">{Math.floor(activity.moving_time / 60)} min</p>
+                      <p className="text-xs text-ink-muted">{Math.floor(activity.moving_time / 60)} min</p>
                     </div>
                   </div>
                 ))}
@@ -367,11 +367,11 @@ export function StravaSection({ userId, justConnected, onInterestsImported }: St
           {/* Import interests from Strava */}
           {stravaImportableSports.length > 0 && (
             <div className="border-t pt-6">
-              <h4 className="text-sm font-medium text-gray-500 uppercase tracking-wide mb-3 flex items-center gap-1.5">
+              <h4 className="text-sm font-medium text-ink-muted uppercase tracking-wide mb-3 flex items-center gap-1.5">
                 <Zap className="w-4 h-4" />
                 Importér interesser fra Strava
               </h4>
-              <p className="text-sm text-gray-600 mb-3">Vi fandt disse sportsgrene fra dine Strava-aktiviteter:</p>
+              <p className="text-sm text-ink-muted mb-3">Vi fandt disse sportsgrene fra dine Strava-aktiviteter:</p>
               <div className="flex flex-wrap gap-2 mb-4">
                 {stravaImportableSports.map((sport) => (
                   <span
@@ -410,12 +410,12 @@ export function StravaSection({ userId, justConnected, onInterestsImported }: St
 
 function StatCard({ label, value, unit, detail }: { label: string; value: number; unit: string; detail?: string }) {
   return (
-    <div className="bg-gray-50 rounded-lg p-3">
-      <p className="text-xs text-gray-500 uppercase tracking-wide">{label}</p>
+    <div className="bg-rice rounded-none p-3">
+      <p className="text-xs text-ink-muted uppercase tracking-wide">{label}</p>
       <p className="text-xl font-bold mt-1">
-        {value} <span className="text-sm font-normal text-gray-500">{unit}</span>
+        {value} <span className="text-sm font-normal text-ink-muted">{unit}</span>
       </p>
-      {detail && <p className="text-sm text-gray-600">{detail}</p>}
+      {detail && <p className="text-sm text-ink-muted">{detail}</p>}
     </div>
   );
 }

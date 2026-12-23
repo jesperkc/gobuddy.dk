@@ -81,25 +81,25 @@ export function ProfileHeroSkeleton() {
     <div className="relative">
       <div className="relative pt-8 sm:pt-10 animate-pulse">
         <div className="flex flex-col sm:flex-row sm:items-end gap-5 sm:gap-7">
-          <div className="h-28 w-28 sm:h-36 sm:w-36 rounded-full bg-gray-200 ring-4 ring-white" />
+          <div className="h-28 w-28 sm:h-36 sm:w-36 rounded-full bg-fog ring-4 ring-white" />
           <div className="flex-1 space-y-3">
-            <div className="h-10 bg-gray-200 rounded w-56" />
-            <div className="h-4 bg-gray-100 rounded w-40" />
+            <div className="h-10 bg-fog rounded w-56" />
+            <div className="h-4 bg-fog rounded w-40" />
           </div>
         </div>
-        <div className="mt-6 pt-5 border-t border-gray-100 flex gap-8">
+        <div className="mt-6 pt-5 border-t border-rule flex gap-8">
           <div className="space-y-2">
-            <div className="h-6 w-8 bg-gray-200 rounded" />
-            <div className="h-3 w-16 bg-gray-100 rounded" />
+            <div className="h-6 w-8 bg-fog rounded" />
+            <div className="h-3 w-16 bg-fog rounded" />
           </div>
           <div className="space-y-2">
-            <div className="h-6 w-8 bg-gray-200 rounded" />
-            <div className="h-3 w-16 bg-gray-100 rounded" />
+            <div className="h-6 w-8 bg-fog rounded" />
+            <div className="h-3 w-16 bg-fog rounded" />
           </div>
         </div>
         <div className="mt-5 flex flex-wrap gap-2">
           {[1, 2, 3, 4].map((i) => (
-            <div key={i} className="h-8 bg-gray-100 rounded-full w-24" />
+            <div key={i} className="h-8 bg-fog rounded-full w-24" />
           ))}
         </div>
       </div>
@@ -147,7 +147,7 @@ export function ProfileHero({
 
   const wrapperClass = flat
     ? "relative"
-    : "card-reveal relative rounded-3xl border border-gray-100 bg-white shadow-sm";
+    : "card-reveal relative rounded-none border border-rule bg-white";
   const contentClass = flat ? "relative pt-8 sm:pt-10" : "relative p-6 sm:p-8 pt-8 sm:pt-10";
 
   return (
@@ -156,7 +156,7 @@ export function ProfileHero({
       <div className={contentClass}>
         <div className="flex flex-col sm:flex-row sm:items-end gap-5 sm:gap-7">
           <div className="shrink-0">
-            <div className="rounded-full ring-4 ring-white bg-white shadow-sm">
+            <div className="rounded-full ring-4 ring-white bg-white">
               <ProfilePhotoDialog
                 avatarUrl={data.avatar_url}
                 name={data.first_name}
@@ -167,28 +167,28 @@ export function ProfileHero({
           </div>
 
           <div className="flex-1 min-w-0">
-            <h1 className="text-4xl sm:text-5xl leading-tight tracking-tight" style={{ textWrap: "balance" }}>
+            <h1 className="text-5xl sm:text-6xl leading-none" style={{ textWrap: "balance" }}>
               {data.first_name || (isOwn ? "Unavngivet" : "Anonym")}
-              {data.age ? <span className="text-gray-400 font-normal tabular-nums">, {data.age}</span> : null}
+              {data.age ? <span className="text-ink-muted font-normal tabular-nums">, {data.age}</span> : null}
             </h1>
 
-            <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm text-gray-600">
+            <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm text-ink-muted">
               {data.city && (
                 <span className="inline-flex items-center gap-1.5">
-                  <MapPin className="w-4 h-4 text-gray-500" />
+                  <MapPin className="w-4 h-4 text-ink-muted" />
                   {data.city}
                   {data.country ? `, ${data.country}` : ""}
                 </span>
               )}
               {memberSince && (
                 <span className="inline-flex items-center gap-1.5">
-                  <Calendar className="w-4 h-4 text-gray-500" />
+                  <Calendar className="w-4 h-4 text-ink-muted" />
                   Medlem siden {memberSince}
                 </span>
               )}
             </div>
 
-            {data.bio && <p className="mt-3 max-w-prose text-gray-700 whitespace-pre-line">{data.bio}</p>}
+            {data.bio && <p className="mt-3 max-w-prose text-ink whitespace-pre-line">{data.bio}</p>}
           </div>
 
           {/* Actions */}
@@ -206,7 +206,7 @@ export function ProfileHero({
                   <Button
                     onClick={onChat}
                     size="default"
-                    className="bg-blue-600 hover:bg-blue-700 text-white"
+                    className="bg-ink hover:opacity-85 text-white"
                     title={`Skriv til ${data.first_name || "denne buddy"}`}
                   >
                     <MessageCircle className="w-4 h-4" />
@@ -221,8 +221,8 @@ export function ProfileHero({
                     variant="outline"
                     className={
                       isFollowing
-                        ? "border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-100 hover:text-blue-800"
-                        : "border-gray-200 text-gray-700 hover:bg-gray-50"
+                        ? "border-rule bg-heath text-ink hover:bg-heath hover:text-ink"
+                        : "border-rule text-ink hover:bg-rice"
                     }
                     title={isFollowing ? "Stop med at følge" : `Følg ${data.first_name || "denne buddy"}`}
                   >
@@ -236,7 +236,7 @@ export function ProfileHero({
                     disabled={sendingWave}
                     size="default"
                     variant="outline"
-                    className="border-green-200 bg-green-50 text-green-700 hover:bg-green-100 hover:text-green-800"
+                    className="border-shelduck bg-shelduck text-rifle hover:bg-shelduck hover:text-rifle"
                     title="Send highfive"
                   >
                     <Hand className={`w-4 h-4 ${sendingWave ? "animate-bounce" : ""}`} />
@@ -250,7 +250,7 @@ export function ProfileHero({
 
         {/* Stat strip */}
         {(totalActivities > 0 || data.interests.length > 0 || (!isOwn && relatedPairs.length > 0)) && (
-          <div className="mt-6 grid grid-cols-3 sm:flex sm:flex-wrap items-center gap-x-8 gap-y-3 border-t border-gray-100 pt-5">
+          <div className="mt-6 grid grid-cols-3 sm:flex sm:flex-wrap items-center gap-x-8 gap-y-3 border-t border-rule pt-5">
             {data.interests.length > 0 && <Stat value={data.interests.length} label="interesser" />}
             {totalActivities > 0 && (
               <Stat
@@ -295,7 +295,7 @@ export function ProfileHero({
         {/* Favourite teams */}
         {favouriteTeams.length + favouriteCountries.length > 0 && (
           <div className="mt-3 flex flex-wrap items-center gap-2">
-            <span className="text-sm text-gray-500">Holder med</span>
+            <span className="text-sm text-ink-muted">Holder med</span>
             {favouriteTeams.map((team) => (
               <TeamBadge key={team.id} team={team} shared={!isOwn && mine.teamIds.has(team.id)} />
             ))}
@@ -311,7 +311,7 @@ export function ProfileHero({
 
         {/* Highfive confirmation */}
         {!isOwn && waveSent && (
-          <div className="mt-5 rounded-2xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700">
+          <div className="mt-5 rounded-none border border-shelduck bg-shelduck px-4 py-3 text-sm text-rifle">
             👋 Highfive sendt! De kan se din besked i chatten.
           </div>
         )}
@@ -405,24 +405,24 @@ export function ProfileView({
                     return (
                       <div
                         key={interest.interest_id}
-                        className={`rounded-xl border p-4 transition-colors flex gap-3 ${
+                        className={`rounded-none border p-4 transition-colors flex gap-3 ${
                           isShared
-                            ? "bg-green-50 border-green-200"
+                            ? "bg-shelduck border-shelduck"
                             : isRelated
-                              ? "bg-violet-50 border-violet-200"
-                              : "bg-gray-50/60 border-gray-100"
+                              ? "bg-heath border-rule"
+                              : "bg-rice/60 border-rule"
                         }`}
                       >
                         <div
-                          className={`shrink-0 w-9 h-9 rounded-lg flex items-center justify-center ${
-                            isShared ? "bg-white/80 text-green-700" : isRelated ? "bg-white/80 text-violet-700" : "bg-white text-gray-700"
+                          className={`shrink-0 w-9 h-9 rounded-none flex items-center justify-center ${
+                            isShared ? "bg-jungle text-shelduck" : isRelated ? "bg-sienna text-heath" : "bg-ink text-white"
                           }`}
                         >
                           <InterestIcon icon={interest.icon} size={20} />
                         </div>
                         <div className="min-w-0">
-                          <p className="font-medium text-gray-900">{interest.interest_da}</p>
-                          <p className="text-sm text-gray-600 mt-0.5" style={{ textWrap: "pretty" }}>
+                          <p className="font-medium text-ink">{interest.interest_da}</p>
+                          <p className="text-sm text-ink-muted mt-0.5" style={{ textWrap: "pretty" }}>
                             {interest.description}
                           </p>
                         </div>
@@ -440,20 +440,20 @@ export function ProfileView({
                   {relatedPairs.map((pair) => (
                     <div
                       key={`${pair.myInterest.interest_id}-${pair.buddyInterest.interest_id}`}
-                      className="flex items-center gap-3 rounded-xl bg-violet-50/60 border border-violet-100 px-4 py-3"
+                      className="flex items-center gap-3 rounded-none bg-heath/60 border border-rule px-4 py-3"
                     >
                       <div className="flex items-center gap-2 flex-1 min-w-0 flex-wrap">
-                        <span className="text-sm font-medium text-violet-800">Du: {pair.myInterest.interest_da}</span>
-                        <span className="text-violet-400">→</span>
-                        <span className="text-sm font-medium text-violet-800">
+                        <span className="text-sm font-medium text-ink">Du: {pair.myInterest.interest_da}</span>
+                        <span className="text-ink-muted">→</span>
+                        <span className="text-sm font-medium text-ink">
                           {data.first_name || "De"}: {pair.buddyInterest.interest_da}
                         </span>
                       </div>
                       <div className="flex items-center gap-2 shrink-0 w-28">
-                        <div className="flex-1 h-1.5 rounded-full bg-violet-200 overflow-hidden">
-                          <div className="h-full rounded-full bg-violet-500" style={{ width: `${Math.round(pair.score * 100)}%` }} />
+                        <div className="flex-1 h-1.5 rounded-full bg-heath overflow-hidden">
+                          <div className="h-full rounded-full bg-ink" style={{ width: `${Math.round(pair.score * 100)}%` }} />
                         </div>
-                        <span className="text-xs text-violet-600 font-medium w-9 text-right tabular-nums">
+                        <span className="text-xs text-ink font-medium w-9 text-right tabular-nums">
                           {Math.round(pair.score * 100)}%
                         </span>
                       </div>
@@ -471,7 +471,7 @@ export function ProfileView({
                 delay={180}
                 action={
                   isOwn ? (
-                    <Link to="/feed" className="text-xs text-blue-700 hover:underline">
+                    <Link to="/feed" className="text-xs text-ink hover:underline">
                       Se alle i feed →
                     </Link>
                   ) : null
@@ -516,7 +516,7 @@ export function ProfileView({
                       href={`https://www.strava.com/athletes/${stravaAthleteId}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-[#FC4C02]/10 text-[#FC4C02] hover:bg-[#FC4C02]/20 active:scale-[0.96] transition-[background-color,transform] text-sm font-medium"
+                      className="inline-flex items-center gap-2 px-3 py-2 rounded-none bg-[#FC4C02]/10 text-[#FC4C02] hover:bg-[#FC4C02]/20 active:scale-[0.96] transition-[background-color,transform] text-sm font-medium"
                     >
                       <svg viewBox="0 0 24 24" className="w-4 h-4 fill-current">
                         <path d="M15.387 17.944l-2.089-4.116h-3.065L15.387 24l5.15-10.172h-3.066m-7.008-5.599l2.836 5.598h4.172L10.463 0l-7 13.828h4.169" />
@@ -527,9 +527,9 @@ export function ProfileView({
                   )}
                   {isOwn && data.email && (
                     <div className="flex items-center gap-2 text-sm min-w-0">
-                      <Mail className="w-4 h-4 text-gray-500 shrink-0" />
-                      <span className="text-gray-600 shrink-0">Email:</span>
-                      <span className="text-gray-900 truncate">{data.email}</span>
+                      <Mail className="w-4 h-4 text-ink-muted shrink-0" />
+                      <span className="text-ink-muted shrink-0">Email:</span>
+                      <span className="text-ink truncate">{data.email}</span>
                     </div>
                   )}
                 </div>
@@ -566,15 +566,15 @@ function Card({
   action?: React.ReactNode;
   children: React.ReactNode;
 }) {
-  const iconColor = tone === "violet" ? "text-violet-600" : tone === "red" ? "text-red-500" : "text-gray-500";
+  const iconColor = tone === "violet" ? "text-ink" : tone === "red" ? "text-chestnut" : "text-ink-muted";
 
   return (
     <section
-      className="card-reveal rounded-2xl border border-gray-100 bg-white p-5 sm:p-6 shadow-sm"
+      className="card-reveal rounded-none border border-rule bg-white p-5 sm:p-6"
       style={{ animationDelay: `${delay}ms` }}
     >
       <div className="flex items-center justify-between mb-4">
-        <h2 className="text-base font-semibold text-gray-900 flex items-center gap-2" style={{ textWrap: "balance" }}>
+        <h2 className="text-2xl text-ink flex items-center gap-2 leading-tight" style={{ textWrap: "balance" }}>
           <span className={iconColor}>{icon}</span>
           {title}
         </h2>
@@ -586,13 +586,13 @@ function Card({
 }
 
 function Stat({ value, label, hint, tone = "default" }: { value: number; label: string; hint?: string; tone?: "default" | "violet" }) {
-  const valueColor = tone === "violet" ? "text-violet-700" : "text-gray-900";
+  const valueColor = tone === "violet" ? "text-ink" : "text-ink";
   return (
     <div className="flex flex-col">
       <span className={`text-2xl font-semibold tabular-nums leading-none ${valueColor}`}>{value}</span>
-      <span className="text-xs text-gray-500 mt-1">
+      <span className="text-xs text-ink-muted mt-1">
         {label}
-        {hint ? <span className="hidden sm:inline text-gray-400"> · {hint}</span> : null}
+        {hint ? <span className="hidden sm:inline text-ink-muted"> · {hint}</span> : null}
       </span>
     </div>
   );

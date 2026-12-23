@@ -1,6 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft } from "lucide-react";
-import { GobuddyLogo } from "@/components/GobuddyLogo";
 import { MIN_AGE } from "@/lib/age";
 
 // Data controller details. GoBuddy is run by a private person; keep these in
@@ -81,12 +80,12 @@ const RECIPIENTS: Recipient[] = [
 
 function PrivacyPolicy() {
   return (
-    <div className="min-h-screen bg-background text-gray-900 selection:bg-green-200 selection:text-gray-900">
+    <div className="min-h-screen bg-background text-ink selection:bg-shelduck selection:text-ink">
       <header className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8 flex items-center justify-between">
         <Link to="/" aria-label="GoBuddy – forsiden">
-          <GobuddyLogo className="logo h-8 sm:h-9" withText />
+          <span className="font-mark text-[26px] leading-[1.6] text-ink">gobuddy</span>
         </Link>
-        <Link to="/" className="inline-flex items-center gap-1.5 text-sm font-medium text-gray-600 hover:text-gray-900 transition-colors">
+        <Link to="/" className="inline-flex items-center gap-1.5 text-sm font-medium text-ink-muted hover:text-ink transition-colors">
           <ArrowLeft className="h-4 w-4" />
           Forsiden
         </Link>
@@ -94,10 +93,10 @@ function PrivacyPolicy() {
 
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 sm:pt-20 pb-24 lg:grid lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-16">
         <nav aria-label="Indhold" className="hidden lg:block">
-          <ol className="sticky top-8 space-y-2.5 border-l border-gray-200 pl-4 text-sm">
+          <ol className="sticky top-8 space-y-2.5 border-l border-rule pl-4 text-sm">
             {SECTIONS.map((s) => (
               <li key={s.id}>
-                <a href={`#${s.id}`} className="text-gray-500 hover:text-gray-900 transition-colors">
+                <a href={`#${s.id}`} className="text-ink-muted hover:text-ink transition-colors">
                   {s.title}
                 </a>
               </li>
@@ -106,12 +105,12 @@ function PrivacyPolicy() {
         </nav>
 
         <article className="max-w-[68ch]">
-          <h1 className="text-4xl sm:text-5xl font-bold tracking-tight text-balance">Privatlivspolitik</h1>
-          <p className="mt-3 text-sm text-gray-500">Senest opdateret {LAST_UPDATED}</p>
+          <h1 className="text-5xl sm:text-6xl text-balance leading-none">Privatlivspolitik</h1>
+          <p className="mt-3 text-sm text-ink-muted">Senest opdateret {LAST_UPDATED}</p>
 
-          <div className="mt-10 rounded-2xl bg-green-50 ring-1 ring-green-100 p-6 sm:p-7">
-            <h2 className="text-xl font-semibold text-green-950">Kort fortalt</h2>
-            <ul className="mt-3 space-y-2 text-green-950/90 leading-relaxed list-disc pl-5 marker:text-green-600">
+          <div className="mt-10 rounded-none bg-shelduck ring-1 ring-shelduck p-6 sm:p-7">
+            <h2 className="text-3xl text-rifle leading-tight">Kort fortalt</h2>
+            <ul className="mt-3 space-y-2 text-rifle/90 leading-relaxed list-disc pl-5 marker:text-rifle">
               <li>Vi bruger dine oplysninger til én ting: at hjælpe dig med at finde buddies med samme interesser i nærheden.</li>
               <li>Vi sælger aldrig dine data og viser ingen annoncer.</li>
               <li>Vi bruger ingen sporings- eller reklamecookies.</li>
@@ -131,7 +130,7 @@ function PrivacyPolicy() {
               spørgsmål til, hvordan vi behandler dine data, kan du skrive til{" "}
               <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
             </p>
-            <address className="mt-4 not-italic leading-relaxed text-gray-700">
+            <address className="mt-4 not-italic leading-relaxed text-ink">
               {CONTROLLER_NAME}
               <br />
               {CONTROLLER_ADDRESS}
@@ -145,13 +144,13 @@ function PrivacyPolicy() {
               Vi indsamler kun det, du selv giver os, når du opretter og bruger din profil. Retsgrundlaget henviser til
               databeskyttelsesforordningen (GDPR) artikel 6.
             </p>
-            <dl className="mt-6 divide-y divide-gray-200 border-y border-gray-200">
+            <dl className="mt-6 divide-y divide-rule border-y border-rule">
               {DATA_ROWS.map((row) => (
                 <div key={row.data} className="py-4 sm:grid sm:grid-cols-[12rem_minmax(0,1fr)] sm:gap-6">
-                  <dt className="font-semibold text-gray-900">{row.data}</dt>
+                  <dt className="font-semibold text-ink">{row.data}</dt>
                   <dd className="mt-1 sm:mt-0">
-                    <p className="text-gray-700">{row.purpose}</p>
-                    <p className="mt-1 text-sm text-gray-500">{row.basis}</p>
+                    <p className="text-ink">{row.purpose}</p>
+                    <p className="mt-1 text-sm text-ink-muted">{row.basis}</p>
                   </dd>
                 </div>
               ))}
@@ -186,13 +185,13 @@ function PrivacyPolicy() {
               behandle oplysningerne efter vores instruks. Når data overføres til lande uden for EU, sker det på grundlag af EU-Kommissionens
               standardkontraktbestemmelser eller EU-U.S. Data Privacy Framework.
             </p>
-            <dl className="mt-6 divide-y divide-gray-200 border-y border-gray-200">
+            <dl className="mt-6 divide-y divide-rule border-y border-rule">
               {RECIPIENTS.map((r) => (
                 <div key={r.name} className="py-4 sm:grid sm:grid-cols-[12rem_minmax(0,1fr)] sm:gap-6">
-                  <dt className="font-semibold text-gray-900">{r.name}</dt>
+                  <dt className="font-semibold text-ink">{r.name}</dt>
                   <dd className="mt-1 sm:mt-0">
-                    <p className="text-gray-700">{r.role}</p>
-                    <p className="mt-1 text-sm text-gray-500">{r.where}</p>
+                    <p className="text-ink">{r.role}</p>
+                    <p className="mt-1 text-sm text-ink-muted">{r.where}</p>
                   </dd>
                 </div>
               ))}
@@ -270,9 +269,9 @@ function Section({ id, title, children }: { id: string; title: string; children:
   return (
     <section
       id={id}
-      className="scroll-mt-8 mt-14 [&_p]:mt-4 [&_p]:leading-relaxed [&_p]:text-gray-700 [&_ul]:mt-4 [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:space-y-2 [&_ul]:text-gray-700 [&_ul]:leading-relaxed [&_ul]:marker:text-green-600 [&_a]:underline [&_a]:underline-offset-4 [&_a]:decoration-blue-300 [&_a:hover]:decoration-blue-700"
+      className="scroll-mt-8 mt-14 [&_p]:mt-4 [&_p]:leading-relaxed [&_p]:text-ink [&_ul]:mt-4 [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:space-y-2 [&_ul]:text-ink [&_ul]:leading-relaxed [&_ul]:marker:text-rifle [&_a]:underline [&_a]:underline-offset-4 [&_a]:decoration-blue-300 [&_a:hover]:decoration-blue-700"
     >
-      <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">{title}</h2>
+      <h2 className="text-3xl sm:text-3xl leading-tight">{title}</h2>
       {children}
     </section>
   );

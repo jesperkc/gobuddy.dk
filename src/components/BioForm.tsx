@@ -81,7 +81,7 @@ export function BioForm({ id, label, placeholder, submitLabel = "Gem", allowEmpt
 
   return (
     <form onSubmit={handleSubmit}>
-      <Label htmlFor={id} className="block text-sm font-medium text-gray-700 mb-2">
+      <Label htmlFor={id} className="block text-sm font-medium text-ink mb-2">
         {label}
       </Label>
       <Textarea
@@ -98,7 +98,7 @@ export function BioForm({ id, label, placeholder, submitLabel = "Gem", allowEmpt
         maxLength={BIO_MAX_LENGTH}
         className="resize-none text-base"
       />
-      <div className="mt-1.5 flex items-start justify-between gap-3 text-xs text-gray-500">
+      <div className="mt-1.5 flex items-start justify-between gap-3 text-xs text-ink-muted">
         <p className="flex items-center gap-1.5 min-h-4">
           {suggestionLoading ? (
             <>

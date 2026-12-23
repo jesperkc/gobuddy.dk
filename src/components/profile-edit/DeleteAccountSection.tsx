@@ -56,11 +56,11 @@ export function DeleteAccountSection() {
   };
 
   return (
-    <section aria-labelledby="delete-account-heading" className="rounded-2xl border border-red-200 bg-white p-6">
-      <h2 id="delete-account-heading" className="text-lg font-semibold text-gray-900">
+    <section aria-labelledby="delete-account-heading" className="rounded-none border border-chestnut/40 bg-white p-6">
+      <h2 id="delete-account-heading" className="text-2xl text-ink leading-tight">
         Slet konto
       </h2>
-      <p className="mt-1 max-w-prose text-sm text-gray-600">
+      <p className="mt-1 max-w-prose text-sm text-ink-muted">
         Sletter din profil, dine interesser, beskeder, opslag, aktiviteter og en eventuel Strava-forbindelse. Det kan ikke fortrydes.
       </p>
 
@@ -73,7 +73,7 @@ export function DeleteAccountSection() {
         }}
       >
         <DialogTrigger asChild>
-          <Button variant="outline" className="mt-4 border-red-300 text-red-700 hover:bg-red-50 hover:text-red-800">
+          <Button variant="outline" className="mt-4 border-chestnut/40 text-chestnut hover:bg-heath hover:text-chestnut">
             <Trash2 className="mr-2 h-4 w-4" />
             Slet min konto
           </Button>

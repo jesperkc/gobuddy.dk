@@ -31,14 +31,14 @@ function OfficialEventsPage(props: AuthedProps) {
         <>
           <AllActivitiesLink />
           <PageTitle>Officielle begivenheder</PageTitle>
-          <p className="text-gray-500 mt-1">Kampe, koncerter og andre begivenheder, du kan tage til med en buddy</p>
+          <p className="text-ink-muted mt-1">Kampe, koncerter og andre begivenheder, du kan tage til med en buddy</p>
         </>
       }
     >
       <div className="space-y-6">
         {!error && official.length > 0 && <ActivityFilterChips variant="ink" label="Vis begivenheder" value={vis} onChange={setFilter} />}
         {loading && <ActivitiesSkeleton />}
-        {error && <p className="text-red-600 text-sm">{error}</p>}
+        {error && <p className="text-chestnut text-sm">{error}</p>}
         {!loading && !error && official.length === 0 && (
           <ActivitiesEmpty title="Ingen officielle begivenheder lige nu" hint="Kig forbi igen senere." />
         )}

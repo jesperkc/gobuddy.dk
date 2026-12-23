@@ -15,7 +15,7 @@ function EventsPage(props: AuthedProps) {
         <div className="flex items-center justify-between gap-4">
           <div>
             <PageTitle>Aktiviteter</PageTitle>
-            <p className="text-gray-500 mt-1">
+            <p className="text-ink-muted mt-1">
               Se, hvad dine buddies laver, og find officielle begivenheder at tage til sammen
             </p>
           </div>
@@ -26,7 +26,7 @@ function EventsPage(props: AuthedProps) {
       <div className="space-y-10">
         {loading && <ActivitiesSkeleton />}
 
-        {error && <p className="text-red-600 text-sm">{error}</p>}
+        {error && <p className="text-chestnut text-sm">{error}</p>}
 
         {!loading && !error && official.length === 0 && meetups.length === 0 && (
           <ActivitiesEmpty title="Ingen aktiviteter endnu" hint="Vær den første til at oprette en!" />

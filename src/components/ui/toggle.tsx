@@ -11,10 +11,11 @@ const toggleVariants = cva(
       variant: {
         default: "bg-transparent",
         outline: "border border-input bg-transparent shadow-sm hover:bg-accent hover:text-accent-foreground",
-        blue: "border border-input bg-transparent shadow-sm hover:border-blue-400 hover:bg-blue-50/50 data-[state=on]:bg-blue-50 data-[state=on]:text-blue-700 data-[state=on]:border-blue-300 data-[state=on]:ring-1 data-[state=on]:ring-blue-200 data-[state=on]:font-medium",
         // Component library filter pill: outlined ink, filled when active
         ink: "rounded-full border-[1.5px] border-ink bg-transparent text-[15px] font-semibold text-ink hover:bg-transparent hover:text-ink hover:opacity-85 data-[state=on]:bg-ink data-[state=on]:text-white",
-        red: "border border-input bg-transparent shadow-sm hover:border-red-400 hover:bg-red-50/50 data-[state=on]:bg-red-50 data-[state=on]:text-red-700 data-[state=on]:border-red-300 data-[state=on]:ring-1 data-[state=on]:ring-red-200 data-[state=on]:font-medium",
+        // Older name for the same pill
+        blue: "rounded-full border-[1.5px] border-ink bg-transparent text-[15px] font-semibold text-ink hover:bg-transparent hover:text-ink hover:opacity-85 data-[state=on]:bg-ink data-[state=on]:text-white",
+        red: "rounded-full border-[1.5px] border-rule bg-transparent hover:bg-transparent data-[state=on]:border-chestnut data-[state=on]:bg-chestnut data-[state=on]:text-white",
       },
       size: {
         default: "h-9 px-2 min-w-9",

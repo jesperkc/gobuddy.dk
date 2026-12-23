@@ -40,8 +40,8 @@ export function InterestsTabPanel({
 }: InterestsTabPanelProps) {
   return (
     <div>
-      <h2 className="text-2xl font-bold mb-6">Interesser</h2>
-      <p className="text-gray-600 mb-6">Vælg dine interesser</p>
+      <h2 className="text-3xl mb-6 leading-tight">Interesser</h2>
+      <p className="text-ink-muted mb-6">Vælg dine interesser</p>
 
       <InterestsPicker
         selectedInterestsWithDescriptions={selectedInterestsWithDescriptions}
@@ -52,9 +52,9 @@ export function InterestsTabPanel({
       />
 
       {favouriteTeamIds && toggleFavouriteTeam && favouriteCountries && toggleFavouriteCountry && (
-        <div className="border-t border-gray-200 mt-8 pt-8">
-          <h2 className="text-2xl font-bold mb-2">Mine hold</h2>
-          <p className="text-gray-600 mb-6">
+        <div className="border-t border-rule mt-8 pt-8">
+          <h2 className="text-3xl mb-2 leading-tight">Mine hold</h2>
+          <p className="text-ink-muted mb-6">
             Hvilke hold holder du med i Superligaen og på landsholdene? Deres kampe bliver vist først og markeret med "Dit
             hold", og holdene vises på din profil.
           </p>
@@ -68,12 +68,12 @@ export function InterestsTabPanel({
       )}
 
       {showNonInterests && selectedNonInterests && toggleNonInterest && (
-        <div className="border-t border-gray-200 mt-8 pt-8">
-          <h2 className="text-2xl font-bold mb-2 flex items-center gap-2">
-            <Ban className="w-6 h-6 text-red-500" />
+        <div className="border-t border-rule mt-8 pt-8">
+          <h2 className="text-3xl mb-2 flex items-center gap-2 leading-tight">
+            <Ban className="w-6 h-6 text-chestnut" />
             Ikke-interesser
           </h2>
-          <p className="text-gray-600 mb-6">
+          <p className="text-ink-muted mb-6">
             Vælg de ting du <strong>ikke</strong> er interesseret i — det
             hjælper med at finde bedre matches
           </p>

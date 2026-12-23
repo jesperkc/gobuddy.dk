@@ -87,7 +87,7 @@ export const InterestsPicker = ({
       if (visible.length === 0) return null;
       return (
         <div key={category}>
-          <h4 className="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-3">{category}</h4>
+          <h4 className="text-sm font-semibold text-ink-muted uppercase tracking-wider mb-3">{category}</h4>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
             <InterestFamilyGroup
               interests={visible}
@@ -115,7 +115,7 @@ export const InterestsPicker = ({
         {Array.from(groupByCategory(availableInterests.filter((i) => !disabledInterestIds.has(i.interest_id))).entries()).map(
           ([category, interests]) => (
             <section key={category} className="su-group">
-              <h2 className="su-group-title">{category}</h2>
+              <h2 className="su-group-title leading-tight">{category}</h2>
               <div className="su-chips">
                 <InterestFamilyGroup
                   interests={interests}
@@ -145,11 +145,11 @@ export const InterestsPicker = ({
     <>
       {/* Selection counter */}
       <div className="flex items-center justify-between mb-4">
-        <span className="text-sm text-gray-500">
+        <span className="text-sm text-ink-muted">
           {selectedCount === 0 ? "Vælg dine interesser nedenfor" : `${selectedCount} interesse${selectedCount !== 1 ? "r" : ""} valgt`}
         </span>
         {selectedCount > 0 && (
-          <span className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-blue-600 text-white text-sm font-semibold">
+          <span className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-ink text-white text-sm font-semibold">
             {selectedCount}
           </span>
         )}
@@ -164,7 +164,7 @@ export const InterestsPicker = ({
           <button
             type="button"
             onClick={() => setShowAll(!showAll)}
-            className="flex items-center gap-1.5 text-sm font-medium text-blue-700 hover:text-blue-900 mb-6 cursor-pointer"
+            className="flex items-center gap-1.5 text-sm font-medium text-ink hover:text-ink mb-6 cursor-pointer"
           >
             {showAll ? (
               <>
@@ -184,7 +184,7 @@ export const InterestsPicker = ({
       {showDescriptions && selectedCount > 0 && (
         <div className="mb-8">
           <h3 className="text-lg font-semibold mb-4">Valgte interesser</h3>
-          <p className="text-gray-600 mb-4">Tilføj beskrivelser til dine interesser for at fortælle andre mere om dig</p>
+          <p className="text-ink-muted mb-4">Tilføj beskrivelser til dine interesser for at fortælle andre mere om dig</p>
 
           <div className="space-y-4">
             {Object.keys(selectedInterestsWithDescriptions).map((interestId) => {
@@ -192,7 +192,7 @@ export const InterestsPicker = ({
               if (!interest) return null;
 
               return (
-                <div key={interestId} className="bg-white p-4 rounded-lg border border-gray-200">
+                <div key={interestId} className="bg-white p-4 rounded-none border border-rule">
                   <div className="flex items-center justify-between mb-3">
                     <div className="flex items-center gap-2">
                       <span className="font-medium">{interest.interest_da}</span>
@@ -202,14 +202,14 @@ export const InterestsPicker = ({
                       variant="ghost"
                       size="sm"
                       onClick={() => removeInterest(interestId)}
-                      className="text-red-600 hover:text-red-700 hover:bg-red-50"
+                      className="text-chestnut hover:text-chestnut hover:bg-heath"
                     >
                       Fjern
                     </Button>
                   </div>
 
                   <div>
-                    <label className="block font-medium text-gray-700 mb-2">
+                    <label className="block font-medium text-ink mb-2">
                       Beskriv hvor, hvordan og hvor ofte du udøver denne interesse...
                     </label>
                     <Textarea
@@ -219,7 +219,7 @@ export const InterestsPicker = ({
                       rows={3}
                       maxLength={500}
                     />
-                    <div className="text-xs text-gray-500 mt-1">{selectedInterestsWithDescriptions[interestId].length}/500 tegn</div>
+                    <div className="text-xs text-ink-muted mt-1">{selectedInterestsWithDescriptions[interestId].length}/500 tegn</div>
                   </div>
                 </div>
               );

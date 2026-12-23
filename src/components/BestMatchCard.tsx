@@ -24,7 +24,7 @@ export function BestMatchCard({ buddy, sharedInterestIds, distanceKm, hi5Sent, s
   const firstShared = shared[0]?.interest_da.toLowerCase();
 
   return (
-    <section aria-labelledby="best-match-title" className="card-reveal rounded-2xl border border-gray-100 bg-white p-5 sm:p-6 shadow-sm">
+    <section aria-labelledby="best-match-title" className="card-reveal bg-heath p-5 sm:p-8">
       <div className="flex flex-col sm:flex-row sm:items-center gap-5">
         <Link
           to="/buddy/$slug"
@@ -33,14 +33,14 @@ export function BestMatchCard({ buddy, sharedInterestIds, distanceKm, hi5Sent, s
         >
           <Avatar className="h-16 w-16 shrink-0 text-xl">
             {buddy.avatar_url && <AvatarImage src={buddy.avatar_url} alt="" />}
-            <AvatarFallback className="bg-blue-100 text-blue-700">{name.slice(0, 2).toUpperCase()}</AvatarFallback>
+            <AvatarFallback className="">{name.slice(0, 2).toUpperCase()}</AvatarFallback>
           </Avatar>
           <div className="min-w-0">
-            <p className="font-semibold text-lg leading-tight">
+            <p className="font-serif text-4xl leading-none text-sienna">
               {name}
-              {buddy.age && <span className="text-gray-500 text-sm font-normal ml-1.5">{buddy.age}</span>}
+              {buddy.age && <span className="text-ink-muted text-sm font-normal ml-1.5">{buddy.age}</span>}
             </p>
-            <p className="flex items-center gap-1 text-sm text-gray-500 mt-0.5">
+            <p className="flex items-center gap-1 text-sm text-ink-muted mt-0.5">
               <MapPin className="w-3.5 h-3.5" />
               {[buddy.city, distanceKm !== null ? formatDistance(distanceKm) : null].filter(Boolean).join(" · ")}
             </p>
@@ -68,7 +68,7 @@ export function BestMatchCard({ buddy, sharedInterestIds, distanceKm, hi5Sent, s
             </>
           ) : (
             <>
-              <div className="gap-2 flex">
+              <div className="flex flex-wrap gap-2">
                 <Button variant="dark"
                   onClick={onHi5}
                   disabled={sending}
@@ -91,7 +91,7 @@ export function BestMatchCard({ buddy, sharedInterestIds, distanceKm, hi5Sent, s
         </div>
       </div>
       {!hi5Sent && firstShared && (
-        <p className="text-xs text-gray-500 mt-4">Et highfive er nok — eller spring direkte til at foreslå {firstShared} en bestemt dag.</p>
+        <p className="text-xs text-ink-muted mt-4">Et highfive er nok — eller spring direkte til at foreslå {firstShared} en bestemt dag.</p>
       )}
     </section>
   );

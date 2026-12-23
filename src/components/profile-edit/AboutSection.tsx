@@ -79,7 +79,7 @@ export function AboutSection({ values, onChange, errors, avatar }: AboutSectionP
             aria-describedby={errors.firstName ? "profile-first-name-error" : undefined}
           />
           {errors.firstName && (
-            <p id="profile-first-name-error" className="text-sm text-red-700">
+            <p id="profile-first-name-error" className="text-sm text-chestnut">
               {errors.firstName}
             </p>
           )}
@@ -99,13 +99,13 @@ export function AboutSection({ values, onChange, errors, avatar }: AboutSectionP
           />
         </div>
         {errors.age && (
-          <p id="profile-age-error" className="col-span-3 -mt-2 text-sm text-red-700">
+          <p id="profile-age-error" className="col-span-3 -mt-2 text-sm text-chestnut">
             {errors.age}
           </p>
         )}
       </div>
       <div>
-        <Label htmlFor="profile-bio" className="block text-sm font-medium text-gray-700 mb-2">
+        <Label htmlFor="profile-bio" className="block text-sm font-medium text-ink mb-2">
           Fortæl lidt om dig selv
         </Label>
         <Textarea
@@ -118,7 +118,7 @@ export function AboutSection({ values, onChange, errors, avatar }: AboutSectionP
         />
         <div className="mt-2 flex items-start justify-between gap-4">
           <SuggestBioButton loading={loading} suggested={lastSuggestion !== null} onClick={onSuggest} size="sm" />
-          <div className="mt-1 text-xs text-gray-500 tabular-nums" aria-hidden="true">
+          <div className="mt-1 text-xs text-ink-muted tabular-nums" aria-hidden="true">
             {values.bio.length}/{BIO_MAX_LENGTH}
           </div>
         </div>

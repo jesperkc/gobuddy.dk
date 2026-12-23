@@ -173,7 +173,7 @@ function Location() {
         </>
       }
     >
-      <h1 className="su-title">Hvor bor du?</h1>
+      <h1 className="su-title leading-none">Hvor bor du?</h1>
       <p className="su-muted">Så vi kan vise dig folk i nærheden.</p>
 
       <div className="su-map">

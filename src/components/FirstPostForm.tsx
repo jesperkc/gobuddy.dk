@@ -34,7 +34,7 @@ const DATE_CHIPS = [
 ];
 
 const chipClass =
-  "min-h-10 rounded-full px-3 sm:px-4 py-2 h-auto text-sm font-medium data-[state=on]:bg-gray-900 data-[state=on]:text-white data-[state=on]:border-gray-900";
+  "min-h-10 rounded-full px-3 sm:px-4 py-2 h-auto text-sm font-medium data-[state=on]:bg-ink data-[state=on]:text-white data-[state=on]:border-ink";
 
 /** Segments only read well for a handful of steps; beyond that show the number. */
 const MAX_SEGMENTS = 8;
@@ -50,12 +50,12 @@ function StepProgress({ step, total }: { step: number; total: number }) {
           {Array.from({ length: total }, (_, i) => (
             <span
               key={i}
-              className={`h-1.5 w-5 rounded-full ${i + 1 < step ? "bg-green-500" : i + 1 === step ? "bg-gray-900" : "bg-gray-200"}`}
+              className={`h-1.5 w-5 rounded-full ${i + 1 < step ? "bg-jungle" : i + 1 === step ? "bg-ink" : "bg-fog"}`}
             />
           ))}
         </div>
       ) : (
-        <span className="text-xs text-gray-500 tabular-nums" aria-hidden="true">
+        <span className="text-xs text-ink-muted tabular-nums" aria-hidden="true">
           {step} af {total}
         </span>
       )}
@@ -77,21 +77,21 @@ export function FirstPostForm({ interest, step, total, verified, submitting, onS
         e.preventDefault();
         if (canSubmit) onSave({ title: title.trim(), description: description.trim(), activityDate });
       }}
-      className="card-reveal rounded-2xl border border-gray-100 bg-white p-5 sm:p-6 shadow-sm"
+      className="card-reveal rounded-none border border-rule bg-white p-5 sm:p-6"
     >
       <div className="flex items-center justify-between gap-4 mb-4">
         <InterestBadge name={interest.name} icon={interest.icon} variant="default" />
         <StepProgress step={step} total={total} />
       </div>
 
-      <h2 className="text-xl font-semibold tracking-tight text-gray-900 text-balance">
+      <h2 className="text-3xl text-ink text-balance leading-tight">
         Hvornår lavede du sidst noget med {interest.name.toLowerCase()}?
       </h2>
-      <p className="text-sm text-gray-500 mt-1.5 mb-6">Skriv et par ord, så andre kan se, hvad du går op i.</p>
+      <p className="text-sm text-ink-muted mt-1.5 mb-6">Skriv et par ord, så andre kan se, hvad du går op i.</p>
 
       <div className="space-y-5">
         <div>
-          <p id="first-post-date-label" className="text-sm font-medium text-gray-700 mb-2">
+          <p id="first-post-date-label" className="text-sm font-medium text-ink mb-2">
             Hvornår var det?
           </p>
           <div role="group" aria-labelledby="first-post-date-label" className="flex flex-wrap gap-1.5 sm:gap-2">
@@ -129,7 +129,7 @@ export function FirstPostForm({ interest, step, total, verified, submitting, onS
         </div>
 
         <div>
-          <Label htmlFor="first-post-title" className="block text-sm font-medium text-gray-700 mb-2">
+          <Label htmlFor="first-post-title" className="block text-sm font-medium text-ink mb-2">
             Hvad lavede du?
           </Label>
           <Input
@@ -144,8 +144,8 @@ export function FirstPostForm({ interest, step, total, verified, submitting, onS
         </div>
 
         <div>
-          <Label htmlFor="first-post-description" className="block text-sm font-medium text-gray-700 mb-2">
-            Fortæl lidt mere <span className="font-normal text-gray-500">(valgfrit)</span>
+          <Label htmlFor="first-post-description" className="block text-sm font-medium text-ink mb-2">
+            Fortæl lidt mere <span className="font-normal text-ink-muted">(valgfrit)</span>
           </Label>
           <Textarea
             id="first-post-description"
@@ -161,13 +161,13 @@ export function FirstPostForm({ interest, step, total, verified, submitting, onS
         <Button variant="dark" type="submit" size="lg" disabled={!canSubmit} className="w-full sm:w-auto px-6">
           {submitting ? "Gemmer..." : verified ? "Del opslag" : "Gem opslag"}
         </Button>
-        <Button type="button" variant="ghost" size="lg" onClick={onSkip} className="w-full sm:w-auto text-gray-600">
+        <Button type="button" variant="ghost" size="lg" onClick={onSkip} className="w-full sm:w-auto text-ink-muted">
           Spring over
         </Button>
       </div>
 
       {!verified && (
-        <p className="mt-4 flex items-center gap-1.5 text-xs text-gray-500">
+        <p className="mt-4 flex items-center gap-1.5 text-xs text-ink-muted">
           <Clock className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
           Opslaget går live, så snart du har bekræftet din email.
         </p>

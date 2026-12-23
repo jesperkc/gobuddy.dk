@@ -52,17 +52,17 @@ function PopularTile({ interest, index }: { interest: Interest; index: number })
     <Link
       to="/interesser/$slug"
       params={{ slug: interest.slug }}
-      className="group card-reveal flex items-center gap-3 rounded-2xl border border-gray-100 bg-white p-3 text-inherit no-underline transition-all duration-200 hover:-translate-y-1 hover:shadow-lg lg:min-h-36 lg:flex-col lg:items-stretch lg:justify-between lg:gap-6 lg:p-5"
+      className="group card-reveal flex items-center gap-3 rounded-none border border-rule bg-white p-3 text-inherit no-underline transition-all duration-200 lg:min-h-36 lg:flex-col lg:items-stretch lg:justify-between lg:gap-6 lg:p-5"
       style={{ animationDelay: `${index * 40}ms` }}
     >
-      <div className="flex size-11 shrink-0 items-center justify-center rounded-full bg-green-100 text-green-800 transition-colors duration-200 group-hover:bg-gray-900 group-hover:text-white lg:size-14">
+      <div className="flex size-11 shrink-0 items-center justify-center rounded-full bg-shelduck text-rifle transition-colors duration-200 group-hover:bg-ink group-hover:text-white lg:size-14">
         <InterestGlyph interest={interest} size={30} className="size-6 lg:size-7.5" />
       </div>
       <div className="flex min-w-0 flex-1 items-center justify-between gap-2 lg:flex-none lg:items-end">
-        <h3 className="text-base font-semibold leading-tight text-gray-900 lg:text-lg">{interest.interest_da}</h3>
+        <h3 className="text-base font-semibold leading-tight text-ink lg:text-lg">{interest.interest_da}</h3>
         <ArrowRight
           aria-hidden
-          className="h-4 w-4 shrink-0 text-gray-300 lg:mb-1 transition-all duration-200 group-hover:translate-x-0.5 group-hover:text-gray-900"
+          className="h-4 w-4 shrink-0 text-ink-muted/50 lg:mb-1 transition-all duration-200 group-hover:translate-x-0.5 group-hover:text-ink"
         />
       </div>
     </Link>
@@ -75,14 +75,14 @@ function IndexRow({ interest, letter }: { interest: Interest; letter: string | n
       <Link
         to="/interesser/$slug"
         params={{ slug: interest.slug }}
-        className="group grid min-h-11 grid-cols-[1.25rem_1fr_auto] items-center gap-x-3 rounded-xl px-2.5 py-2 text-sm text-gray-800 no-underline transition-colors hover:bg-gray-50 hover:text-gray-900 sm:grid-cols-[0.75rem_1.25rem_1fr_auto] sm:text-base"
+        className="group grid min-h-11 grid-cols-[1.25rem_1fr_auto] items-center gap-x-3 rounded-none px-2.5 py-2 text-sm text-ink no-underline transition-colors hover:bg-rice hover:text-ink sm:grid-cols-[0.75rem_1.25rem_1fr_auto] sm:text-base"
       >
-        <span aria-hidden className="hidden font-baloo text-sm font-semibold text-green-700 sm:block">
+        <span aria-hidden className="hidden font-baloo text-sm font-semibold text-rifle sm:block">
           {letter}
         </span>
-        <InterestGlyph interest={interest} size={20} className="text-gray-600 transition-colors group-hover:text-green-700" />
+        <InterestGlyph interest={interest} size={20} className="text-ink-muted transition-colors group-hover:text-rifle" />
         <span className="leading-snug">{interest.interest_da}</span>
-        <ArrowRight aria-hidden className="h-3.5 w-3.5 text-gray-400 opacity-0 transition-opacity group-hover:opacity-100" />
+        <ArrowRight aria-hidden className="h-3.5 w-3.5 text-ink-muted opacity-0 transition-opacity group-hover:opacity-100" />
       </Link>
     </li>
   );
@@ -160,13 +160,13 @@ function InteresserPage() {
         {/* Hero: what this is, and the fastest way to your interest */}
         <header className="grid gap-6 pt-4 sm:pt-10 lg:grid-cols-[1fr_24rem] lg:items-end lg:gap-12">
           <div>
-            <h1 className="text-4xl font-bold leading-tight tracking-tight text-gray-900 text-balance sm:text-5xl">Find din næste hobby-buddy</h1>
-            <p className="mt-3 max-w-xl text-lg text-gray-600 text-pretty">
+            <h1 className="text-5xl text-ink text-balance sm:text-6xl leading-none">Find din næste hobby-buddy</h1>
+            <p className="mt-3 max-w-xl text-lg text-ink-muted text-pretty">
               Udforsk {interests.length > 0 ? `${interests.length} ` : ""}interesser og find mennesker i nærheden, der deler din passion.
             </p>
           </div>
           <form role="search" onSubmit={openFirstMatch} className="relative">
-            <Search aria-hidden className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400" />
+            <Search aria-hidden className="pointer-events-none absolute left-4 top-1/2 h-5 w-5/2 text-ink-muted" />
             <Input
               type="text"
               inputMode="search"
@@ -176,7 +176,7 @@ function InteresserPage() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               onKeyDown={(e) => e.key === "Escape" && clearSearch()}
-              className="h-12 rounded-full pl-11 pr-12 text-base shadow-sm md:text-base"
+              className="h-12 pl-11 pr-12 text-base md:text-base"
             />
             {search && (
               <Button
@@ -185,7 +185,7 @@ function InteresserPage() {
                 size="icon"
                 onClick={clearSearch}
                 aria-label="Ryd søgning"
-                className="absolute right-1.5 top-1/2 -translate-y-1/2 text-gray-500"
+                className="absolute right-1.5 top-1/2/2 text-ink-muted"
               >
                 <X />
               </Button>
@@ -196,21 +196,21 @@ function InteresserPage() {
         {loading && (
           <div aria-busy="true" aria-label="Henter interesser" className="space-y-12 sm:space-y-14">
             <div>
-              <div className="mb-4 h-7 w-28 rounded-full bg-gray-200/70 animate-pulse" />
+              <div className="mb-4 h-7 w-28 rounded-full bg-fog/70 animate-pulse" />
               <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
                 {Array.from({ length: MAX_POPULAR }).map((_, i) => (
-                  <div key={i} className="h-[4.25rem] rounded-2xl bg-white/60 animate-pulse lg:h-36" />
+                  <div key={i} className="h-[4.25rem] rounded-none bg-white/60 animate-pulse lg:h-36" />
                 ))}
               </div>
             </div>
-            <div className="h-96 rounded-2xl bg-white/60 animate-pulse" />
+            <div className="h-96 rounded-none bg-white/60 animate-pulse" />
           </div>
         )}
 
         {!loading && failed && (
-          <div className="rounded-2xl border border-gray-100 bg-white p-6 text-center sm:p-8">
-            <h2 className="text-lg font-semibold text-gray-900">Interesserne kunne ikke hentes</h2>
-            <p className="mt-1 text-gray-600">Tjek din forbindelse, og prøv igen.</p>
+          <div className="rounded-none border border-rule bg-white p-6 text-center sm:p-8">
+            <h2 className="text-2xl text-ink leading-tight">Interesserne kunne ikke hentes</h2>
+            <p className="mt-1 text-ink-muted">Tjek din forbindelse, og prøv igen.</p>
             <Button variant="outline" onClick={fetchInterests} className="mt-4">
               Prøv igen
             </Button>
@@ -232,15 +232,15 @@ function InteresserPage() {
 
             <section aria-labelledby="all-heading">
               <div className="mb-4 flex items-baseline justify-between gap-4">
-                <h2 id="all-heading" className="text-lg font-medium">
+                <h2 id="all-heading" className="text-2xl leading-tight">
                   {query ? "Søgeresultater" : "Alle interesser"}
                 </h2>
-                <p aria-live="polite" className="text-sm tabular-nums text-gray-500">
+                <p aria-live="polite" className="text-sm tabular-nums text-ink-muted">
                   {query ? `${filtered.length} af ${interests.length}` : `${interests.length} i alt`}
                 </p>
               </div>
 
-              <div className="rounded-2xl border border-gray-100 bg-white p-2 sm:p-4">
+              <div className="rounded-none border border-rule bg-white p-2 sm:p-4">
                 {filtered.length > 0 ? (
                   <ul className="columns-2 gap-x-2 md:columns-3 lg:columns-4 lg:gap-x-6">
                     {filtered.map((interest, i) => {
@@ -251,8 +251,8 @@ function InteresserPage() {
                   </ul>
                 ) : (
                   <div className="px-4 py-10 text-center">
-                    <p className="text-gray-700">Ingen interesser matcher “{search.trim()}”.</p>
-                    <Button variant="ghost" onClick={clearSearch} className="mt-2 text-gray-600">
+                    <p className="text-ink">Ingen interesser matcher “{search.trim()}”.</p>
+                    <Button variant="ghost" onClick={clearSearch} className="mt-2 text-ink-muted">
                       Ryd søgning
                     </Button>
                   </div>
@@ -263,10 +263,10 @@ function InteresserPage() {
         )}
 
         {!isAuthenticated && (
-          <section className="flex flex-col gap-5 rounded-2xl border border-gray-100 bg-white p-6 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:p-8">
+          <section className="flex flex-col gap-5 rounded-none border border-rule bg-white p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
             <div>
-              <h2 className="text-xl font-semibold text-gray-900">Klar til at finde din buddy?</h2>
-              <p className="mt-1 text-gray-600">Vælg dine interesser, så viser vi dig folk i nærheden.</p>
+              <h2 className="text-3xl text-ink leading-tight">Klar til at finde din buddy?</h2>
+              <p className="mt-1 text-ink-muted">Vælg dine interesser, så viser vi dig folk i nærheden.</p>
             </div>
             <Button asChild variant="dark" size="lg" className="h-12 shrink-0 px-6 text-base no-underline">
               <Link to="/interests">

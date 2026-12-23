@@ -62,7 +62,7 @@ function ClubsGroup({ selected, onToggle }: { selected: Set<number>; onToggle: (
 
   return (
     <div>
-      <h3 className="mb-2 text-base font-semibold text-gray-700">Superligaen</h3>
+      <h3 className="mb-2 text-base font-semibold text-ink">Superligaen</h3>
       {!teams ? (
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
           {Array.from({ length: 6 }).map((_, i) => (
@@ -70,7 +70,7 @@ function ClubsGroup({ selected, onToggle }: { selected: Set<number>; onToggle: (
           ))}
         </div>
       ) : failed ? (
-        <p className="text-sm text-red-600">Kunne ikke hente holdene. Prøv igen senere.</p>
+        <p className="text-sm text-chestnut">Kunne ikke hente holdene. Prøv igen senere.</p>
       ) : (
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
           {teams.map((team) => (
@@ -125,7 +125,7 @@ function CountriesGroup({ title, gender, selected, onToggle }: CountriesGroupPro
 
   return (
     <div>
-      <h3 className="mb-2 text-base font-semibold text-gray-700">{title}</h3>
+      <h3 className="mb-2 text-base font-semibold text-ink">{title}</h3>
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
         {shown.map((code) => (
           <Toggle
@@ -142,14 +142,14 @@ function CountriesGroup({ title, gender, selected, onToggle }: CountriesGroupPro
         ))}
         <Popover open={open} onOpenChange={setOpen}>
           <PopoverTrigger asChild>
-            <Button variant="outline" className="h-11 justify-start gap-2 px-3 text-gray-600">
+            <Button variant="outline" className="h-11 justify-start gap-2 px-3 text-ink-muted">
               <Plus className="h-4 w-4" />
               Tilføj et andet land
             </Button>
           </PopoverTrigger>
           <PopoverContent align="start" className="w-72 p-0">
-            <div className="relative border-b border-gray-100 p-2">
-              <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+            <div className="relative border-b border-rule p-2">
+              <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4/2 text-ink-muted" />
               <Input
                 autoFocus
                 value={query}
@@ -161,7 +161,7 @@ function CountriesGroup({ title, gender, selected, onToggle }: CountriesGroupPro
             </div>
             <ul className="max-h-72 overflow-y-auto p-1">
               {choices.length === 0 ? (
-                <li className="px-3 py-2 text-sm text-gray-500">Intet land passer til søgningen</li>
+                <li className="px-3 py-2 text-sm text-ink-muted">Intet land passer til søgningen</li>
               ) : (
                 choices.map((c) => (
                   <li key={c.code}>

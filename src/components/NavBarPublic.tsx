@@ -10,5 +10,5 @@ const navItems: NavbarNavItem[] = [
 
 /** Public app navbar. Fixed to the top; page content offsets it with top padding. */
 export function NavBarPublic() {
-  return <SharedNavbar navigationLinks={navItems} logoWithText className="fixed" />;
+  return <SharedNavbar navigationLinks={navItems} className="fixed" />;
 }

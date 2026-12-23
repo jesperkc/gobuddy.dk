@@ -44,7 +44,7 @@ export function ProfileTabBar({
   );
 
   return (
-    <div className={cn("border-b border-gray-200", sideOnDesktop && "lg:border-b-0")}>
+    <div className={cn("border-b border-rule", sideOnDesktop && "lg:border-b-0")}>
       <div
         role="tablist"
         aria-label={ariaLabel}
@@ -73,12 +73,12 @@ export function ProfileTabBar({
                 "relative whitespace-nowrap py-2 px-1 border-b-2 font-medium",
                 fill && "min-h-11 text-sm sm:text-base",
                 active
-                  ? "border-blue-500 text-blue-700"
-                  : "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300",
+                  ? "border-ink text-ink"
+                  : "border-transparent text-ink-muted hover:text-ink hover:border-ink",
                 sideOnDesktop &&
                   cn(
-                    "lg:border-b-0 lg:border-l-2 lg:rounded-r-lg lg:px-4 lg:py-2.5 lg:text-left lg:text-base",
-                    active ? "lg:bg-blue-50" : "lg:hover:bg-gray-50",
+                    "lg:border-b-0 lg:border-l-2 lg:rounded-r-none lg:px-4 lg:py-2.5 lg:text-left lg:text-base",
+                    active ? "lg:bg-heath" : "lg:hover:bg-rice",
                   ),
               )}
             >

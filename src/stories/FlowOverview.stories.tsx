@@ -18,7 +18,7 @@ function FlowOverview() {
 
   return (
     <div className="max-w-6xl p-6">
-      <h1 className="text-3xl font-bold">Flows</h1>
+      <h1 className="text-3xl leading-none">Flows</h1>
       <p className="mt-1 text-gray-600">Alle forløb, der har stories. Klik på et trin for at se det spillet af.</p>
       <div className="mt-3 flex flex-wrap gap-2 text-xs">
         {actors.map((a) => (
@@ -30,7 +30,7 @@ function FlowOverview() {
         {FLOWS.map((flow) => (
           <section key={flow.title} className="rounded-2xl border border-gray-200 bg-white p-4">
             <div className="flex items-start justify-between gap-2">
-              <h2 className="text-lg font-semibold">{flow.title}</h2>
+              <h2 className="text-2xl leading-tight">{flow.title}</h2>
               <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-medium ${STATUS[flow.status].className}`}>{STATUS[flow.status].label}</span>
             </div>
             <p className="mt-1 text-sm text-gray-600">{flow.summary}</p>

@@ -51,7 +51,7 @@ function Complete() {
 
   return (
     <SignupLayout>
-      <h1 className="su-title mt-10">Tak for det.</h1>
+      <h1 className="su-title mt-10 leading-none">Tak for det.</h1>
       <p className="su-muted" role="status">
         Vi sender dig videre…
       </p>

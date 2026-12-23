@@ -80,7 +80,7 @@ export function EmailVerificationDialog() {
 
         {sent ? (
           <div className="space-y-3">
-            <p className="text-sm text-gray-700">
+            <p className="text-sm text-ink">
               Vi har sendt et link til <span className="font-medium">{email}</span>. Klik på det for at bekræfte — tjek også dit spamfilter.
             </p>
             <Button type="button" variant="outline" onClick={sendLink} disabled={busy || cooldown > 0} className="w-full rounded-full">
@@ -93,7 +93,7 @@ export function EmailVerificationDialog() {
           </Button>
         )}
         {error && (
-          <p role="alert" className="text-sm text-red-600">
+          <p role="alert" className="text-sm text-chestnut">
             {error}
           </p>
         )}
@@ -109,12 +109,12 @@ export function VerifyEmailBanner() {
   if (verified !== false) return null;
 
   return (
-    <div className="rounded-2xl border border-blue-100 bg-blue-50 p-4 sm:px-5 flex flex-col sm:flex-row sm:items-center gap-3">
-      <MailCheck className="w-5 h-5 text-blue-700 shrink-0 hidden sm:block" aria-hidden="true" />
-      <p className="text-sm text-blue-900 flex-1">
+    <div className="rounded-none border border-rule bg-heath p-4 sm:px-5 flex flex-col sm:flex-row sm:items-center gap-3">
+      <MailCheck className="w-5 h-5 text-ink shrink-0 hidden sm:block" aria-hidden="true" />
+      <p className="text-sm text-ink flex-1">
         <span className="font-medium">Bekræft din email for at se buddies i nærheden og feedet.</span> Indtil da kan du gøre din profil klar.
       </p>
-      <Button onClick={openDialog} size="sm" className="bg-blue-700 hover:bg-blue-800 text-white self-start sm:self-auto">
+      <Button onClick={openDialog} size="sm" className="bg-ink hover:opacity-85 text-white self-start sm:self-auto">
         Bekræft nu
       </Button>
     </div>
@@ -124,7 +124,7 @@ export function VerifyEmailBanner() {
 /** Quiet inline note for a section that is locked until the email is verified. No button: the banner carries the one CTA. */
 export function LockedNote() {
   return (
-    <p className="flex items-center gap-2 text-sm text-gray-500">
+    <p className="flex items-center gap-2 text-sm text-ink-muted">
       <Lock className="w-4 h-4 shrink-0" aria-hidden="true" />
       Låses op, når du har bekræftet din email.
     </p>
@@ -135,10 +135,10 @@ export function LockedNote() {
 export function LockedUntilVerified({ title = "Bekræft din email for at se andre" }: { title?: string }) {
   const openDialog = useEmailVerificationStore((s) => s.openDialog);
   return (
-    <section className="rounded-2xl bg-gray-50 text-center p-8 sm:p-12">
-      <Lock className="w-6 h-6 text-gray-500 mx-auto mb-3" aria-hidden="true" />
-      <h2 className="font-medium mb-1">{title}</h2>
-      <p className="text-sm text-gray-600 mb-4">Det beskytter alle på GoBuddy mod falske profiler. Det tager kun et øjeblik.</p>
+    <section className="rounded-none bg-rice text-center p-8 sm:p-12">
+      <Lock className="w-6 h-6 text-ink-muted mx-auto mb-3" aria-hidden="true" />
+      <h2 className="mb-1 leading-tight">{title}</h2>
+      <p className="text-sm text-ink-muted mb-4">Det beskytter alle på GoBuddy mod falske profiler. Det tager kun et øjeblik.</p>
       <Button variant="dark" onClick={openDialog}>
         Bekræft min email
       </Button>
@@ -153,7 +153,7 @@ export function RequireVerifiedEmail({ children, title }: { children: React.Reac
     return (
       <DefaultLayout>
         <div className="flex justify-center py-20" role="status" aria-label="Indlæser">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900" />
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-ink" />
         </div>
       </DefaultLayout>
     );

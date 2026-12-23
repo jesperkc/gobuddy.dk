@@ -25,7 +25,7 @@ export const AdminShell: React.FC<AdminShellProps> = ({ children, title = "Admin
             <div className="flex items-center justify-between mb-2">
               {title && (
                 <div className="mb-6 mr-auto">
-                  <h1 className="text-3xl font-bold text-gray-900">{title}</h1>
+                  <h1 className="text-3xl font-bold text-ink">{title}</h1>
                 </div>
               )}
               <div>

@@ -65,7 +65,7 @@ function ConfirmEmail() {
       panel={
         <main className="su-forest">
           <div>
-            <h1 className="su-title su-title-xl">Tjek din indbakke.</h1>
+            <h1 className="su-title su-title-xl leading-none">Tjek din indbakke.</h1>
             <p className="text-[19px]">
               Tryk på linket i mailen, så er din profil klar. Kan du ikke finde den, så kig i spam.
             </p>

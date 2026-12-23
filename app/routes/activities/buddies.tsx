@@ -35,7 +35,7 @@ function BuddyActivitiesPage(props: AuthedProps) {
           <div className="flex items-center justify-between gap-4">
             <div>
               <PageTitle>Aktiviteter fra buddies</PageTitle>
-              <p className="text-gray-500 mt-1">Find og deltag i aktiviteter med andre buddies</p>
+              <p className="text-ink-muted mt-1">Find og deltag i aktiviteter med andre buddies</p>
             </div>
             <CreateActivityButton />
           </div>
@@ -45,12 +45,12 @@ function BuddyActivitiesPage(props: AuthedProps) {
       <div className="space-y-6">
         {!error && meetups.length > 0 && <ActivityFilterChips label="Vis aktiviteter" value={vis} onChange={setFilter} />}
         {!ready && <ActivitiesSkeleton />}
-        {error && <p className="text-red-600 text-sm">{error}</p>}
+        {error && <p className="text-chestnut text-sm">{error}</p>}
         {ready && !error && meetups.length === 0 && (
           <ActivitiesEmpty title="Ingen aktiviteter fra buddies endnu" hint="Vær den første til at oprette en!" />
         )}
         {ready && meetups.length > 0 && shown.length === 0 && (
-          <div className="py-8 text-center text-gray-500">
+          <div className="py-8 text-center text-ink-muted">
             {vis === "mine" ? (
               <p>Du har ikke oprettet eller tilmeldt dig nogen aktiviteter endnu.</p>
             ) : (

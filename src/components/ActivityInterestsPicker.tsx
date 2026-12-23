@@ -23,7 +23,7 @@ export function ActivityInterestsPicker({ interests, selectedIds, toggle }: Acti
   const family = useMemo(() => buildFamily(interests ?? []), [interests]);
 
   if (!interests || interests.length === 0) {
-    return <p className="text-sm text-gray-400">Du har ingen interesser endnu. Tilføj interesser på din profil først.</p>;
+    return <p className="text-sm text-ink-muted">Du har ingen interesser endnu. Tilføj interesser på din profil først.</p>;
   }
 
   const isSelected = (id: string) => !!selectedIds[id];

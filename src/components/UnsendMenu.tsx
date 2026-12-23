@@ -53,7 +53,7 @@ export function UnsendMenu({ kind, buddyName, onUnsend, className = "", children
           <Button
             variant="ghost"
             size="icon"
-            className="h-7 w-7 shrink-0 text-gray-500 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 data-[state=open]:opacity-100 [@media(hover:none)]:opacity-100"
+            className="h-7 w-7 shrink-0 text-ink-muted opacity-0 group-hover:opacity-100 focus-visible:opacity-100 data-[state=open]:opacity-100 [@media(hover:none)]:opacity-100"
             aria-label="Flere handlinger"
           >
             <MoreHorizontal />
@@ -92,7 +92,7 @@ export function UnsendMenu({ kind, buddyName, onUnsend, className = "", children
 /** What's left in the chat after a message or highfive was unsent. */
 export function UnsentMessage({ kind, isMe, buddyName, size = "sm" }: { kind: UnsendKind; isMe: boolean; buddyName: string | null; size?: "sm" | "lg" }) {
   return (
-    <div className={`rounded-2xl border border-gray-200 px-3 py-1.5 italic text-gray-500 ${size === "lg" ? "text-sm" : "text-xs"}`}>
+    <div className={`rounded-none border border-rule px-3 py-1.5 italic text-ink-muted ${size === "lg" ? "text-sm" : "text-xs"}`}>
       {unsentText(kind, isMe, buddyName)}
     </div>
   );

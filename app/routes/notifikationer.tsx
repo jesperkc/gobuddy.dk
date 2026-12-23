@@ -18,7 +18,7 @@ function NotificationsPage() {
     // Laid out as in the component library: white page, ink rule, hairline rows
     <div className="min-h-screen bg-white text-ink">
       <DefaultLayout>
-        <h1 className="pt-6 font-instrument text-6xl font-normal leading-none tracking-tight sm:text-7xl">Notifikationer</h1>
+        <h1 className="pt-6 font-serif text-6xl font-normal leading-none tracking-tight sm:text-7xl">Notifikationer</h1>
         <p className="mt-3 text-[17px] text-ink-muted">Ændringer i det, du er tilmeldt</p>
 
         <div className="mt-10 border-t-[1.5px] border-ink">
@@ -53,10 +53,10 @@ function NotificationsPage() {
                       className="grid grid-cols-[minmax(0,1fr)_auto_20px] items-center gap-x-5 py-6 text-ink no-underline hover:opacity-85"
                     >
                       <span>
-                        <span className="block font-instrument text-[26px] leading-none text-ink-muted">
+                        <span className="block font-serif text-[26px] leading-none text-ink-muted">
                           {formatReceived(n.created_at)}
                         </span>
-                        <span className={cn("mt-1 block font-oswald text-2xl font-medium leading-tight", n.read_at && "text-ink-muted")}>
+                        <span className={cn("mt-1 block font-item text-2xl font-medium leading-tight", n.read_at && "text-ink-muted")}>
                           {title}
                         </span>
                         {details.map((d) => (

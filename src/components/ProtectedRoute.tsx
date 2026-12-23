@@ -21,8 +21,8 @@ function LoadingScreen({ label }: { label: string }) {
   return (
     <div className="min-h-screen flex items-center justify-center">
       <div className="flex flex-col items-center space-y-4">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
-        <p className="text-gray-600">{label}</p>
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-ink"></div>
+        <p className="text-ink-muted">{label}</p>
       </div>
     </div>
   );
@@ -68,7 +68,7 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children, redire
       return (
         <div className="min-h-screen flex items-center justify-center">
           <div className="flex flex-col items-center space-y-4 text-center">
-            <p className="text-gray-600">Vi kunne ikke hente din profil.</p>
+            <p className="text-ink-muted">Vi kunne ikke hente din profil.</p>
             <Button onClick={() => loadProfile(user)}>Prøv igen</Button>
           </div>
         </div>

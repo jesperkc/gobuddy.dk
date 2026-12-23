@@ -5,24 +5,24 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full font-medium transition-colors focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full text-[15px] font-semibold transition-opacity focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-40 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground shadow-sm hover:bg-primary/90",
-        destructive: "bg-destructive text-destructive-foreground shadow-xs hover:bg-destructive/90",
-        outline: "border border-input bg-background shadow-xs hover:bg-accent hover:text-accent-foreground",
-        secondary: "bg-secondary text-secondary-foreground shadow-xs hover:bg-secondary/80",
-        dark: "bg-gray-900 text-white shadow-sm hover:bg-gray-800",
-        ghost: "hover:bg-accent hover:text-accent-foreground",
-        link: "text-primary underline-offset-4 hover:underline",
-        glow: "glow-button",
+        default: "bg-ink text-white hover:opacity-85",
+        destructive: "bg-destructive text-destructive-foreground hover:opacity-85",
+        outline: "border-[1.5px] border-ink bg-transparent text-ink hover:opacity-70",
+        secondary: "bg-fog text-ink hover:opacity-85",
+        dark: "bg-ink text-white hover:opacity-85",
+        ghost: "hover:bg-fog",
+        link: "text-ink underline-offset-4 hover:underline",
+        glow: "bg-ink text-white hover:opacity-85",
       },
       size: {
-        default: "h-9 px-4 py-2",
-        sm: "h-8 px-3 text-xs",
-        lg: "h-10 px-8",
-        xl: "px-8 py-4",
+        default: "h-11 px-5",
+        sm: "h-9 px-4",
+        lg: "h-12 px-6",
+        xl: "h-12 px-8",
         icon: "h-9 w-9",
       },
     },
