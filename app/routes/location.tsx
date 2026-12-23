@@ -10,7 +10,9 @@ import { Map } from "../../src/components/Map";
 import { safeGeolocation, safeSetTimeout, safeClearTimeout, ClientOnly, useClientEffect } from "../../src/lib/ssr-utils";
 import { UnauthedRoute } from "@/components/UnauthedRoute";
 import { track } from "@/lib/track";
-import { placeLabel, placeName, searchPlaces, type SearchResult } from "@/lib/placeSearch";
+import { placeName, searchPlaces, type SearchResult } from "@/lib/placeSearch";
+import { reverseGeocode } from "@/lib/geoapify";
+import { GeoapifyCredit } from "@/components/GeoapifyCredit";
 
 const DENMARK = { center: { lat: 56.1, lng: 10.5 }, zoom: 5 };
 
@@ -58,7 +60,7 @@ function Location() {
       (position) => {
         const { latitude, longitude } = position.coords;
         setCoordinates({ lat: latitude, lng: longitude });
-        getAddress({ lat: latitude, lng: longitude });
+        getAddress({ lat: latitude, lng: longitude }).catch((error) => console.error("Reverse geocoding error:", error));
         setIsLocating(false);
       },
       (error) => {
@@ -86,22 +88,16 @@ function Location() {
   };
 
   const getAddress = async (location: { lat: number; lng: number }) => {
-    const response = await fetch(
-      `https://nominatim.openstreetmap.org/reverse?format=json&lat=${location.lat}&lon=${location.lng}&accept-language=da_DK`,
-    );
-    const address = await response.json();
-    if (address.address) {
-      const { city, town, village, municipality, postcode, country, country_code } = address.address;
-      const cityName = city || town || village || municipality || "";
-      setAddress({
-        postcode: postcode ?? "",
-        city: cityName,
-        country: country ?? "",
-        country_code: country_code ?? "",
-      });
-      setSearchQuery(cityName);
-      return;
-    }
+    const found = await reverseGeocode(location.lat, location.lng);
+    if (!found) return;
+    const cityName = placeName(found);
+    setAddress({
+      postcode: found.postcode ?? "",
+      city: cityName,
+      country: found.country ?? "",
+      country_code: found.country_code ?? "",
+    });
+    setSearchQuery(cityName);
   };
 
   const handleSearchInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -119,12 +115,12 @@ function Location() {
   };
 
   const handleLocationSelect = (result: SearchResult) => {
-    const cityName = placeName(result);
+    const cityName = placeName(result.address, result.name);
     setAddress({
       postcode: result.address.postcode ?? "",
       city: cityName,
-      country: result.address.country,
-      country_code: result.address.country_code,
+      country: result.address.country ?? "",
+      country_code: result.address.country_code ?? "",
     });
     setSearchQuery(cityName);
     setCoordinates({
@@ -199,10 +195,11 @@ function Location() {
         {showSuggestions && searchResults.length > 0 && (
           <div className="su-suggestions">
             {searchResults.map((result) => (
-              <button key={placeLabel(result)} type="button" onClick={() => handleLocationSelect(result)}>
-                {placeLabel(result)}
+              <button key={placeName(result.address, result.name)} type="button" onClick={() => handleLocationSelect(result)}>
+                {placeName(result.address, result.name)}
               </button>
             ))}
+            <GeoapifyCredit className="px-4 py-2" />
           </div>
         )}
       </form>

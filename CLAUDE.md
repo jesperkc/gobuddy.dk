@@ -64,7 +64,7 @@ Validation, matching `factory/checks.sh`: `npm run build` plus `npx eslint <chan
 
 **Signup flow:** Multi-step onboarding: landing → details → interests → location → signup → email confirmation → profile.
 
-**Maps:** Leaflet/React-Leaflet for location display. OpenStreetMap Nominatim API for geocoding.
+**Maps:** Leaflet/React-Leaflet for location display. Geoapify for geocoding (`src/lib/geoapify.ts`, key `VITE_GEOAPIFY_API_KEY`; show `GeoapifyCredit` next to results).
 
 **Database types:** Auto-generated from Supabase schema into `database.types.ts`. Regenerate with `npm run types`.
 

@@ -4,22 +4,26 @@ import { MapContainer, useMap } from "react-leaflet";
 import { OpenFreeMapLayer } from "./OpenFreeMapLayer";
 import { InputWithIcon } from "./ui/input-width-icon";
 import { shortPlaceName } from "@/lib/places";
+import { autocomplete, reverseGeocode, type GeoapifyResult } from "@/lib/geoapify";
+import { GeoapifyCredit } from "./GeoapifyCredit";
 
 interface SearchResult {
   display_name: string;
   /** The feature's own name (park, lake, café), empty for plain addresses. */
   name?: string;
-  lat: string;
-  lon: string;
-  address: {
-    road?: string;
-    house_number?: string;
-    city?: string;
-    town?: string;
-    village?: string;
-    postcode?: string;
-    country?: string;
-    country_code?: string;
+  lat: number;
+  lon: number;
+  address: { road?: string; house_number?: string };
+}
+
+function toSearchResult(result: GeoapifyResult): SearchResult {
+  return {
+    display_name: result.formatted ?? "",
+    // For a plain street result the name repeats the street, without the house number.
+    name: result.name === result.street ? undefined : result.name,
+    lat: result.lat,
+    lon: result.lon,
+    address: { road: result.street, house_number: result.housenumber },
   };
 }
 
@@ -95,11 +99,8 @@ export function ActivityLocationPicker({
     }
     setIsSearching(true);
     try {
-      const response = await fetch(
-        `https://nominatim.openstreetmap.org/search?format=jsonv2&q=${encodeURIComponent(query)}&addressdetails=1&limit=5`,
-      );
-      const data: SearchResult[] = await response.json();
-      setSearchResults(data);
+      const found = await autocomplete(query, { bias: "countrycode:dk", limit: "5" });
+      setSearchResults(found.filter((result) => result.formatted).map(toSearchResult));
       setShowSuggestions(true);
     } catch (error) {
       console.error("Search error:", error);
@@ -108,16 +109,13 @@ export function ActivityLocationPicker({
     }
   };
 
-  const reverseGeocode = useCallback(async (lat: number, lng: number) => {
+  const nameFromPosition = useCallback(async (lat: number, lng: number) => {
     setIsReversing(true);
     try {
-      const response = await fetch(
-        `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}&addressdetails=1`,
-      );
-      const data = await response.json();
-      if (data?.display_name) {
-        setPlaceName(shortPlaceName(data));
-        setAddressHint(data.display_name);
+      const found = await reverseGeocode(lat, lng);
+      if (found?.formatted) {
+        setPlaceName(shortPlaceName(toSearchResult(found)));
+        setAddressHint(found.formatted);
       }
     } catch (error) {
       console.error("Reverse geocode error:", error);
@@ -132,13 +130,13 @@ export function ActivityLocationPicker({
     setAddressHint(null);
     setShowSuggestions(true);
     clearTimeout(debounceRef.current);
-    debounceRef.current = setTimeout(() => handleSearch(value), 1000);
+    debounceRef.current = setTimeout(() => handleSearch(value), 300);
   };
 
   const handleSelect = (result: SearchResult) => {
     setPlaceName(shortPlaceName(result));
     setAddressHint(result.display_name);
-    setCoordinates({ lat: parseFloat(result.lat), lng: parseFloat(result.lon) });
+    setCoordinates({ lat: result.lat, lng: result.lon });
     setShowSuggestions(false);
     setSearchResults([]);
   };
@@ -151,8 +149,8 @@ export function ActivityLocationPicker({
     setCoordinates(center);
     clearTimeout(reverseDebounceRef.current);
     if (placeNameRef.current.trim()) return;
-    reverseDebounceRef.current = setTimeout(() => reverseGeocode(center.lat, center.lng), 500);
-  }, [setCoordinates, reverseGeocode]);
+    reverseDebounceRef.current = setTimeout(() => nameFromPosition(center.lat, center.lng), 500);
+  }, [setCoordinates, nameFromPosition]);
 
   return (
     <div className="space-y-3 min-w-0">
@@ -191,6 +189,7 @@ export function ActivityLocationPicker({
                 </div>
               </button>
             ))}
+            <GeoapifyCredit className="px-4 py-2 border-t border-rule" />
           </div>
         )}
       </div>

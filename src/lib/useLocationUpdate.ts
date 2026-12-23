@@ -2,6 +2,8 @@ import { useEffect } from "react";
 import type { User } from "@supabase/supabase-js";
 import { supabase } from "./supabase";
 import { haversineDistance } from "./geo";
+import { placeName } from "./placeSearch";
+import { reverseGeocode } from "./geoapify";
 
 /**
  * Checks browser geolocation on mount and updates the user's profile
@@ -29,11 +31,8 @@ export function useLocationUpdate(
 
         let city: string | undefined;
         try {
-          const res = await fetch(
-            `https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}&accept-language=da_DK`,
-          );
-          const geo = await res.json();
-          city = geo.address?.city || geo.address?.town || geo.address?.village || geo.address?.municipality;
+          const found = await reverseGeocode(latitude, longitude);
+          city = found && placeName(found);
         } catch {
           // ignore
         }
