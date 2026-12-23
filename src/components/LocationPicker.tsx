@@ -1,24 +1,10 @@
 import { Loader2, MapPin, Search } from "lucide-react";
 import { useState } from "react";
+import { placeLabel, placeName, searchPlaces, type SearchResult } from "@/lib/placeSearch";
 import { Map } from "./Map";
 import { Button } from "./ui/button";
 import { InputWithIcon } from "./ui/input-width-icon";
 import { Or } from "./ui/ui";
-
-export interface SearchResult {
-  display_name: string;
-  lat: string;
-  lon: string;
-  address: {
-    city?: string;
-    town?: string;
-    village?: string;
-    state?: string;
-    postcode: string;
-    country: string;
-    country_code: string;
-  };
-}
 
 export interface IAddress {
   postcode: string;
@@ -105,11 +91,7 @@ export const LocationPicker = ({ coordinates, setAddress, setCoordinates, initia
 
     setIsSearching(true);
     try {
-      const response = await fetch(
-        `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}&addressdetails=1&limit=5`
-      );
-      const data: SearchResult[] = await response.json();
-      setSearchResults(data.filter((result) => result.address.city || result.address.town || result.address.village));
+      setSearchResults(await searchPlaces(query));
     } catch (error) {
       console.error("Search error:", error);
     } finally {
@@ -129,9 +111,9 @@ export const LocationPicker = ({ coordinates, setAddress, setCoordinates, initia
   };
 
   const handleLocationSelect = (result: SearchResult) => {
-    const cityName = result.address.city || result.address.town || result.address.village || "";
+    const cityName = placeName(result);
     setAddress({
-      postcode: result.address.postcode,
+      postcode: result.address.postcode ?? "",
       city: cityName,
       country: result.address.country,
       country_code: result.address.country_code,
@@ -192,8 +174,6 @@ export const LocationPicker = ({ coordinates, setAddress, setCoordinates, initia
         {showSuggestions && searchResults.length > 0 && (
           <div className="absolute z-10 w-full mt-1 bg-white rounded-none border border-rule max-h-60 overflow-auto">
             {searchResults.map((result, index) => {
-              const city = result.address.city || result.address.town || result.address.village;
-              const location = `${city}, ${result.address.country}`;
               return (
                 <button
                   key={index}
@@ -203,7 +183,7 @@ export const LocationPicker = ({ coordinates, setAddress, setCoordinates, initia
                 >
                   <div className="flex items-center gap-2">
                     <MapPin size={16} className="text-ink-muted" />
-                    <span>{location}</span>
+                    <span>{placeLabel(result)}</span>
                   </div>
                 </button>
               );
