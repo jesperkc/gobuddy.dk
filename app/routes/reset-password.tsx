@@ -1,12 +1,8 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
-import { ErrorBanner } from "@/components/ErrorBanner";
-import { PageTitle } from "@/components/PageTitle";
-import { SplitScreen } from "@/components/SplitScreen";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import photo from "@/assets/landing/hikers.webp";
+import { SignupLayout } from "@/components/signup/SignupLayout";
 import { translateAuthError } from "@/lib/auth-errors";
 import { useClientEffect } from "@/lib/ssr-utils";
 import { supabase } from "@/lib/supabase";
@@ -48,45 +44,62 @@ function ResetPassword() {
   };
 
   return (
-    <SplitScreen>
-      <PageTitle className="text-3xl tracking-tight">Ny adgangskode</PageTitle>
+    <SignupLayout
+      photo={photo}
+      actions={
+        <>
+          <Link to="/login" className="su-text-button inline-flex items-center">
+            Tilbage til log ind
+          </Link>
+          {link === "expired" && (
+            <Link to="/forgot-password" className="su-pill">
+              Send et nyt link
+            </Link>
+          )}
+          {link === "ok" && (
+            <button type="submit" form="reset-form" className="su-pill" disabled={isSaving}>
+              {isSaving ? "Gemmer…" : "Gem adgangskode"}
+            </button>
+          )}
+        </>
+      }
+    >
+      <h1 className="su-title">Ny adgangskode</h1>
       {link === "checking" && (
-        <p className="mt-4 text-ink-muted" role="status">
+        <p className="su-muted" role="status">
           Tjekker linket…
         </p>
       )}
-      {link === "expired" && (
-        <>
-          <p className="mt-4 text-ink-muted">Linket er udløbet eller allerede brugt.</p>
-          <Button asChild size="xl" className="mt-6 w-full">
-            <Link to="/forgot-password">Send et nyt link</Link>
-          </Button>
-        </>
-      )}
+      {link === "expired" && <p className="su-muted">Linket er udløbet eller allerede brugt.</p>}
       {link === "ok" && (
         <>
-          <ErrorBanner message={error} />
-          <form className="mt-4 space-y-4" onSubmit={handleSubmit}>
-            <div className="space-y-2">
-              <Label htmlFor="password">Vælg en ny adgangskode</Label>
-              <Input
+          {error && (
+            <p className="su-error" role="alert">
+              {error}
+            </p>
+          )}
+          <form id="reset-form" onSubmit={handleSubmit} className="flex flex-col gap-5">
+            <div className="su-field">
+              <label htmlFor="password">Vælg en ny adgangskode</label>
+              <input
                 id="password"
                 type="password"
+                className="su-input"
                 autoComplete="new-password"
+                aria-describedby="password-hint"
                 required
                 minLength={8}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
               />
-              <p className="text-sm text-ink-muted">Mindst 8 tegn</p>
+              <span id="password-hint" className="su-muted su-small">
+                Mindst 8 tegn
+              </span>
             </div>
-            <Button type="submit" variant="glow" size="xl" className="w-full" disabled={isSaving}>
-              {isSaving ? "Gemmer…" : "Gem adgangskode"}
-            </Button>
           </form>
         </>
       )}
-    </SplitScreen>
+    </SignupLayout>
   );
 }
 

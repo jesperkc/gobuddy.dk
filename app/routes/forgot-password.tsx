@@ -1,11 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { ErrorBanner } from "@/components/ErrorBanner";
-import { PageTitle } from "@/components/PageTitle";
-import { SplitScreen } from "@/components/SplitScreen";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import photo from "@/assets/landing/hikers.webp";
+import { SignupLayout } from "@/components/signup/SignupLayout";
 import { translateAuthError } from "@/lib/auth-errors";
 import { supabase } from "@/lib/supabase";
 
@@ -30,33 +26,51 @@ function ForgotPassword() {
   };
 
   return (
-    <SplitScreen>
-      <PageTitle className="text-3xl tracking-tight">Glemt adgangskode?</PageTitle>
+    <SignupLayout
+      photo={photo}
+      actions={
+        <>
+          <Link to="/login" className="su-text-button inline-flex items-center">
+            Tilbage til log ind
+          </Link>
+          {state !== "sent" && (
+            <button type="submit" form="forgot-form" className="su-pill" disabled={state === "sending"}>
+              {state === "sending" ? "Sender…" : "Send link"}
+            </button>
+          )}
+        </>
+      }
+    >
+      <h1 className="su-title">Glemt adgangskode?</h1>
       {state === "sent" ? (
-        <p className="mt-4 text-ink-muted" role="status">
+        <p className="su-muted" role="status">
           Hvis der findes en konto med {email}, har vi sendt et link, hvor du kan vælge en ny adgangskode. Tjek også spam.
         </p>
       ) : (
         <>
-          <p className="mt-2 mb-4 text-ink-muted">Skriv din email, så sender vi et link, hvor du kan vælge en ny.</p>
-          <ErrorBanner message={error} />
-          <form className="space-y-4" onSubmit={handleSubmit}>
-            <div className="space-y-2">
-              <Label htmlFor="email">Email</Label>
-              <Input id="email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+          <p className="su-muted">Skriv din e-mail, så sender vi et link, hvor du kan vælge en ny.</p>
+          {error && (
+            <p className="su-error" role="alert">
+              {error}
+            </p>
+          )}
+          <form id="forgot-form" onSubmit={handleSubmit} className="flex flex-col gap-5">
+            <div className="su-field">
+              <label htmlFor="email">E-mail</label>
+              <input
+                id="email"
+                type="email"
+                className="su-input"
+                autoComplete="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+              />
             </div>
-            <Button type="submit" variant="glow" size="xl" className="w-full" disabled={state === "sending"}>
-              {state === "sending" ? "Sender…" : "Send link"}
-            </Button>
           </form>
         </>
       )}
-      <p className="mt-6 text-center">
-        <Link to="/login" className="font-medium text-ink hover:text-ink">
-          Tilbage til log ind
-        </Link>
-      </p>
-    </SplitScreen>
+    </SignupLayout>
   );
 }
 

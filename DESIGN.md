@@ -121,7 +121,7 @@ components:
 
 This is the design system for the whole site. It follows the component library (https://claude.ai/artifact/DjMFk8YhAsJbqWErbKuUvx). Where this file, the library and older pages disagree, build new work from the library.
 
-The app pages are built this way. The front page (`src/components/landing/landing.css`) and the signup flow (`src/components/signup/signup.css`) still use an earlier version: off-white paper #F6F5F2 and New Amsterdam item titles. Keep them consistent when making small changes there, and don't restyle them unless asked.
+The app pages are built this way. The front page (`src/components/landing/landing.css`), and signup, login and the password pages (`src/components/signup/signup.css`), still use an earlier version: off-white paper #F6F5F2 and New Amsterdam item titles. Keep them consistent when making small changes there, and don't restyle them unless asked.
 
 ## Direction
 
