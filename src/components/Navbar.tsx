@@ -28,6 +28,9 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTr
 import { useAuth } from "@/contexts/AuthContext";
 import { isBrowser } from "@/lib/ssr-utils";
 import { useUserProfileStore } from "@/store/userProfile";
+import { useNotificationsStore } from "@/store/notifications";
+import { useNotificationsSync } from "@/lib/useNotificationsSync";
+import { NotificationBell } from "./NotificationBell";
 
 // Initials for the avatar fallback, e.g. "Jesper Klitgaard" -> "JK"
 const getInitials = (name?: string) =>
@@ -106,6 +109,11 @@ export const Navbar = React.forwardRef<HTMLElement, NavbarProps>(
     const { logout, user, isAdmin } = useAuth();
     const { profile, loadProfile } = useUserProfileStore();
     const navigate = useNavigate();
+    useNotificationsSync(user?.id);
+    const unreadMessages = useNotificationsStore((s) => s.unreadMessages);
+    // "Beskeder (3)": a plain count, the red badge is for the bell
+    const label = (item: NavbarNavItem) =>
+      item.href === "/chat" && unreadMessages > 0 ? `${item.label} (${unreadMessages})` : item.label;
 
     const handleLogout = async () => {
       setMobileOpen(false);
@@ -154,7 +162,7 @@ export const Navbar = React.forwardRef<HTMLElement, NavbarProps>(
                       className="flex items-center gap-3 rounded-md px-3 py-2 font-medium transition-colors hover:bg-accent hover:text-accent-foreground"
                     >
                       {item.icon}
-                      {item.label}
+                      {label(item)}
                     </Link>
                   ))}
                 </nav>
@@ -180,7 +188,7 @@ export const Navbar = React.forwardRef<HTMLElement, NavbarProps>(
                       className={cn(navigationMenuTriggerStyle(), "gap-2 rounded-none border-b-[1.5px] bg-transparent px-1 mx-2 hover:bg-transparent focus:bg-transparent data-[active]:bg-transparent")}
                     >
                       {item.icon}
-                      {item.label}
+                      {label(item)}
                     </Link>
                   </NavigationMenuLink>
                 </NavigationMenuItem>
@@ -190,6 +198,7 @@ export const Navbar = React.forwardRef<HTMLElement, NavbarProps>(
 
           {/* Right: user menu */}
           <div className="flex items-center gap-2">
+            {isBrowser && user && <NotificationBell />}
             {isBrowser && user ? (
               <UserMenu
                 userName={profile?.first_name}

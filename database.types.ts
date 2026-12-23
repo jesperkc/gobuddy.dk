@@ -701,6 +701,61 @@ export type Database = {
           },
         ]
       }
+      notifications: {
+        Row: {
+          actor_id: string | null
+          created_at: string
+          data: Json
+          event_id: string
+          id: number
+          read_at: string | null
+          type: string
+          user_id: string
+        }
+        Insert: {
+          actor_id?: string | null
+          created_at?: string
+          data?: Json
+          event_id: string
+          id?: never
+          read_at?: string | null
+          type: string
+          user_id: string
+        }
+        Update: {
+          actor_id?: string | null
+          created_at?: string
+          data?: Json
+          event_id?: string
+          id?: never
+          read_at?: string | null
+          type?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notifications_actor_id_fkey"
+            columns: ["actor_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["profile_id"]
+          },
+          {
+            foreignKeyName: "notifications_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["event_id"]
+          },
+          {
+            foreignKeyName: "notifications_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["profile_id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           age: number | null
@@ -1100,6 +1155,7 @@ export type Database = {
       is_email_verified: { Args: never; Returns: boolean }
       is_import_secret: { Args: { candidate: string }; Returns: boolean }
       mark_chat_read: { Args: { p_buddy_id: string }; Returns: undefined }
+      mark_notifications_read: { Args: { p_ids?: number[] }; Returns: undefined }
       mark_email_verified: { Args: never; Returns: string }
       unsend_message: {
         Args: { p_message_id: number }
