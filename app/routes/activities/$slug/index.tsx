@@ -6,10 +6,11 @@ import { DefaultLayout } from "../../../../src/components/AppShell";
 import { ProtectedRoute, type AuthedProps } from "../../../../src/components/ProtectedRoute";
 import { useEventsStore, formatEventDate, isOfficial, matchArtTeams, type EventWithDetails } from "../../../../src/store/events";
 import { Button } from "../../../../src/components/ui/button";
-import { Avatar, AvatarFallback } from "../../../../src/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "../../../../src/components/ui/avatar";
 import { Map } from "../../../../src/components/Map";
 import { Skeleton } from "../../../../src/components/ui/skeleton";
 import { InterestBadge } from "../../../../src/components/InterestBadge";
+import { ActivityTile } from "../../../../src/components/ActivityTile";
 import { MatchHero } from "../../../../src/components/MatchHero";
 import { OfficialEventDetail } from "../../../../src/components/OfficialEventDetail";
 import { requireVerifiedEmail } from "../../../../src/store/emailVerification";
@@ -115,6 +116,8 @@ function EventDetailPage({ user, profile }: AuthedProps) {
     setActionLoading(false);
   };
 
+  const creatorPhoto = event.event_participants.find((p) => p.profile_id === event.creator_id)?.profiles?.avatar_url;
+
   const backLink = (
     <Link to="/activities" className="inline-flex items-center gap-1 text-sm text-ink-muted hover:text-ink mb-4">
       <ArrowLeft className="h-4 w-4" />
@@ -129,14 +132,15 @@ function EventDetailPage({ user, profile }: AuthedProps) {
           <MatchHero event={event} {...teams}>
             {isOpen &&
               (isParticipant ? (
-                <p className="flex shrink-0 items-center justify-center gap-2 rounded-full bg-white/95 px-6 py-2.5 font-medium text-rifle">
-                  <Check className="h-4 w-4" aria-hidden="true" />
+                <p className="flex shrink-0 items-center gap-2 py-3 text-lg font-semibold text-ink">
+                  <Check className="h-5 w-5" aria-hidden="true" />
                   Du skal med
                 </p>
               ) : (
                 <Button
+                  variant="action"
                   size="lg"
-                  className="h-12 shrink-0 bg-jungle text-base font-semibold text-rifle hover:bg-jungle"
+                  className="shrink-0"
                   onClick={handleJoin}
                   disabled={actionLoading}
                 >
@@ -149,7 +153,10 @@ function EventDetailPage({ user, profile }: AuthedProps) {
       header={
         <div>
           {backLink}
-          <h1 className="text-5xl text-ink leading-none">{event.title}</h1>
+          <div className="flex items-center gap-5 sm:gap-8">
+            {!isOfficial(event) && <ActivityTile icon={interests[0]?.icon} className="h-24 w-28 sm:h-36 sm:w-48" />}
+            <h1 className="min-w-0 text-4xl leading-none tracking-[-0.015em] text-ink text-balance break-words sm:text-7xl">{event.title}</h1>
+          </div>
         </div>
       }
     >
@@ -158,19 +165,19 @@ function EventDetailPage({ user, profile }: AuthedProps) {
 
         {/* Status banners */}
         {isCancelled && (
-          <div className="rounded-none bg-heath border border-chestnut/40 p-3 mb-4 flex items-center gap-2 text-chestnut text-sm">
+          <div className="border border-ink p-4 mb-4 flex items-center gap-2 text-ink">
             <AlertTriangle className="h-4 w-4 shrink-0" />
             Denne aktivitet er aflyst
           </div>
         )}
         {isPast && !isCancelled && (
-          <div className="rounded-none bg-rice border border-rule p-3 mb-4 text-ink-muted text-sm">
+          <div className="border border-rule p-4 mb-4 text-ink-muted">
             Denne aktivitet er afsluttet
           </div>
         )}
 
         {isInvitation && (
-          <div className="rounded-none bg-shelduck border border-shelduck p-3 mb-4 text-rifle text-sm">
+          <div className="border border-ink p-4 mb-4 text-lg text-ink">
             {event.creator?.first_name ?? "Nogen"} har foreslået det her til dig. Sig ja, hvis tidspunktet passer.
           </div>
         )}
@@ -204,10 +211,10 @@ function EventDetailPage({ user, profile }: AuthedProps) {
         )}
 
         {/* Meta */}
-        <div className="flex flex-col gap-1.5 text-sm text-ink-muted mb-4">
+        <div className="flex flex-col gap-2 text-ink mb-4">
           <span className="flex items-center gap-1.5">
             <Calendar className="h-4 w-4" />
-            <span className="capitalize">{formatEventDate(event)}</span>
+            <span className="first-letter:capitalize">{formatEventDate(event)}</span>
           </span>
           <span className="flex items-center gap-1.5">
             <MapPin className="h-4 w-4" />
@@ -239,7 +246,7 @@ function EventDetailPage({ user, profile }: AuthedProps) {
         )}
 
         {/* Map */}
-        <div className="rounded-none overflow-hidden border border-rule mb-6">
+        <div className="isolate mb-6 h-64 overflow-hidden sm:h-80">
           <Map coords={{ lat: event.latitude, lng: event.longitude }} />
         </div>
 
@@ -247,7 +254,7 @@ function EventDetailPage({ user, profile }: AuthedProps) {
         {!isCancelled && !isPast && (
           <div className="flex gap-3 mb-8">
             {!isParticipant && !isFull && (
-              <Button onClick={handleJoin} disabled={actionLoading}>
+              <Button variant="action" size="lg" onClick={handleJoin} disabled={actionLoading}>
                 {actionLoading ? "..." : isInvitation ? "Ja, jeg kommer" : "Deltag"}
               </Button>
             )}
@@ -278,14 +285,15 @@ function EventDetailPage({ user, profile }: AuthedProps) {
         {/* Creator */}
         {event.creator && (
         <div className="mb-6">
-          <h2 className="text-ink mb-2 font-sans text-[13px] font-semibold">Oprettet af</h2>
+          <h2 className="mb-3 text-3xl leading-none text-ink">Oprettet af</h2>
           <Link
             to="/buddy/$slug"
             params={{ slug: event.creator.slug }}
-            className="inline-flex items-center gap-2 text-sm text-ink hover:text-ink"
+            className="inline-flex items-center gap-3 font-semibold text-ink hover:text-ink"
           >
-            <Avatar className="h-7 w-7">
-              <AvatarFallback className="text-xs">
+            <Avatar className="h-12 w-12">
+              {creatorPhoto && <AvatarImage src={creatorPhoto} alt="" />}
+              <AvatarFallback className="text-sm">
                 {event.creator.first_name?.slice(0, 2).toUpperCase() ?? "?"}
               </AvatarFallback>
             </Avatar>
@@ -297,19 +305,20 @@ function EventDetailPage({ user, profile }: AuthedProps) {
         {/* Participants */}
         {event.event_participants.length > 0 && (
           <div>
-            <h2 className="text-ink mb-2 font-sans text-[13px] font-semibold">
+            <h2 className="mb-3 text-3xl leading-none text-ink">
               Deltagere ({event.event_participants.length})
             </h2>
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-x-6 gap-y-3">
               {event.event_participants.flatMap(({ profiles: p }) => (p ? [p] : [])).map((p) => (
                 <Link
                   key={p.profile_id}
                   to="/buddy/$slug"
                   params={{ slug: p.slug }}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-rice px-3 py-1.5 text-sm text-ink hover:bg-fog"
+                  className="inline-flex items-center gap-3 font-semibold text-ink hover:text-ink"
                 >
-                  <Avatar className="h-5 w-5">
-                    <AvatarFallback className="text-[10px]">
+                  <Avatar className="h-12 w-12">
+                    {p.avatar_url && <AvatarImage src={p.avatar_url} alt="" />}
+                    <AvatarFallback className="text-sm">
                       {p.first_name?.slice(0, 2).toUpperCase() ?? "?"}
                     </AvatarFallback>
                   </Avatar>

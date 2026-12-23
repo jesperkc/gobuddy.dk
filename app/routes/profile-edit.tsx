@@ -445,12 +445,12 @@ export function ProfileEdit({ user }: Pick<AuthedProps, "user">) {
       <div className={cn("space-y-6", dirty && "pb-28")}>
         <ErrorBanner message={error} />
 
-        <div className="rounded-none border border-rule bg-white lg:grid lg:grid-cols-[13rem_minmax(0,1fr)]">
-          <div className="px-4 pt-2 sm:px-6 lg:border-r lg:border-rule lg:px-0 lg:py-6 lg:pr-4">
+        <div className="border-t-[1.5px] border-ink lg:grid lg:grid-cols-[13rem_minmax(0,1fr)]">
+          <div className="pt-2 lg:border-r lg:border-rule lg:py-6 lg:pr-4">
             <ProfileTabBar fill sideOnDesktop tabs={tabs} activeTab={activeTab} onTabChange={(id) => setTab(id as TabType)} />
           </div>
 
-          <div role="tabpanel" id={`tabpanel-${activeTab}`} aria-labelledby={`tab-${activeTab}`} className="p-4 sm:p-6 lg:p-8">
+          <div role="tabpanel" id={`tabpanel-${activeTab}`} aria-labelledby={`tab-${activeTab}`} className="py-6 lg:py-8 lg:pl-10">
             {activeTab === "details" && (
               <AboutSection
                 values={form.about}
@@ -483,7 +483,7 @@ export function ProfileEdit({ user }: Pick<AuthedProps, "user">) {
                   <section className="space-y-4">
                     <div>
                       <h2 className="text-3xl leading-tight">Sport</h2>
-                      <p className="text-ink-muted">Det du selv dyrker. Tryk på en sport for at skrive om den.</p>
+                      <p className="text-ink-muted">Det du selv dyrker. Skriv gerne lidt om hver sport.</p>
                     </div>
                     <InterestChipSection
                       interests={groups.sport}

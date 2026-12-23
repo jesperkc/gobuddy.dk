@@ -1,11 +1,7 @@
 import { useState, useRef, type SyntheticEvent } from "react";
 import { Camera, Crop, Loader2, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import {
-  Avatar,
-  AvatarFallback,
-  AvatarImage,
-} from "@/components/ui/avatar";
+import { BuddyPhoto } from "@/components/BuddyPhoto";
 import {
   Dialog,
   DialogContent,
@@ -205,23 +201,16 @@ export function AvatarEditor({
   return (
     <div>
       <h2 className="text-3xl mb-4 leading-tight">Profilbillede</h2>
-      <div className="flex items-center gap-6">
-        <div className="relative group">
-          <Avatar className="h-24 w-24 text-3xl">
-            {avatarUrl && (
-              <AvatarImage src={avatarUrl} alt={profileName || ""} />
-            )}
-            <AvatarFallback className="">
-              {profileName?.slice(0, 2).toUpperCase() || "?"}
-            </AvatarFallback>
-          </Avatar>
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:gap-6">
+        <div className="relative w-full max-w-72">
+          <BuddyPhoto name={profileName} avatarUrl={avatarUrl} className="aspect-square w-full" />
           {uploading && (
-            <div className="absolute inset-0 flex items-center justify-center rounded-full bg-black/40">
+            <div className="absolute inset-0 flex items-center justify-center bg-black/40">
               <Loader2 className="h-6 w-6 animate-spin text-white" />
             </div>
           )}
         </div>
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-col items-start gap-2">
           <input
             ref={inputRef}
             type="file"
@@ -232,7 +221,7 @@ export function AvatarEditor({
           <Button
             type="button"
             variant="outline"
-            size="sm"
+            size="lg"
             disabled={uploading}
             onClick={() => inputRef.current?.click()}
           >
@@ -243,7 +232,7 @@ export function AvatarEditor({
             <Button
               type="button"
               variant="ghost"
-              size="sm"
+              size="lg"
               disabled={uploading}
               onClick={handleDelete}
             >

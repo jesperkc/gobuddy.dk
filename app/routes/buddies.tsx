@@ -246,21 +246,21 @@ function DiscoverPage({ user, profile }: AuthedProps) {
       <div className="space-y-6">
         {/* Soft prompts — shown alongside results, not as a gate */}
         {!hasInterests && !loading && (
-          <div className="rounded-none border border-yellow-200 bg-yellow-50 p-4 text-sm text-yellow-800 flex items-center gap-2">
+          <div className="border border-ink p-4 text-ink flex items-center gap-2">
             <Search className="w-4 h-4 shrink-0" />
             Tilføj interesser for at finde buddies med fælles interesser.
           </div>
         )}
 
         {!hasLocation && !loading && (
-          <div className="rounded-none border border-yellow-200 bg-yellow-50 p-4 text-sm text-yellow-800 flex items-center gap-2">
+          <div className="border border-ink p-4 text-ink flex items-center gap-2">
             <MapPin className="w-4 h-4 shrink-0" />
             Tilføj din placering for at se afstand til andre buddies.
           </div>
         )}
 
         {/* Error */}
-        {error && <div className="rounded-none border border-chestnut/40 bg-heath p-4 text-sm text-chestnut">{error}</div>}
+        {error && <div className="border border-chestnut p-4 font-medium text-chestnut">{error}</div>}
 
         {/* Loading */}
         {loading && (
@@ -294,17 +294,12 @@ function DiscoverPage({ user, profile }: AuthedProps) {
               </Select>
             </div>
 
-            <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-              {Array.from({ length: 8 }).map((_, i) => (
-                <div key={i} className="flex flex-col items-center rounded-none border border-rule bg-white p-5 animate-pulse">
-                  <div className="h-16 w-16 rounded-full bg-fog mb-3" />
-                  <div className="h-4 w-20 bg-fog rounded mb-2" />
-                  <div className="h-3 w-16 bg-fog rounded" />
-                  <div className="mt-3 flex flex-wrap justify-center gap-1.5">
-                    <div className="h-5 w-14 bg-fog rounded-full" />
-                    <div className="h-5 w-20 bg-fog rounded-full" />
-                    <div className="h-5 w-12 bg-fog rounded-full" />
-                  </div>
+            <div className="grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-7 lg:grid-cols-3">
+              {Array.from({ length: 6 }).map((_, i) => (
+                <div key={i} className="animate-pulse">
+                  <div className="aspect-[4/3] w-full bg-fog" />
+                  <div className="mt-3 h-6 w-32 max-w-full bg-fog" />
+                  <div className="mt-3 h-7 w-44 max-w-full bg-fog" />
                 </div>
               ))}
             </div>
@@ -343,7 +338,7 @@ function DiscoverPage({ user, profile }: AuthedProps) {
               </Select>
             </div>
 
-            <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+            <div className="grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-7 lg:grid-cols-3">
               {visibleBuddies.map((buddy, i) => (
                 <BuddyCard
                   key={buddy.profile_id}
@@ -362,7 +357,7 @@ function DiscoverPage({ user, profile }: AuthedProps) {
               <div className="text-center pt-2">
                 <button
                   onClick={() => setVisibleCount((c) => c + 12)}
-                  className="px-6 py-2 rounded-none border border-ink text-sm font-medium text-ink hover:bg-rice transition-colors"
+                  className="px-6 py-2 rounded-none border border-ink text-sm font-medium text-ink hover:bg-fog transition-colors"
                 >
                   Vis flere
                 </button>

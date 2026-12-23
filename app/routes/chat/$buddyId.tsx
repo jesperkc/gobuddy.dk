@@ -1,11 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState, useRef, useCallback } from "react";
-import { ArrowLeft, Send, CalendarPlus } from "lucide-react";
+import { ArrowLeft, CalendarPlus } from "lucide-react";
 import { DefaultLayout } from "../../../src/components/AppShell";
 import { ProtectedRoute, type AuthedProps } from "../../../src/components/ProtectedRoute";
 import { supabase } from "../../../src/lib/supabase";
 import { Button } from "../../../src/components/ui/button";
-import { Avatar, AvatarFallback } from "../../../src/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "../../../src/components/ui/avatar";
 import { Input } from "@/components/ui/input";
 import type { Message } from "../../../src/lib/chat-types";
 import { parseProposal } from "@/lib/proposals";
@@ -23,6 +23,8 @@ function ChatPage({ user }: AuthedProps) {
   const [sending, setSending] = useState(false);
   const [buddyName, setBuddyName] = useState<string | null>(null);
   const [buddySlug, setBuddySlug] = useState<string | null>(null);
+  const [buddyCity, setBuddyCity] = useState<string | null>(null);
+  const [buddyAvatar, setBuddyAvatar] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [proposalOpen, setProposalOpen] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -37,11 +39,13 @@ function ChatPage({ user }: AuthedProps) {
     if (!buddyId) return;
 
     async function loadBuddy() {
-      const { data } = await supabase.from("profiles").select("first_name, slug").eq("profile_id", buddyId).single();
+      const { data } = await supabase.from("profiles").select("first_name, slug, city, avatar_url").eq("profile_id", buddyId).single();
 
       if (data) {
         setBuddyName(data.first_name);
         setBuddySlug(data.slug);
+        setBuddyCity(data.city);
+        setBuddyAvatar(data.avatar_url);
       }
     }
 
@@ -185,16 +189,32 @@ function ChatPage({ user }: AuthedProps) {
   return (
     <DefaultLayout
       header={
-        <div className="flex items-center gap-3">
-          <Link to="/chat" className="text-ink-muted hover:text-ink">
+        <div className="flex items-center gap-4 border-b border-rule pb-4">
+          <Link to="/chat" aria-label="Tilbage til beskeder" className="text-ink-muted hover:text-ink">
             <ArrowLeft className="w-5 h-5" />
           </Link>
-          <Link to="/buddy/$slug" params={{ slug: buddySlug || buddyId }} className="flex items-center gap-3 no-underline text-inherit">
-            <Avatar className="h-9 w-9">
-              <AvatarFallback className=" text-sm">{buddyInitials}</AvatarFallback>
+          <Link to="/buddy/$slug" params={{ slug: buddySlug || buddyId }} className="flex min-w-0 flex-1 items-center gap-4 no-underline text-inherit">
+            <Avatar className="h-14 w-14 text-lg sm:h-18 sm:w-18">
+              {buddyAvatar && <AvatarImage src={buddyAvatar} alt="" />}
+              <AvatarFallback>{buddyInitials}</AvatarFallback>
             </Avatar>
-            <p className="font-medium leading-tight">{buddyName || "Anonym"}</p>
+            <div className="min-w-0">
+              <h1 className="truncate font-item text-2xl font-medium leading-tight">{buddyName || "Anonym"}</h1>
+              {buddyCity && <p className="truncate text-sm text-ink-muted">{buddyCity}</p>}
+            </div>
           </Link>
+          <Button
+            type="button"
+            variant="outline"
+            className="shrink-0"
+            aria-label="Foreslå en tur"
+            onClick={() => {
+              if (requireVerifiedEmail()) setProposalOpen(true);
+            }}
+          >
+            <CalendarPlus />
+            <span className="hidden sm:inline">Foreslå en tur</span>
+          </Button>
         </div>
       }
     >
@@ -206,7 +226,7 @@ function ChatPage({ user }: AuthedProps) {
             <div className="space-y-3 animate-pulse">
               {[1, 2, 3].map((i) => (
                 <div key={i} className={`flex ${i % 2 === 0 ? "justify-end" : ""}`}>
-                  <div className={`h-10 rounded-none ${i % 2 === 0 ? "bg-heath w-40" : "bg-fog w-48"}`} />
+                  <div className={`h-10 rounded-none ${i % 2 === 0 ? "bg-fog w-40" : "bg-fog w-48"}`} />
                 </div>
               ))}
             </div>
@@ -232,8 +252,8 @@ function ChatPage({ user }: AuthedProps) {
               <EmojiMessage content={msg.content} count={emojiCount} isMe={isMe} time={time} size="lg" />
             ) : (
               <div
-                className={`min-w-0 px-4 py-2 rounded-none text-sm ${unsendable ? "" : "max-w-[75%]"} ${
-                  isMe ? "bg-ink text-white rounded-br-md" : "bg-fog text-ink rounded-bl-md"
+                className={`min-w-0 px-4 py-2.5 text-base ${unsendable ? "" : "max-w-[75%]"} ${
+                  isMe ? "bg-ink text-white" : "border border-[#B9BBB9] text-ink"
                 }`}
               >
                 <p className="whitespace-pre-wrap break-words">{msg.content}</p>
@@ -267,31 +287,19 @@ function ChatPage({ user }: AuthedProps) {
         </div>
 
         {/* Input */}
-        <form onSubmit={handleSend} className="flex items-center gap-2 pt-3 border-t">
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            className="h-10 w-10 shrink-0 text-ink hover:bg-heath"
-            title="Foreslå en tur"
-            aria-label="Foreslå en tur"
-            onClick={() => {
-              if (requireVerifiedEmail()) setProposalOpen(true);
-            }}
-          >
-            <CalendarPlus className="w-4 h-4" />
-          </Button>
+        <form onSubmit={handleSend} className="flex items-center gap-3 border-t border-rule pt-4">
           <Input
             ref={inputRef}
             type="text"
             value={newMessage}
             onChange={(e) => setNewMessage(e.target.value)}
             placeholder="Skriv en besked..."
-            className="flex-1 rounded-full"
+            className="h-12 flex-1"
+            aria-label="Besked"
             autoFocus
           />
-          <Button type="submit" disabled={!newMessage.trim() || sending} size="icon" className="h-10 w-10 shrink-0">
-            <Send className="w-4 h-4" />
+          <Button type="submit" disabled={!newMessage.trim() || sending} size="lg" className="shrink-0">
+            Send
           </Button>
         </form>
       </div>

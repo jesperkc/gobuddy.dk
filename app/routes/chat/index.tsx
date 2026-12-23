@@ -5,9 +5,10 @@ import { MessageCircle, ArrowRight } from "lucide-react";
 import { DefaultLayout } from "../../../src/components/AppShell";
 import { ProtectedRoute, type AuthedProps } from "../../../src/components/ProtectedRoute";
 import { supabase } from "../../../src/lib/supabase";
-import { Avatar, AvatarFallback } from "../../../src/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "../../../src/components/ui/avatar";
 import type { Message, ChatThread } from "../../../src/lib/chat-types";
 import { isHighfiveContent, unsentText } from "@/lib/messages";
+import { parseProposal } from "@/lib/proposals";
 
 function InboxPage({ user }: AuthedProps) {
   const [threads, setThreads] = useState<ChatThread[]>([]);
@@ -44,16 +45,17 @@ function InboxPage({ user }: AuthedProps) {
 
         // Fetch buddy names
         const buddyIds = Array.from(threadMap.keys());
-        const { data: profiles } = await supabase.from("profiles").select("profile_id, first_name").in("profile_id", buddyIds);
+        const { data: profiles } = await supabase.from("profiles").select("profile_id, first_name, avatar_url").in("profile_id", buddyIds);
 
-        const nameMap = new Map<string, string | null>();
+        const profileMap = new Map<string, { first_name: string | null; avatar_url: string | null }>();
         for (const p of profiles || []) {
-          nameMap.set(p.profile_id, p.first_name);
+          profileMap.set(p.profile_id, p);
         }
 
         const result: ChatThread[] = buddyIds.map((buddyId) => ({
           buddy_id: buddyId,
-          buddy_name: nameMap.get(buddyId) || null,
+          buddy_name: profileMap.get(buddyId)?.first_name || null,
+          buddy_avatar: profileMap.get(buddyId)?.avatar_url || null,
           last_message: threadMap.get(buddyId)!,
         }));
 
@@ -120,35 +122,43 @@ function InboxPage({ user }: AuthedProps) {
         )}
 
         {!loading && threads.length > 0 && (
-          <div className="space-y-2">
+          <div className="border-t-[1.5px] border-ink">
             {threads.map((thread) => {
               const initials = thread.buddy_name ? thread.buddy_name.slice(0, 2).toUpperCase() : "?";
+              const { last_message: last } = thread;
+              const unread = last.sender_id !== user?.id && !last.read_at && !last.unsent_at;
 
               return (
                 <Link
                   key={thread.buddy_id}
                   to="/chat/$buddyId"
                   params={{ buddyId: thread.buddy_id }}
-                  className="flex items-center gap-3 rounded-none border p-4 hover:bg-rice transition-colors no-underline text-inherit"
+                  className="flex items-center gap-4 border-b border-rule py-4 transition-opacity hover:opacity-70 no-underline text-inherit"
                 >
-                  <Avatar className="h-10 w-10">
-                    <AvatarFallback className=" text-sm">{initials}</AvatarFallback>
+                  <Avatar className="h-15 w-15 text-lg">
+                    {thread.buddy_avatar && <AvatarImage src={thread.buddy_avatar} alt="" />}
+                    <AvatarFallback>{initials}</AvatarFallback>
                   </Avatar>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between">
-                      <span className="font-medium">{thread.buddy_name || "Anonym"}</span>
-                      <span className="text-xs text-ink-muted">{formatTime(thread.last_message.created_at)}</span>
+                      <span className="font-semibold">{thread.buddy_name || "Anonym"}</span>
+                      <span className="text-sm text-ink-muted">{formatTime(thread.last_message.created_at)}</span>
                     </div>
-                    <p className="text-sm text-ink-muted truncate mt-0.5">
+                    <p className={`truncate mt-0.5 ${unread ? "font-bold text-ink" : "text-ink-muted"}`}>
                       {thread.last_message.unsent_at
                         ? unsentText(
                             isHighfiveContent(thread.last_message.content) ? "highfive" : "message",
                             thread.last_message.sender_id === user?.id,
                             thread.buddy_name,
                           )
-                        : `${thread.last_message.sender_id === user?.id ? "Dig: " : ""}${thread.last_message.content}`}
+                        : `${thread.last_message.sender_id === user?.id ? "Dig: " : ""}${parseProposal(thread.last_message.content)?.text ?? thread.last_message.content}`}
                     </p>
                   </div>
+                  {unread && (
+                    <span className="size-2.5 shrink-0 rounded-full bg-notify">
+                      <span className="sr-only">Ulæst</span>
+                    </span>
+                  )}
                 </Link>
               );
             })}

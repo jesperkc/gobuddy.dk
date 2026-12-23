@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
-import { Lock, MailCheck } from "lucide-react";
+import { Lock, Mail } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/lib/supabase";
 import { translateAuthError } from "@/lib/auth-errors";
 import { track } from "@/lib/track";
 import { useEmailVerificationStore } from "@/store/emailVerification";
 import { Button } from "@/components/ui/button";
+import cyclingImg from "@/assets/landing/interest-cycling.webp";
 import { DefaultLayout } from "@/components/AppShell";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
@@ -102,32 +103,34 @@ export function EmailVerificationDialog() {
   );
 }
 
-/** Slim notice shown while the email is unverified. */
+/** Notice between two rules, shown while the email is unverified. */
 export function VerifyEmailBanner() {
   const verified = useEmailVerificationStore((s) => s.verified);
   const openDialog = useEmailVerificationStore((s) => s.openDialog);
   if (verified !== false) return null;
 
   return (
-    <div className="rounded-none border border-rule bg-heath p-4 sm:px-5 flex flex-col sm:flex-row sm:items-center gap-3">
-      <MailCheck className="w-5 h-5 text-ink shrink-0 hidden sm:block" aria-hidden="true" />
-      <p className="text-sm text-ink flex-1">
-        <span className="font-medium">Bekræft din email for at se buddies i nærheden og feedet.</span> Indtil da kan du gøre din profil klar.
-      </p>
-      <Button onClick={openDialog} size="sm" className="bg-ink hover:opacity-85 text-white self-start sm:self-auto">
+    <section className="flex flex-col gap-4 border-b border-b-rule border-t-[1.5px] border-t-ink py-6 sm:flex-row sm:items-center sm:gap-6">
+      <Mail className="hidden size-10 shrink-0 text-ink sm:block" strokeWidth={1.5} aria-hidden="true" />
+      <div className="flex-1">
+        <h2 className="text-3xl leading-tight text-ink text-balance lg:text-[2.5rem]">Bekræft din email for at se buddies i nærheden og feedet</h2>
+        <p className="mt-1 text-ink-muted">Indtil da kan du gøre din profil klar.</p>
+      </div>
+      <Button onClick={openDialog} size="lg" className="self-start sm:self-auto">
         Bekræft nu
       </Button>
-    </div>
+    </section>
   );
 }
 
-/** Quiet inline note for a section that is locked until the email is verified. No button: the banner carries the one CTA. */
+/** Stands in for a section that is locked until the email is verified. No button: the banner carries the one CTA. */
 export function LockedNote() {
   return (
-    <p className="flex items-center gap-2 text-sm text-ink-muted">
-      <Lock className="w-4 h-4 shrink-0" aria-hidden="true" />
-      Låses op, når du har bekræftet din email.
-    </p>
+    <div className="relative isolate flex min-h-52 flex-col justify-end gap-3 overflow-hidden bg-ink p-6 text-white">
+      <img src={cyclingImg} alt="" className="absolute inset-0 -z-10 h-full w-full object-cover opacity-30 grayscale" />
+      <Lock className="size-8" strokeWidth={1.5} aria-hidden="true" />
+      <p className="text-lg font-semibold">Låses op, når du har bekræftet din email.</p>
+    </div>
   );
 }
 
@@ -135,11 +138,11 @@ export function LockedNote() {
 export function LockedUntilVerified({ title = "Bekræft din email for at se andre" }: { title?: string }) {
   const openDialog = useEmailVerificationStore((s) => s.openDialog);
   return (
-    <section className="rounded-none bg-rice text-center p-8 sm:p-12">
-      <Lock className="w-6 h-6 text-ink-muted mx-auto mb-3" aria-hidden="true" />
-      <h2 className="mb-1 leading-tight">{title}</h2>
-      <p className="text-sm text-ink-muted mb-4">Det beskytter alle på GoBuddy mod falske profiler. Det tager kun et øjeblik.</p>
-      <Button variant="dark" onClick={openDialog}>
+    <section className="border-t-[1.5px] border-ink pt-8">
+      <Lock className="mb-5 size-10 text-ink" strokeWidth={1.5} aria-hidden="true" />
+      <h2 className="max-w-3xl text-5xl leading-none text-balance sm:text-6xl">{title}</h2>
+      <p className="mt-4 mb-6 text-lg text-ink-muted">Det beskytter alle på GoBuddy mod falske profiler. Det tager kun et øjeblik.</p>
+      <Button onClick={openDialog} size="lg">
         Bekræft min email
       </Button>
     </section>

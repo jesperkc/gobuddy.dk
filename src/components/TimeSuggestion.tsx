@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { CalendarClock, Check, X } from "lucide-react";
+import { Check, X } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -93,9 +93,7 @@ interface TimeSuggestionCardProps {
 export function TimeSuggestionCard({ suggestion, viewer, onApprove, onDecline, onWithdraw }: TimeSuggestionCardProps) {
   const { status, suggestedBy, note } = suggestion;
   const when = formatSuggestionTime(suggestion.date, suggestion.time);
-
-  const tone =
-    status === "approved" ? "bg-shelduck border-shelduck text-rifle" : status === "pending" ? "bg-heath border-rule text-ink" : "bg-rice border-rule text-ink-muted";
+  const closed = status === "declined" || status === "withdrawn";
 
   const heading = {
     pending: viewer === "creator" ? `${suggestedBy} foreslår et andet tidspunkt` : "Du har foreslået et andet tidspunkt",
@@ -105,30 +103,30 @@ export function TimeSuggestionCard({ suggestion, viewer, onApprove, onDecline, o
   }[status];
 
   return (
-    <div className={`rounded-none border p-3 text-sm ${tone}`} role="region" aria-label="Forslag til nyt tidspunkt">
-      <p className="flex items-center gap-1.5 font-medium">
-        <CalendarClock className="h-4 w-4" />
+    <div className={`border p-5 sm:p-7 ${closed ? "border-rule text-ink-muted" : "border-ink text-ink"}`} role="region" aria-label="Forslag til nyt tidspunkt">
+      <h3 className="flex items-center gap-2 text-xl leading-tight">
+        {status === "approved" && <Check className="h-5 w-5" aria-hidden="true" />}
         {heading}
-      </p>
-      <p className="mt-1 capitalize">{when}</p>
-      {note && <p className="mt-1 italic">“{note}”</p>}
+      </h3>
+      <p className={`mt-2 font-serif text-4xl leading-none first-letter:uppercase sm:text-5xl ${closed ? "line-through" : ""}`}>{when}</p>
+      {note && <p className="mt-3">“{note}”</p>}
 
       {status === "pending" && viewer === "creator" && (
-        <div className="mt-3 flex gap-2">
-          <Button size="sm" onClick={onApprove}>
-            <Check className="h-4 w-4 mr-1" />
+        <div className="mt-5 flex gap-3">
+          <Button onClick={onApprove}>
+            <Check className="h-4 w-4" />
             Godkend
           </Button>
-          <Button size="sm" variant="outline" onClick={onDecline}>
-            <X className="h-4 w-4 mr-1" />
+          <Button variant="outline" onClick={onDecline}>
+            <X className="h-4 w-4" />
             Afvis
           </Button>
         </div>
       )}
       {status === "pending" && viewer === "suggester" && (
-        <div className="mt-3 flex items-center gap-3">
-          <span className="text-xs">Venter på svar</span>
-          <Button size="sm" variant="outline" onClick={onWithdraw}>
+        <div className="mt-5 flex items-center gap-4">
+          <span className="text-sm">Venter på svar</span>
+          <Button variant="outline" onClick={onWithdraw}>
             Træk tilbage
           </Button>
         </div>

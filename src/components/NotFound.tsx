@@ -5,10 +5,10 @@ import { DefaultLayout } from "./AppShell";
 export function NotFound() {
   return (
     <DefaultLayout>
-      <section className="rounded-none border border-rule bg-white px-6 py-12 text-center">
-        <h1 className="text-5xl text-ink leading-none">Siden blev ikke fundet</h1>
-        <p className="mx-auto mt-2 max-w-sm text-ink-muted">Siden er måske flyttet, eller den har aldrig eksisteret.</p>
-        <Button asChild variant="dark" className="mt-5 no-underline">
+      <section className="pt-8 sm:pt-14">
+        <h1 className="text-6xl leading-none tracking-[-0.015em] text-ink text-balance sm:text-8xl lg:text-9xl">Siden blev ikke fundet</h1>
+        <p className="mt-5 text-lg text-ink-muted">Siden er måske flyttet, eller den har aldrig eksisteret.</p>
+        <Button asChild size="lg" className="mt-6 no-underline">
           <Link to="/">Gå til forsiden</Link>
         </Button>
       </section>

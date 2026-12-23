@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { InterestIcon } from "@/components/InterestIcon";
 import { INTEREST_ICON_PATHS } from "@/components/interest-icons";
+import { ActivityBlock } from "@/components/ActivityTile";
 import { SectionHeader } from "@/components/SectionHeader";
 import { useAuth } from "@/contexts/AuthContext";
 import { cn } from "@/lib/utils";
@@ -22,7 +23,7 @@ interface Interest {
   popularity: number;
 }
 
-const MAX_POPULAR = 10;
+const MAX_POPULAR = 8;
 
 /** Lowercase and fold Danish letters so "lob" finds "Løb" and "aegt" finds "Fægtning". */
 function fold(value: string) {
@@ -52,19 +53,17 @@ function PopularTile({ interest, index }: { interest: Interest; index: number })
     <Link
       to="/interesser/$slug"
       params={{ slug: interest.slug }}
-      className="group card-reveal flex items-center gap-3 rounded-none border border-rule bg-white p-3 text-inherit no-underline transition-all duration-200 lg:min-h-36 lg:flex-col lg:items-stretch lg:justify-between lg:gap-6 lg:p-5"
+      className="group card-reveal block no-underline transition-opacity hover:opacity-90"
       style={{ animationDelay: `${index * 40}ms` }}
     >
-      <div className="flex size-11 shrink-0 items-center justify-center rounded-full bg-shelduck text-rifle transition-colors duration-200 group-hover:bg-ink group-hover:text-white lg:size-14">
-        <InterestGlyph interest={interest} size={30} className="size-6 lg:size-7.5" />
-      </div>
-      <div className="flex min-w-0 flex-1 items-center justify-between gap-2 lg:flex-none lg:items-end">
-        <h3 className="text-base font-semibold leading-tight text-ink lg:text-lg">{interest.interest_da}</h3>
-        <ArrowRight
-          aria-hidden
-          className="h-4 w-4 shrink-0 text-ink-muted/50 lg:mb-1 transition-all duration-200 group-hover:translate-x-0.5 group-hover:text-ink"
-        />
-      </div>
+      <ActivityBlock
+        icon={interest.icon}
+        className="flex h-40 flex-col justify-end p-4 sm:h-56 sm:p-6"
+        iconClassName="-right-5 -top-2 size-24 sm:-right-8 sm:size-40"
+      >
+        <h3 className="text-2xl leading-tight break-words sm:text-3xl">{interest.interest_da}</h3>
+        <p className="text-sm font-medium text-white">Se buddies</p>
+      </ActivityBlock>
     </Link>
   );
 }
@@ -72,17 +71,18 @@ function PopularTile({ interest, index }: { interest: Interest; index: number })
 function IndexRow({ interest, letter }: { interest: Interest; letter: string | null }) {
   return (
     <li className="break-inside-avoid">
+      {letter && (
+        <span aria-hidden className="block pt-5 pb-1 font-serif text-3xl leading-none text-ink">
+          {letter}
+        </span>
+      )}
       <Link
         to="/interesser/$slug"
         params={{ slug: interest.slug }}
-        className="group grid min-h-11 grid-cols-[1.25rem_1fr_auto] items-center gap-x-3 rounded-none px-2.5 py-2 text-sm text-ink no-underline transition-colors hover:bg-rice hover:text-ink sm:grid-cols-[0.75rem_1.25rem_1fr_auto] sm:text-base"
+        className="flex min-h-11 items-center gap-3 py-1.5 text-ink no-underline underline-offset-4 hover:text-ink hover:underline sm:text-lg"
       >
-        <span aria-hidden className="hidden font-baloo text-sm font-semibold text-rifle sm:block">
-          {letter}
-        </span>
-        <InterestGlyph interest={interest} size={20} className="text-ink-muted transition-colors group-hover:text-rifle" />
-        <span className="leading-snug">{interest.interest_da}</span>
-        <ArrowRight aria-hidden className="h-3.5 w-3.5 text-ink-muted opacity-0 transition-opacity group-hover:opacity-100" />
+        <InterestGlyph interest={interest} size={28} />
+        <span className="min-w-0 leading-snug break-words">{interest.interest_da}</span>
       </Link>
     </li>
   );
@@ -166,7 +166,7 @@ function InteresserPage() {
             </p>
           </div>
           <form role="search" onSubmit={openFirstMatch} className="relative">
-            <Search aria-hidden className="pointer-events-none absolute left-4 top-1/2 h-5 w-5/2 text-ink-muted" />
+            <Search aria-hidden className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-ink-muted" />
             <Input
               type="text"
               inputMode="search"
@@ -185,7 +185,7 @@ function InteresserPage() {
                 size="icon"
                 onClick={clearSearch}
                 aria-label="Ryd søgning"
-                className="absolute right-1.5 top-1/2/2 text-ink-muted"
+                className="absolute right-1.5 top-1/2 -translate-y-1/2 text-ink-muted"
               >
                 <X />
               </Button>
@@ -197,13 +197,13 @@ function InteresserPage() {
           <div aria-busy="true" aria-label="Henter interesser" className="space-y-12 sm:space-y-14">
             <div>
               <div className="mb-4 h-7 w-28 rounded-full bg-fog/70 animate-pulse" />
-              <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
+              <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
                 {Array.from({ length: MAX_POPULAR }).map((_, i) => (
-                  <div key={i} className="h-[4.25rem] rounded-none bg-white/60 animate-pulse lg:h-36" />
+                  <div key={i} className="h-40 bg-fog animate-pulse sm:h-56" />
                 ))}
               </div>
             </div>
-            <div className="h-96 rounded-none bg-white/60 animate-pulse" />
+            <div className="h-96 bg-fog animate-pulse" />
           </div>
         )}
 
@@ -222,7 +222,7 @@ function InteresserPage() {
             {!query && popular.length > 0 && (
               <section aria-labelledby="popular-heading">
                 <SectionHeader id="popular-heading" title="Populære" />
-                <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
+                <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
                   {popular.map((interest, i) => (
                     <PopularTile key={interest.interest_id} interest={interest} index={i} />
                   ))}
@@ -231,8 +231,8 @@ function InteresserPage() {
             )}
 
             <section aria-labelledby="all-heading">
-              <div className="mb-4 flex items-baseline justify-between gap-4">
-                <h2 id="all-heading" className="text-2xl leading-tight">
+              <div className="flex items-baseline justify-between gap-4 border-t-[1.5px] border-ink pt-4">
+                <h2 id="all-heading" className="text-4xl leading-none">
                   {query ? "Søgeresultater" : "Alle interesser"}
                 </h2>
                 <p aria-live="polite" className="text-sm tabular-nums text-ink-muted">
@@ -240,9 +240,9 @@ function InteresserPage() {
                 </p>
               </div>
 
-              <div className="rounded-none border border-rule bg-white p-2 sm:p-4">
+              <div>
                 {filtered.length > 0 ? (
-                  <ul className="columns-2 gap-x-2 md:columns-3 lg:columns-4 lg:gap-x-6">
+                  <ul className="columns-2 gap-x-4 md:columns-3 lg:columns-4 lg:gap-x-8">
                     {filtered.map((interest, i) => {
                       const letter = interest.interest_da.charAt(0).toLocaleUpperCase("da");
                       const prevLetter = i > 0 ? filtered[i - 1].interest_da.charAt(0).toLocaleUpperCase("da") : null;
@@ -263,12 +263,12 @@ function InteresserPage() {
         )}
 
         {!isAuthenticated && (
-          <section className="flex flex-col gap-5 rounded-none border border-rule bg-white p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
+          <section className="flex flex-col gap-5 border-t-[1.5px] border-ink pt-6 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h2 className="text-3xl text-ink leading-tight">Klar til at finde din buddy?</h2>
               <p className="mt-1 text-ink-muted">Vælg dine interesser, så viser vi dig folk i nærheden.</p>
             </div>
-            <Button asChild variant="dark" size="lg" className="h-12 shrink-0 px-6 text-base no-underline">
+            <Button asChild variant="action" size="lg" className="shrink-0 no-underline">
               <Link to="/interests">
                 Opret gratis profil
                 <ArrowRight />

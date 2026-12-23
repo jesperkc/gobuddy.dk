@@ -82,7 +82,7 @@ export function FollowingCard({ userId }: Props) {
   }
 
   return (
-    <ul className="space-y-2">
+    <ul>
       {buddies.map((b) => {
         const initials = b.first_name?.slice(0, 2).toUpperCase() || "?";
         return (
@@ -90,7 +90,7 @@ export function FollowingCard({ userId }: Props) {
             <Link
               to="/buddy/$slug"
               params={{ slug: b.slug }}
-              className="flex items-center gap-3 rounded-none border border-rule bg-rice/60 hover:bg-rice px-3 py-2 no-underline text-inherit transition-colors"
+              className="flex items-center gap-3 border-b border-rule py-3 no-underline text-inherit transition-opacity hover:opacity-70"
             >
               <Avatar className="h-10 w-10">
                 {b.avatar_url && <AvatarImage src={b.avatar_url} alt={b.first_name || ""} />}

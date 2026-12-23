@@ -6,9 +6,12 @@ import React from "react";
 const interestBadgeVariants = cva("inline-flex items-center font-medium", {
   variants: {
     variant: {
-      default: "border border-ink text-ink",
-      shared: "border border-shelduck bg-shelduck text-jungle",
-      related: "border border-heath bg-heath text-sienna",
+      default: "border border-[#B9BBB9] text-ink",
+      /** An interest you have in common. */
+      shared: "border border-ink font-bold text-ink",
+      related: "border border-[#B9BBB9] text-ink",
+      /** Someone's other interests, next to shared and related ones. */
+      other: "border border-transparent text-ink-muted",
       muted: "border border-rule text-ink-muted",
       red: "border border-chestnut text-chestnut",
     },

@@ -307,7 +307,7 @@ export function ChatPopup() {
           <div className="space-y-3 animate-pulse mt-auto">
             {[1, 2, 3].map((i) => (
               <div key={i} className={`flex ${i % 2 === 0 ? "justify-end" : ""}`}>
-                <div className={`h-8 rounded-none ${i % 2 === 0 ? "bg-heath w-32" : "bg-fog w-40"}`} />
+                <div className={`h-8 rounded-none ${i % 2 === 0 ? "bg-fog w-32" : "bg-fog w-40"}`} />
               </div>
             ))}
           </div>
@@ -334,7 +334,7 @@ export function ChatPopup() {
           ) : (
             <div
               className={`message-fade-in min-w-0 px-3 py-1.5 rounded-none ${unsendable ? "" : "max-w-[80%]"} ${
-                isMe ? "bg-ink text-white rounded-br-md" : "bg-fog text-ink rounded-bl-md"
+                isMe ? "bg-ink text-white" : "border border-[#B9BBB9] text-ink"
               }`}
             >
               <p className="whitespace-pre-wrap break-words text-base">{msg.content}</p>
@@ -368,12 +368,12 @@ export function ChatPopup() {
       </div>
 
       {/* Input */}
-      <form onSubmit={handleSend} className="flex items-center gap-2 px-3 py-2.5 border-t bg-rice rounded-b-none">
+      <form onSubmit={handleSend} className="flex items-center gap-2 px-3 py-2.5 border-t border-rule bg-white">
         <Button
           type="button"
           variant="ghost"
           size="icon"
-          className="h-9 w-9 shrink-0 text-ink hover:bg-heath"
+          className="h-9 w-9 shrink-0 text-ink hover:bg-fog"
           title="Foreslå en tur"
           aria-label="Foreslå en tur"
           onClick={() => {
@@ -388,7 +388,7 @@ export function ChatPopup() {
           value={newMessage}
           onChange={(e) => setNewMessage(e.target.value)}
           placeholder="Skriv en besked..."
-          className="flex-1 rounded-full bg-white"
+          className="flex-1"
         />
         <Button type="submit" disabled={!newMessage.trim() || sending} size="icon" className="h-9 w-9 shrink-0">
           <Send className="w-4 h-4" />

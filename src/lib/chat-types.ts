@@ -14,5 +14,6 @@ export interface Message {
 export interface ChatThread {
   buddy_id: string;
   buddy_name: string | null;
+  buddy_avatar: string | null;
   last_message: Message;
 }

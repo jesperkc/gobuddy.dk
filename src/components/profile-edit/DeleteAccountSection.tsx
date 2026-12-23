@@ -73,7 +73,7 @@ export function DeleteAccountSection() {
         }}
       >
         <DialogTrigger asChild>
-          <Button variant="outline" className="mt-4 border-chestnut/40 text-chestnut hover:bg-heath hover:text-chestnut">
+          <Button variant="outline" className="mt-4 border-chestnut text-chestnut">
             <Trash2 className="mr-2 h-4 w-4" />
             Slet min konto
           </Button>

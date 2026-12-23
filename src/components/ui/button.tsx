@@ -14,6 +14,8 @@ const buttonVariants = cva(
         outline: "border-[1.5px] border-ink bg-transparent text-ink hover:opacity-70",
         secondary: "bg-fog text-ink hover:opacity-85",
         dark: "bg-ink text-white hover:opacity-85",
+        /** The one main action on a page, e.g. "Jeg skal med" or "Gem ændringer". */
+        action: "bg-notify text-heath hover:opacity-85",
         ghost: "hover:bg-fog",
         link: "text-ink underline-offset-4 hover:underline",
         glow: "bg-ink text-white hover:opacity-85",

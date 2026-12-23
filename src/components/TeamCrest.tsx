@@ -59,8 +59,8 @@ function FavouriteBadge({ shared, children }: { shared: boolean; children: React
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full py-1 pl-1.5 pr-3 text-base font-medium",
-        shared ? "bg-shelduck text-rifle ring-1 ring-shelduck" : "bg-heath text-ink border border-rule",
+        "inline-flex items-center gap-1.5 border px-3 py-1.5 text-sm",
+        shared ? "border-ink font-bold text-ink" : "border-[#B9BBB9] font-medium text-ink",
       )}
     >
       {children}
@@ -68,7 +68,7 @@ function FavouriteBadge({ shared, children }: { shared: boolean; children: React
   );
 }
 
-/** A favourite club on a profile, green when the viewer holds with it too. */
+/** A favourite club on a profile, bold when the viewer holds with it too. */
 export function TeamBadge({ team, shared = false }: { team: FavouriteTeam; shared?: boolean }) {
   return (
     <FavouriteBadge shared={shared}>
@@ -78,7 +78,7 @@ export function TeamBadge({ team, shared = false }: { team: FavouriteTeam; share
   );
 }
 
-/** A favourite national team on a profile, green when the viewer holds with it too. */
+/** A favourite national team on a profile, bold when the viewer holds with it too. */
 export function CountryBadge({ country, shared = false }: { country: FavouriteCountry; shared?: boolean }) {
   return (
     <FavouriteBadge shared={shared}>
