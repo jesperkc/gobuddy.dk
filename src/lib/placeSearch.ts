@@ -30,10 +30,11 @@ export interface SearchResult {
  * `found`: the address of "Sydhavnen" also lists Vesterbro, which is not it.
  */
 export function placeName(a: PlaceAddress, found?: string): string {
-  const name = found || a.suburb || a.quarter || a.district || a.hamlet || a.village || a.town || a.city;
+  const name = found || a.suburb || a.quarter || a.hamlet || a.village || a.town || a.city;
   if (!name) return a.municipality || "";
   // A hamlet or quarter may only have a village around it.
-  const parent = a.city || a.town || (name === a.hamlet || name === a.quarter || name === a.district ? a.village : undefined);
+  const city = a.city === "Århus" ? "Aarhus" : a.city;
+  const parent = city || a.town || (name === a.hamlet || name === a.quarter ? a.village : undefined);
   return parent && parent !== name ? `${name} (${parent})` : name;
 }
 
@@ -62,6 +63,8 @@ const KNOWN_AREAS: { aliases: string[]; result: SearchResult }[] = [
 function knownAreas(query: string): SearchResult[] {
   const typed = query.trim().toLowerCase();
   if (typed.length < 3) return [];
+  // "københ" is a search for the city, not for "København NV".
+  if ("københavn".startsWith(typed)) return [];
   return KNOWN_AREAS.filter(({ aliases }) => aliases.some((alias) => alias.startsWith(typed))).map(({ result }) => result);
 }
 
@@ -73,10 +76,21 @@ function toSearchResult(result: GeoapifyResult): SearchResult {
   return { name: result.name || result[type], lat: String(result.lat), lon: String(result.lon), address: result };
 }
 
+/** Exact names first, so "Skåde" beats "Skade", and among those districts first: Valby (København) before the village. */
+function rank(result: SearchResult, typed: string): number {
+  if (result.name?.toLowerCase() !== typed) return 2;
+  return (result.address as GeoapifyResult).result_type === "city" ? 1 : 0;
+}
+
 /** Danish towns and districts only, so no roads or shops. One row per name. */
 export async function searchPlaces(query: string): Promise<SearchResult[]> {
   const found = await autocomplete(query, { type: "locality", filter: "countrycode:dk", limit: "15" });
-  const results = found.filter((r) => PLACE_TYPES.some((type) => type === r.result_type)).map(toSearchResult);
+  const typed = query.trim().toLowerCase();
+  const results = found
+    .filter((r) => PLACE_TYPES.some((type) => type === r.result_type))
+    .map(toSearchResult)
+    .filter((r) => !r.name?.endsWith(" Kommune"))
+    .sort((a, b) => rank(a, typed) - rank(b, typed));
   const seen = new Set<string>();
   return [...knownAreas(query), ...results]
     .filter((result) => {
