@@ -30,10 +30,10 @@ export function placeLabel(result: SearchResult): string {
   return parent && parent !== name ? `${name}, ${parent}` : name;
 }
 
-/** Danish places only, one row per name. */
+/** Danish towns and districts only, so no roads or shops. One row per name. */
 export async function searchPlaces(query: string): Promise<SearchResult[]> {
   const response = await fetch(
-    `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}&addressdetails=1&limit=10&countrycodes=dk&accept-language=da`,
+    `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}&addressdetails=1&limit=10&countrycodes=dk&accept-language=da&featureType=settlement`,
   );
   const results: SearchResult[] = await response.json();
   const seen = new Set<string>();
