@@ -34,6 +34,34 @@ export function placeName(a: PlaceAddress, found?: string): string {
   return parent && parent !== name ? `${name} (${parent})` : name;
 }
 
+/** Well-known areas the lookup does not have as places of their own. */
+const KNOWN_AREAS: { aliases: string[]; result: SearchResult }[] = [
+  {
+    aliases: ["amager"],
+    result: {
+      name: "Amager",
+      lat: "55.6560",
+      lon: "12.6060",
+      address: { city: "København", country: "Danmark", country_code: "dk" },
+    },
+  },
+  {
+    aliases: ["nordvest", "københavn nv"],
+    result: {
+      name: "Nordvest",
+      lat: "55.7070",
+      lon: "12.5300",
+      address: { city: "København", country: "Danmark", country_code: "dk" },
+    },
+  },
+];
+
+function knownAreas(query: string): SearchResult[] {
+  const typed = query.trim().toLowerCase();
+  if (typed.length < 3) return [];
+  return KNOWN_AREAS.filter(({ aliases }) => aliases.some((alias) => alias.startsWith(typed))).map(({ result }) => result);
+}
+
 /** Danish towns and districts only, so no roads or shops. One row per name. */
 export async function searchPlaces(query: string): Promise<SearchResult[]> {
   const response = await fetch(
@@ -41,7 +69,7 @@ export async function searchPlaces(query: string): Promise<SearchResult[]> {
   );
   const results: SearchResult[] = await response.json();
   const seen = new Set<string>();
-  return results
+  return [...knownAreas(query), ...results]
     .filter((result) => {
       const label = placeName(result.address, result.name);
       if (!label || seen.has(label)) return false;
