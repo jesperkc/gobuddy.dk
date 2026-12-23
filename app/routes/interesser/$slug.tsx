@@ -157,7 +157,8 @@ function InterestPage() {
         setInterest(interestData);
 
         const [buddyList, relatedList] = await Promise.all([
-          fetchBuddies(interestData.interest_id),
+          // Members are only listed for members, so visitors never see who is here.
+          isAuthenticated ? fetchBuddies(interestData.interest_id) : [],
           // Related interests are a nice-to-have; never let them break the page.
           fetchRelated(interestData.interest_id).catch((err) => {
             console.error("Error fetching related interests:", err);
@@ -177,7 +178,7 @@ function InterestPage() {
     return () => {
       cancelled = true;
     };
-  }, [slug]);
+  }, [slug, isAuthenticated]);
 
   // Carry this interest into signup so the interests step opens with it selected.
   const startSignup = () => {
@@ -227,7 +228,14 @@ function InterestPage() {
 
         {!loading && interest && (
           <>
-            {buddies.length > 0 ? (
+            {!isAuthenticated ? (
+              <section className="border-t-[1.5px] border-ink pt-6">
+                <h2 className="text-4xl leading-none text-ink text-balance sm:text-5xl">Hvem dyrker {nameLower}?</h2>
+                <p className="mt-3 max-w-lg text-ink-muted text-pretty">
+                  Opret en profil, så kan du se, hvem der også dyrker {nameLower}, og de kan finde dig.
+                </p>
+              </section>
+            ) : buddies.length > 0 ? (
               <section aria-labelledby="buddies-heading">
                 <SectionHeader id="buddies-heading" title="Buddies med denne interesse" />
                 <ul className="grid gap-x-7 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
@@ -239,20 +247,12 @@ function InterestPage() {
             ) : (
               <section className="border-t-[1.5px] border-ink pt-6">
                 <h2 className="text-4xl leading-none text-ink text-balance sm:text-5xl">Ingen buddies med {nameLower} endnu</h2>
-                {isAuthenticated ? (
-                  <>
-                    <p className="mt-3 max-w-lg text-ink-muted text-pretty">
-                      Tilføj {nameLower} på din profil, så er du den første, andre finder her.
-                    </p>
-                    <Button asChild variant="outline" className="mt-5 no-underline">
-                      <Link to="/profile-edit">Redigér dine interesser</Link>
-                    </Button>
-                  </>
-                ) : (
-                  <p className="mt-3 max-w-lg text-ink-muted text-pretty">
-                    Opret en profil med {nameLower} som interesse, så er du den første, andre finder her.
-                  </p>
-                )}
+                <p className="mt-3 max-w-lg text-ink-muted text-pretty">
+                  Tilføj {nameLower} på din profil, så er du den første, andre finder her.
+                </p>
+                <Button asChild variant="outline" className="mt-5 no-underline">
+                  <Link to="/profile-edit">Redigér dine interesser</Link>
+                </Button>
               </section>
             )}
 
