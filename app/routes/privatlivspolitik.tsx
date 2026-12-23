@@ -82,7 +82,7 @@ const RECIPIENTS: Recipient[] = [
   { name: "Supabase", role: "Database, login, filer og beskeder", where: "EU (Frankfurt)" },
   { name: "Netlify", role: "Hosting af hjemmesiden", where: "USA, med EU-standardkontrakter" },
   { name: "Sentry", role: "Fejlovervågning: tekniske oplysninger om fejl i appen, fx browser, side og fejlbesked. Ved en fejl optages også et kort forløb af skærmen, hvor al tekst og alle billeder er skjult", where: "EU (Frankfurt)" },
-  { name: "OpenStreetMap Foundation (Nominatim)", role: "Opslag af adresser, når du søger efter din by", where: "EU / Storbritannien" },
+  { name: "Geoapify (Keptago Ltd)", role: "Opslag af byer og adresser, når du søger efter din by eller et mødested, eller deler din placering", where: "EU" },
   { name: "OpenFreeMap", role: "Kortbilleder, når et kort vises", where: "EU / USA" },
   { name: "Anthropic", role: "Skriver et forslag til din profiltekst ud fra dine interesser, din by og din omtrentlige placering (afrundet til ca. 10 km). Dit navn, din e-mail og din alder sendes ikke", where: "USA" },
   { name: "Strava", role: "Kun hvis du selv forbinder din Strava-konto", where: "USA" },

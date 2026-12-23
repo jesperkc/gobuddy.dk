@@ -35,7 +35,7 @@ const CORS = { "access-control-allow-origin": "*", "content-type": "application/
 
 /**
  * Stub the two external reads the onboarding flow makes — the Supabase
- * `interests` query and Nominatim geocoding — so the suite is hermetic and
+ * `interests` query and Geoapify geocoding — so the suite is hermetic and
  * never flaky in CI. The real calls are exercised by the separate
  * signup-create-account spec.
  */
@@ -43,18 +43,15 @@ async function mockExternalReads(page: Page) {
   await page.route("**/rest/v1/interests**", (route) =>
     route.fulfill({ status: 200, headers: CORS, body: JSON.stringify(INTERESTS) })
   );
-  await page.route("**nominatim.openstreetmap.org/search**", (route) =>
+  await page.route("**api.geoapify.com/v1/geocode/autocomplete**", (route) =>
     route.fulfill({
       status: 200,
       headers: CORS,
-      body: JSON.stringify([
-        {
-          display_name: "København, Danmark",
-          lat: "55.6867243",
-          lon: "12.5700724",
-          address: { city: "København", postcode: "1000", country: "Danmark", country_code: "dk" },
-        },
-      ]),
+      body: JSON.stringify({
+        results: [
+          { result_type: "city", lat: 55.6867243, lon: 12.5700724, city: "København", postcode: "1000", country: "Danmark", country_code: "dk" },
+        ],
+      }),
     })
   );
 }

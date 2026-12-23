@@ -1,6 +1,8 @@
 import { Loader2, MapPin, Search } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { placeName, searchPlaces, type SearchResult } from "@/lib/placeSearch";
+import { reverseGeocode } from "@/lib/geoapify";
+import { GeoapifyCredit } from "./GeoapifyCredit";
 import { Map } from "./Map";
 import { Button } from "./ui/button";
 import { InputWithIcon } from "./ui/input-width-icon";
@@ -34,6 +36,7 @@ export const LocationPicker = ({ coordinates, setAddress, setCoordinates, initia
   const [searchQuery, setSearchQuery] = useState(initialQuery);
   const [searchResults, setSearchResults] = useState<SearchResult[]>([]);
   const [isSearching, setIsSearching] = useState(false);
+  const searchTimeoutRef = useRef<ReturnType<typeof setTimeout>>();
 
   const handleGeolocation = () => {
     if ("geolocation" in navigator) {
@@ -43,7 +46,7 @@ export const LocationPicker = ({ coordinates, setAddress, setCoordinates, initia
         (position) => {
           const { latitude, longitude } = position.coords;
           setCoordinates({ lat: latitude, lng: longitude });
-          getAddress({ lat: latitude, lng: longitude });
+          getAddress({ lat: latitude, lng: longitude }).catch((error) => console.error("Reverse geocoding error:", error));
           setIsLocating(false);
         },
         (error) => {
@@ -56,17 +59,14 @@ export const LocationPicker = ({ coordinates, setAddress, setCoordinates, initia
   };
 
   const getAddress = async (location: { lat: number; lng: number }) => {
-    const response = await fetch(
-      `https://nominatim.openstreetmap.org/reverse?format=json&lat=${location.lat}&lon=${location.lng}&accept-language=da_DK`
-    );
-    const addressData = await response.json();
-    if (addressData.address) {
-      const city = placeName(addressData.address);
+    const found = await reverseGeocode(location.lat, location.lng);
+    if (found) {
+      const city = placeName(found);
       setAddress({
-        postcode: addressData.address.postcode || "",
+        postcode: found.postcode || "",
         city,
-        country: addressData.address.country || "",
-        country_code: addressData.address.country_code || "",
+        country: found.country || "",
+        country_code: found.country_code || "",
       });
       setSearchQuery(city);
     }
@@ -105,7 +105,8 @@ export const LocationPicker = ({ coordinates, setAddress, setCoordinates, initia
     setShowSuggestions(true);
 
     // Debounce search
-    setTimeout(() => {
+    clearTimeout(searchTimeoutRef.current);
+    searchTimeoutRef.current = setTimeout(() => {
       handleSearch(value);
     }, 300);
   };
@@ -115,8 +116,8 @@ export const LocationPicker = ({ coordinates, setAddress, setCoordinates, initia
     setAddress({
       postcode: result.address.postcode ?? "",
       city: cityName,
-      country: result.address.country,
-      country_code: result.address.country_code,
+      country: result.address.country ?? "",
+      country_code: result.address.country_code ?? "",
     });
     setSearchQuery(cityName);
     setCoordinates({
@@ -188,6 +189,7 @@ export const LocationPicker = ({ coordinates, setAddress, setCoordinates, initia
                 </button>
               );
             })}
+            <GeoapifyCredit className="px-4 py-2 border-t border-rule" />
           </div>
         )}
       </div>

@@ -1,4 +1,6 @@
-/** Town search for signup and the profile, on OpenStreetMap's Nominatim. */
+/** Town search for signup and the profile. */
+
+import { autocomplete, type GeoapifyResult } from "./geoapify";
 
 export interface PlaceAddress {
   suburb?: string;
@@ -7,10 +9,11 @@ export interface PlaceAddress {
   town?: string;
   village?: string;
   hamlet?: string;
+  district?: string;
   municipality?: string;
   postcode?: string;
-  country: string;
-  country_code: string;
+  country?: string;
+  country_code?: string;
 }
 
 export interface SearchResult {
@@ -27,10 +30,10 @@ export interface SearchResult {
  * `found`: the address of "Sydhavnen" also lists Vesterbro, which is not it.
  */
 export function placeName(a: PlaceAddress, found?: string): string {
-  const name = found || a.suburb || a.quarter || a.hamlet || a.village || a.town || a.city;
+  const name = found || a.suburb || a.quarter || a.district || a.hamlet || a.village || a.town || a.city;
   if (!name) return a.municipality || "";
   // A hamlet or quarter may only have a village around it.
-  const parent = a.city || a.town || (name === a.hamlet || name === a.quarter ? a.village : undefined);
+  const parent = a.city || a.town || (name === a.hamlet || name === a.quarter || name === a.district ? a.village : undefined);
   return parent && parent !== name ? `${name} (${parent})` : name;
 }
 
@@ -62,12 +65,18 @@ function knownAreas(query: string): SearchResult[] {
   return KNOWN_AREAS.filter(({ aliases }) => aliases.some((alias) => alias.startsWith(typed))).map(({ result }) => result);
 }
 
+/** Result types that are a town or a part of one. */
+const PLACE_TYPES = ["city", "suburb", "district"] as const;
+
+function toSearchResult(result: GeoapifyResult): SearchResult {
+  const type = result.result_type as (typeof PLACE_TYPES)[number];
+  return { name: result.name || result[type], lat: String(result.lat), lon: String(result.lon), address: result };
+}
+
 /** Danish towns and districts only, so no roads or shops. One row per name. */
 export async function searchPlaces(query: string): Promise<SearchResult[]> {
-  const response = await fetch(
-    `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}&addressdetails=1&limit=10&countrycodes=dk&accept-language=da&featureType=settlement`,
-  );
-  const results: SearchResult[] = await response.json();
+  const found = await autocomplete(query, { type: "locality", filter: "countrycode:dk", limit: "15" });
+  const results = found.filter((r) => PLACE_TYPES.some((type) => type === r.result_type)).map(toSearchResult);
   const seen = new Set<string>();
   return [...knownAreas(query), ...results]
     .filter((result) => {

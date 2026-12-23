@@ -174,5 +174,5 @@ export async function installScenario(page: Page, s: Scenario) {
   // Deterministic bio suggestion so screenshots don't change between runs.
   await page.route("**/functions/v1/suggest-bio**", (route) => route.fulfill(json({ bio: "Jeg elsker at komme ud og være aktiv, og leder efter nogen at lave det sammen med." })));
   // Browser geolocation: deny quietly so useLocationUpdate does nothing.
-  await page.route("**nominatim.openstreetmap.org/**", (route) => route.fulfill(json({})));
+  await page.route("**api.geoapify.com/**", (route) => route.fulfill(json({})));
 }
