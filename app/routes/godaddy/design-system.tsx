@@ -444,8 +444,8 @@ function DesignSystemPage() {
         {/* ── Interest icons ───────────────────────────────────── */}
         <Section title="Interesse-ikoner">
           <p className="text-sm text-gray-500">
-            24×24 line-ikoner (stroke 1.75, <code>currentColor</code>) via <code>&lt;InterestIcon icon=&quot;…&quot; /&gt;</code>.
-            Genereres af <code>scripts/generate-interest-icons.py</code>.
+            36×36 line-ikoner (stroke 2.25, <code>currentColor</code>) via <code>&lt;InterestIcon icon=&quot;…&quot; /&gt;</code>.
+            Genereres af <code>scripts/generate-interest-icons.py</code> ud fra <code>src/assets/icons</code>.
           </p>
           <div className="grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-8 gap-3">
             {Object.keys(INTEREST_ICON_PATHS)
