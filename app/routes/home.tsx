@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState, useMemo } from "react";
 import { Check, MapPin } from "lucide-react";
 import { DefaultLayout } from "../../src/components/AppShell";
@@ -8,7 +8,8 @@ import { useUserProfileStore } from "../../src/store/userProfile";
 import { isOfficial, useEventsStore } from "../../src/store/events";
 import { isFavouriteMatch, useMyFavourites } from "@/lib/favouriteTeams";
 import { useActivityPostsStore } from "../../src/store/activityPosts";
-import { safeDate } from "../../src/lib/ssr-utils";
+import { safeDate, useClientEffect } from "../../src/lib/ssr-utils";
+import { takeReturnTo } from "@/lib/returnTo";
 import { supabase } from "../../src/lib/supabase";
 import { useEventInterests } from "@/lib/useEventInterests";
 import { haversineDistance, isWithinReach, NEARBY_RADIUS_KM } from "../../src/lib/geo";
@@ -34,6 +35,13 @@ import { toast } from "sonner";
 const MAX_OFFICIAL_EVENTS = 2;
 
 function HomePage({ user, profile }: AuthedProps) {
+  const navigate = useNavigate();
+  // A new member who came for a particular event ends signup here: send them on to it
+  useClientEffect(() => {
+    const to = takeReturnTo();
+    if (to) navigate({ to, replace: true });
+  }, [navigate]);
+
   const { loadProfile } = useUserProfileStore();
   const { events, fetchEvents } = useEventsStore();
   const { posts: feedPosts, fetchPosts: fetchFeedPosts } = useActivityPostsStore();
