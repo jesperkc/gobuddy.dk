@@ -220,6 +220,42 @@
   flex-wrap: wrap;
   gap: 8px;
 }
+/* A row in a single-choice list. The chosen one gets a light tint. */
+.su .su-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 0 14px;
+  border-bottom: 1px solid var(--su-rule);
+  font-size: 16px;
+  cursor: pointer;
+}
+.su .su-option:has([aria-checked="true"]) {
+  background: color-mix(in srgb, var(--su-fg) 7%, transparent);
+  font-weight: 600;
+}
+/* The radio follows the row's text colour, so it shows in light and dark */
+.su .su-radio {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  border: 1.5px solid var(--su-line);
+  color: var(--su-fg);
+  box-shadow: none;
+  opacity: 1;
+}
+.su .su-radio[aria-checked="true"] {
+  border: 6px solid var(--su-fg);
+}
+/* The thick border is the mark, so the default dot is not needed */
+.su .su-radio svg {
+  display: none;
+}
+.su .su-option :focus-visible {
+  border-radius: 999px;
+}
+
 .su .su-expander {
   color: var(--su-fg);
   font-size: 14px;
