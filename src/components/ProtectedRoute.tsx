@@ -1,10 +1,11 @@
-import React, { ReactNode } from "react";
+import React, { ReactNode, useRef } from "react";
 import { Navigate } from "@tanstack/react-router";
 import { User } from "@supabase/supabase-js";
 import { useAuth } from "../contexts/AuthContext";
 import { isBrowser, useClientEffect, useHydrated } from "../lib/ssr-utils";
 import { UserProfile, useUserProfileStore } from "@/store/userProfile";
 import { Button } from "@/components/ui/button";
+import { saveReturnTo } from "@/lib/returnTo";
 
 /** Props handed to the render function of a `ProtectedRoute`. */
 export interface AuthedProps {
@@ -35,6 +36,9 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children, redire
   const profileError = useUserProfileStore((s) => s.error);
   const loadProfile = useUserProfileStore((s) => s.loadProfile);
   const hasMounted = useHydrated();
+  // Logging out on a page is not a visit to come back to
+  const wasAuthenticated = useRef(false);
+  if (isAuthenticated) wasAuthenticated.current = true;
 
   // Profile belongs to this user (guards against a stale profile after switching accounts)
   const ownProfile = user && profile?.profile_id === user.id ? profile : null;
@@ -58,6 +62,7 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children, redire
 
   // Redirect to login if not authenticated (client-side only)
   if (!isAuthenticated || !user) {
+    if (!wasAuthenticated.current) saveReturnTo(window.location.pathname);
     return <Navigate to={redirectTo} replace />;
   }
 

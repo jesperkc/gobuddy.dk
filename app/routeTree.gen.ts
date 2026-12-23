@@ -17,6 +17,7 @@ import { Route as ConfirmemailRouteImport } from './routes/confirmemail'
 import { Route as DetailsRouteImport } from './routes/details'
 import { Route as FeedRouteImport } from './routes/feed'
 import { Route as FlereInteresserRouteImport } from './routes/flere-interesser'
+import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as GodaddyRouteRouteImport } from './routes/godaddy/route'
 import { Route as HomeRouteImport } from './routes/home'
 import { Route as HvorHoerteDuOmOsRouteImport } from './routes/hvor-hoerte-du-om-os'
@@ -27,6 +28,7 @@ import { Route as NotifikationerRouteImport } from './routes/notifikationer'
 import { Route as PrivatlivspolitikRouteImport } from './routes/privatlivspolitik'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as ProfileEditRouteImport } from './routes/profile-edit'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SignupRouteImport } from './routes/signup'
 import { Route as ActivitiesIndexRouteImport } from './routes/activities/index'
 import { Route as ActivitiesBuddiesRouteImport } from './routes/activities/buddies'
@@ -96,6 +98,11 @@ const FlereInteresserRoute = FlereInteresserRouteImport.update({
   path: '/flere-interesser',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
+  id: '/forgot-password',
+  path: '/forgot-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const GodaddyRouteRoute = GodaddyRouteRouteImport.update({
   id: '/godaddy',
   path: '/godaddy',
@@ -144,6 +151,11 @@ const ProfileRoute = ProfileRouteImport.update({
 const ProfileEditRoute = ProfileEditRouteImport.update({
   id: '/profile-edit',
   path: '/profile-edit',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SignupRoute = SignupRouteImport.update({
@@ -299,6 +311,7 @@ export interface FileRoutesByFullPath {
   '/details': typeof DetailsRoute
   '/feed': typeof FeedRoute
   '/flere-interesser': typeof FlereInteresserRoute
+  '/forgot-password': typeof ForgotPasswordRoute
   '/home': typeof HomeRoute
   '/hvor-hoerte-du-om-os': typeof HvorHoerteDuOmOsRoute
   '/interests': typeof InterestsRoute
@@ -308,6 +321,7 @@ export interface FileRoutesByFullPath {
   '/privatlivspolitik': typeof PrivatlivspolitikRoute
   '/profile': typeof ProfileRoute
   '/profile-edit': typeof ProfileEditRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
   '/activities/buddies': typeof ActivitiesBuddiesRoute
   '/activities/official': typeof ActivitiesOfficialRoute
@@ -346,6 +360,7 @@ export interface FileRoutesByTo {
   '/details': typeof DetailsRoute
   '/feed': typeof FeedRoute
   '/flere-interesser': typeof FlereInteresserRoute
+  '/forgot-password': typeof ForgotPasswordRoute
   '/home': typeof HomeRoute
   '/hvor-hoerte-du-om-os': typeof HvorHoerteDuOmOsRoute
   '/interests': typeof InterestsRoute
@@ -355,6 +370,7 @@ export interface FileRoutesByTo {
   '/privatlivspolitik': typeof PrivatlivspolitikRoute
   '/profile': typeof ProfileRoute
   '/profile-edit': typeof ProfileEditRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
   '/activities/buddies': typeof ActivitiesBuddiesRoute
   '/activities/official': typeof ActivitiesOfficialRoute
@@ -395,6 +411,7 @@ export interface FileRoutesById {
   '/details': typeof DetailsRoute
   '/feed': typeof FeedRoute
   '/flere-interesser': typeof FlereInteresserRoute
+  '/forgot-password': typeof ForgotPasswordRoute
   '/home': typeof HomeRoute
   '/hvor-hoerte-du-om-os': typeof HvorHoerteDuOmOsRoute
   '/interests': typeof InterestsRoute
@@ -404,6 +421,7 @@ export interface FileRoutesById {
   '/privatlivspolitik': typeof PrivatlivspolitikRoute
   '/profile': typeof ProfileRoute
   '/profile-edit': typeof ProfileEditRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
   '/activities/buddies': typeof ActivitiesBuddiesRoute
   '/activities/official': typeof ActivitiesOfficialRoute
@@ -445,6 +463,7 @@ export interface FileRouteTypes {
     | '/details'
     | '/feed'
     | '/flere-interesser'
+    | '/forgot-password'
     | '/home'
     | '/hvor-hoerte-du-om-os'
     | '/interests'
@@ -454,6 +473,7 @@ export interface FileRouteTypes {
     | '/privatlivspolitik'
     | '/profile'
     | '/profile-edit'
+    | '/reset-password'
     | '/signup'
     | '/activities/buddies'
     | '/activities/official'
@@ -492,6 +512,7 @@ export interface FileRouteTypes {
     | '/details'
     | '/feed'
     | '/flere-interesser'
+    | '/forgot-password'
     | '/home'
     | '/hvor-hoerte-du-om-os'
     | '/interests'
@@ -501,6 +522,7 @@ export interface FileRouteTypes {
     | '/privatlivspolitik'
     | '/profile'
     | '/profile-edit'
+    | '/reset-password'
     | '/signup'
     | '/activities/buddies'
     | '/activities/official'
@@ -540,6 +562,7 @@ export interface FileRouteTypes {
     | '/details'
     | '/feed'
     | '/flere-interesser'
+    | '/forgot-password'
     | '/home'
     | '/hvor-hoerte-du-om-os'
     | '/interests'
@@ -549,6 +572,7 @@ export interface FileRouteTypes {
     | '/privatlivspolitik'
     | '/profile'
     | '/profile-edit'
+    | '/reset-password'
     | '/signup'
     | '/activities/buddies'
     | '/activities/official'
@@ -589,6 +613,7 @@ export interface RootRouteChildren {
   DetailsRoute: typeof DetailsRoute
   FeedRoute: typeof FeedRoute
   FlereInteresserRoute: typeof FlereInteresserRoute
+  ForgotPasswordRoute: typeof ForgotPasswordRoute
   HomeRoute: typeof HomeRoute
   HvorHoerteDuOmOsRoute: typeof HvorHoerteDuOmOsRoute
   InterestsRoute: typeof InterestsRoute
@@ -598,6 +623,7 @@ export interface RootRouteChildren {
   PrivatlivspolitikRoute: typeof PrivatlivspolitikRoute
   ProfileRoute: typeof ProfileRoute
   ProfileEditRoute: typeof ProfileEditRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
   SignupRoute: typeof SignupRoute
   ActivitiesBuddiesRoute: typeof ActivitiesBuddiesRoute
   ActivitiesOfficialRoute: typeof ActivitiesOfficialRoute
@@ -673,6 +699,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof FlereInteresserRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/forgot-password': {
+      id: '/forgot-password'
+      path: '/forgot-password'
+      fullPath: '/forgot-password'
+      preLoaderRoute: typeof ForgotPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/godaddy': {
       id: '/godaddy'
       path: '/godaddy'
@@ -741,6 +774,13 @@ declare module '@tanstack/react-router' {
       path: '/profile-edit'
       fullPath: '/profile-edit'
       preLoaderRoute: typeof ProfileEditRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/signup': {
@@ -988,6 +1028,7 @@ const rootRouteChildren: RootRouteChildren = {
   DetailsRoute: DetailsRoute,
   FeedRoute: FeedRoute,
   FlereInteresserRoute: FlereInteresserRoute,
+  ForgotPasswordRoute: ForgotPasswordRoute,
   HomeRoute: HomeRoute,
   HvorHoerteDuOmOsRoute: HvorHoerteDuOmOsRoute,
   InterestsRoute: InterestsRoute,
@@ -997,6 +1038,7 @@ const rootRouteChildren: RootRouteChildren = {
   PrivatlivspolitikRoute: PrivatlivspolitikRoute,
   ProfileRoute: ProfileRoute,
   ProfileEditRoute: ProfileEditRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
   SignupRoute: SignupRoute,
   ActivitiesBuddiesRoute: ActivitiesBuddiesRoute,
   ActivitiesOfficialRoute: ActivitiesOfficialRoute,

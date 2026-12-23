@@ -1,7 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { PageTitle } from "@/components/PageTitle";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useAuth } from "@/contexts/AuthContext";
 import { Loader2, LogIn } from "lucide-react";
 import { SplitScreen } from "../../src/components/SplitScreen";
 import { ErrorBanner } from "@/components/ErrorBanner";
@@ -10,6 +11,8 @@ import { Button } from "../../src/components/ui/button";
 import { email, minLength, required, useForm } from "@modular-forms/react";
 import { TextInput } from "../../src/components/form/TextInput";
 import { translateAuthError } from "../../src/lib/auth-errors";
+import { peekReturnTo, takeReturnTo } from "@/lib/returnTo";
+import { useClientEffect } from "@/lib/ssr-utils";
 
 type LoginForm = {
   email: string;
@@ -20,6 +23,18 @@ function Login() {
   const navigate = useNavigate();
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [hasEvent, setHasEvent] = useState(false);
+  const [signedIn, setSignedIn] = useState(false);
+  const { isAuthenticated } = useAuth();
+
+  // Wait until the app knows about the session, or a protected page would send us straight back here
+  useEffect(() => {
+    if (signedIn && isAuthenticated) navigate({ to: takeReturnTo() ?? "/" });
+  }, [signedIn, isAuthenticated, navigate]);
+
+  useClientEffect(() => {
+    setHasEvent(peekReturnTo() !== null);
+  }, []);
 
   const [, { Form, Field }] = useForm<LoginForm>();
 
@@ -36,7 +51,7 @@ function Login() {
       if (error) {
         setError(translateAuthError(error.message));
       } else {
-        navigate({ to: "/" });
+        setSignedIn(true);
       }
     } finally {
       setIsLoading(false);
@@ -47,6 +62,7 @@ function Login() {
     <SplitScreen>
       <div>
         <PageTitle className="text-3xl tracking-tight">Velkommen tilbage!</PageTitle>
+        {hasEvent && <p className="mt-2 mb-4 text-ink-muted">Log ind eller opret en profil, så sender vi dig videre til begivenheden.</p>}
         <ErrorBanner message={error} />
 
         <Form className="space-y-4" onSubmit={handleSubmit}>
@@ -104,7 +120,7 @@ function Login() {
         </Form>
         <p className="mt-6 text-center text-ink-muted">
           Har du ikke en konto?{" "}
-          <Link to="/" className="text-ink hover:text-ink font-medium">
+          <Link to={hasEvent ? "/interests" : "/"} className="text-ink hover:text-ink font-medium">
             Opret en konto her
           </Link>
         </p>

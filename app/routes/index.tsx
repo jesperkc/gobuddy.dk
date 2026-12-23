@@ -43,6 +43,7 @@ type PublicEvent = {
   competition: string | null;
   home_team_id: number | null;
   image_url: string | null;
+  source: string | null;
 };
 
 /** Upcoming official events (matches, concerts). Spectator events only; never meetups. */
@@ -54,7 +55,7 @@ function useUpcomingOfficialEvents() {
     let cancelled = false;
     supabase
       .from("events")
-      .select("event_id, slug, title, event_date, venue_name, place_name, competition, home_team_id, image_url")
+      .select("event_id, slug, title, event_date, venue_name, place_name, competition, home_team_id, image_url, source")
       .eq("kind", "official")
       .eq("date_type", "specific")
       .is("cancelled_at", null)
@@ -98,6 +99,10 @@ const dayLabel = (iso: string) => {
   const s = dateOf(iso).toLocaleDateString("da-DK", { weekday: "short", day: "numeric", month: "short" }).replace(/\./g, "");
   return s.charAt(0).toUpperCase() + s.slice(1);
 };
+
+/** The sport of an imported match. Hand-made events have none. */
+const matchSport = (e: PublicEvent) =>
+  e.source === "highlightly-hockey" ? "Ishockey" : e.source === "highlightly" ? "Fodbold" : null;
 
 /** "Superliga · Parken, København". Leaves out the venue until it's announced. */
 function matchWhere(e: PublicEvent) {
@@ -218,7 +223,7 @@ function Matches({ matches }: { matches: PublicEvent[] }) {
                 <div>
                   <div className="flex flex-wrap items-center gap-x-3.5 gap-y-2">
                     <span className="lp-disp lp-ev-title">{e.title}</span>
-                    <span className="lp-label lp-ev-tag">Fodbold</span>
+                    {matchSport(e) && <span className="lp-label lp-ev-tag">{matchSport(e)}</span>}
                   </div>
                   <div className="lp-ev-sub">{matchWhere(e)}</div>
                 </div>
