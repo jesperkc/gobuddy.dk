@@ -199,15 +199,15 @@ function InterestPage() {
           </Link>
 
           {loading && (
-            <div aria-busy="true" aria-label="Henter interesse" className="mt-6 h-80 animate-pulse bg-fog lg:h-[26rem]" />
+            <div aria-busy="true" aria-label="Henter interesse" className="mt-6 h-64 animate-pulse bg-fog lg:h-80" />
           )}
 
           {!loading && interest && (
-            <header className={photo ? "mt-6 grid lg:grid-cols-2" : "mt-6"}>
+            <header className={photo ? "mt-6 grid md:grid-cols-2" : "mt-6"}>
               <ActivityBlock
                 icon={interest.icon}
-                className="flex min-h-80 flex-col items-start justify-end p-6 pt-44 sm:p-10 sm:pt-44 lg:min-h-[26rem]"
-                iconClassName="-right-8 top-0 size-52 sm:size-64"
+                className="flex min-h-64 flex-col items-start justify-end p-6 pt-24 sm:p-8 sm:pt-24 lg:min-h-80"
+                iconClassName="-right-6 -top-6 size-36 lg:size-44"
               >
                 <h1 className="max-w-full text-6xl leading-none tracking-[-0.015em] text-balance break-words sm:text-8xl">{name}</h1>
                 <p className="mt-3 text-lg text-white text-pretty">Find folk i nærheden, der også dyrker {nameLower}.</p>
@@ -220,7 +220,7 @@ function InterestPage() {
                   </>
                 )}
               </ActivityBlock>
-              {photo && <img src={photo} alt="" className="h-64 w-full object-cover sm:h-80 lg:h-full" />}
+              {photo && <img src={photo} alt="" className="hidden h-0 min-h-full w-full object-cover md:block" />}
             </header>
           )}
         </div>
