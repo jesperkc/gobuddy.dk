@@ -73,8 +73,8 @@ function HeardAbout() {
       </h1>
       <RadioGroup value={source} onValueChange={setSource} aria-labelledby="heard-about-title" className="mt-4 gap-0">
         {SOURCES.map((s) => (
-          <Label key={s.value} className="flex min-h-14 cursor-pointer items-center gap-3 border-b text-base font-medium">
-            <RadioGroupItem value={s.value} />
+          <Label key={s.value} className="su-option">
+            <RadioGroupItem value={s.value} className="su-radio" />
             {s.label}
           </Label>
         ))}
