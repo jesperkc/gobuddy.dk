@@ -29,7 +29,7 @@ function env(name: string): string {
 }
 
 const SCORE_MIN = 0.3;
-const CLAUDE_MODEL = "claude-sonnet-4-20250514";
+const CLAUDE_MODEL = "claude-sonnet-5-6";
 const ANTHROPIC_URL = "https://api.anthropic.com/v1/messages";
 const ANTHROPIC_VERSION = "2023-06-01";
 
@@ -137,7 +137,10 @@ async function callClaude(prompt: string): Promise<AIPair[]> {
     },
     body: JSON.stringify({
       model: CLAUDE_MODEL,
-      max_tokens: 2048,
+      // Sonnet 5.6 always thinks; low effort keeps it short, and the headroom
+      // leaves room for thinking plus the JSON.
+      max_tokens: 16000,
+      output_config: { effort: "low" },
       messages: [{ role: "user", content: prompt }],
     }),
   });
