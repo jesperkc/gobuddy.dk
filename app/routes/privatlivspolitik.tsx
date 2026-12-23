@@ -55,6 +55,11 @@ const DATA_ROWS: DataRow[] = [
     basis: "Aftale",
   },
   {
+    data: "Blokeringer og anmeldelser",
+    purpose: "Holde blokerede brugere adskilt og følge op på anmeldelser. En anmeldelse kan kun ses af GoBuddy.",
+    basis: "Legitim interesse (art. 6, stk. 1, litra f)",
+  },
+  {
     data: "Hvor du har hørt om GoBuddy (kun hvis du svarer)",
     purpose: "Se, hvor nye brugere kommer fra, fx hvilke klubsamarbejder der virker.",
     basis: "Legitim interesse (art. 6, stk. 1, litra f)",
@@ -211,7 +216,7 @@ function PrivacyPolicy() {
             <p>
               Vi gemmer dine oplysninger, så længe du har en profil. Sletter du din konto under Rediger profil, sletter vi med det samme din
               profil, dine interesser, beskeder, opslag, aktiviteter og dit profilbillede, og vi fjerner GoBuddys adgang til en eventuel
-              Strava-konto. Beder du os om det på e-mail, sker det senest 30 dage efter. Forbinder du Strava fra, sletter vi din Strava-forbindelse med det samme. Framelder du
+              Strava-konto. Anmeldelser, du selv har sendt, gemmes uden dit navn. Beder du os om det på e-mail, sker det senest 30 dage efter. Forbinder du Strava fra, sletter vi din Strava-forbindelse med det samme. Framelder du
               nyhedsbrevet, stopper vi med at sende det med det samme.
             </p>
           </Section>
@@ -224,6 +229,7 @@ function PrivacyPolicy() {
             <ul>
               <li>Din login-session, så du forbliver logget ind.</li>
               <li>Dine svar under oprettelsen, så du kan fortsætte, hvor du slap. Din adgangskode gemmes aldrig her.</li>
+              <li>Den begivenhed, du prøvede at åbne, før du loggede ind, i højst et døgn.</li>
             </ul>
             <p>Fordi det er strengt nødvendigt for tjenesten, kræver det ikke samtykke. Du kan altid rydde det i din browser.</p>
           </Section>

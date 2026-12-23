@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState, useMemo } from "react";
 import { ArrowLeft } from "lucide-react";
 import { DefaultLayout } from "../../../src/components/AppShell";
@@ -13,10 +13,13 @@ import { useInterestFamily, withFamily } from "@/lib/interestFamily";
 import { RequireVerifiedEmail } from "@/components/EmailVerification";
 import { onHi5Unsent, sendHi5 } from "@/lib/hi5";
 import { requireVerifiedEmail } from "@/store/emailVerification";
+import { SafetyMenu } from "@/components/SafetyMenu";
 
 function BuddyProfile({ user, profile: myProfile }: AuthedProps) {
   const { slug } = Route.useParams();
   const openChat = useChatPopupStore((s) => s.openChat);
+  const closeChat = useChatPopupStore((s) => s.closeChat);
+  const navigate = useNavigate();
   const [profile, setProfile] = useState<ProfileViewData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -316,10 +319,23 @@ function BuddyProfile({ user, profile: myProfile }: AuthedProps) {
 
   const heroHeader = (
     <div>
-      <Link to="/buddies" className="inline-flex items-center gap-1 text-sm text-ink-muted hover:text-ink mb-4">
-        <ArrowLeft className="w-4 h-4" />
-        Tilbage til buddies
-      </Link>
+      <div className="mb-4 flex items-center justify-between gap-4">
+        <Link to="/buddies" className="inline-flex items-center gap-1 text-sm text-ink-muted hover:text-ink">
+          <ArrowLeft className="w-4 h-4" />
+          Tilbage til buddies
+        </Link>
+        {profile && profile.profile_id !== user.id && (
+          <SafetyMenu
+            myId={user.id}
+            userId={profile.profile_id}
+            name={profile.first_name ?? "brugeren"}
+            onBlocked={() => {
+              closeChat();
+              navigate({ to: "/buddies" });
+            }}
+          />
+        )}
+      </div>
 
       {loading ? (
         <ProfileHeroSkeleton />

@@ -24,6 +24,7 @@ import {
 } from "@/lib/favouriteTeams";
 import { useUserProfileStore } from "@/store/userProfile";
 import { ProfileTabBar, AvatarEditor, DeleteAccountSection } from "@/components/profile-edit";
+import { BlockedSection } from "@/components/profile-edit/BlockedSection";
 import { AboutSection, validateAbout, type AboutValues } from "@/components/profile-edit/AboutSection";
 import { InterestChipSection } from "@/components/profile-edit/InterestChipSection";
 import { SaveBar } from "@/components/profile-edit/SaveBar";
@@ -594,6 +595,7 @@ export function ProfileEdit({ user }: Pick<AuthedProps, "user">) {
                     onInterestsImported={onStravaInterestsImported}
                   />
                 </section>
+                <BlockedSection userId={user.id} />
                 <DeleteAccountSection />
               </div>
             )}

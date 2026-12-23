@@ -14,6 +14,60 @@ export type Database = {
   }
   public: {
     Tables: {
+      blocks: {
+        Row: {
+          blocked_id: string
+          blocker_id: string
+          created_at: string
+        }
+        Insert: {
+          blocked_id: string
+          blocker_id: string
+          created_at?: string
+        }
+        Update: {
+          blocked_id?: string
+          blocker_id?: string
+          created_at?: string
+        }
+        Relationships: [
+          { foreignKeyName: "blocks_blocked_id_fkey"; columns: ["blocked_id"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["profile_id"] },
+          { foreignKeyName: "blocks_blocker_id_fkey"; columns: ["blocker_id"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["profile_id"] },
+        ]
+      }
+      reports: {
+        Row: {
+          created_at: string
+          details: string | null
+          handled_at: string | null
+          id: number
+          reason: string
+          reported_id: string
+          reporter_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          details?: string | null
+          handled_at?: string | null
+          id?: never
+          reason: string
+          reported_id: string
+          reporter_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          details?: string | null
+          handled_at?: string | null
+          id?: never
+          reason?: string
+          reported_id?: string
+          reporter_id?: string | null
+        }
+        Relationships: [
+          { foreignKeyName: "reports_reported_id_fkey"; columns: ["reported_id"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["profile_id"] },
+          { foreignKeyName: "reports_reporter_id_fkey"; columns: ["reporter_id"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["profile_id"] },
+        ]
+      }
       activity_post_comments: {
         Row: {
           body: string
@@ -1058,6 +1112,11 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      is_blocked_with: { Args: { p_other: string }; Returns: boolean }
+      my_blocked_profiles: {
+        Args: never
+        Returns: { city: string; first_name: string; profile_id: string }[]
+      }
       admin_list_profiles: {
         Args: never
         Returns: {
