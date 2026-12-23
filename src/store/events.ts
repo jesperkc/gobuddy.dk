@@ -261,7 +261,9 @@ const TIME_OF_DAY_DA: Record<string, string> = {
   aften: "Aften",
 };
 
-export function formatEventDate(event: EventWithDetails): string {
+export function formatEventDate(
+  event: Pick<EventWithDetails, "date_type" | "event_date" | "event_time" | "event_weekdays" | "time_of_day">,
+): string {
   const parts: string[] = [];
 
   switch (event.date_type) {

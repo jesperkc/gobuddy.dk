@@ -8,3 +8,4 @@ import "maplibre-gl/dist/maplibre-gl.css";
 // Landing page display fonts (headings and labels on the front page).
 import "@fontsource/instrument-serif/400.css";
 import "@fontsource/new-amsterdam/400.css";
+import "@fontsource/oswald/500.css";
