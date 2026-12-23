@@ -1,23 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { PageTitle } from "@/components/PageTitle";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
-import { Loader2, LogIn } from "lucide-react";
-import { SplitScreen } from "../../src/components/SplitScreen";
-import { ErrorBanner } from "@/components/ErrorBanner";
 import { supabase } from "../../src/lib/supabase";
-import { Button } from "../../src/components/ui/button";
-import { email, minLength, required, useForm } from "@modular-forms/react";
-import { TextInput } from "../../src/components/form/TextInput";
 import { translateAuthError } from "../../src/lib/auth-errors";
 import { peekReturnTo, takeReturnTo } from "@/lib/returnTo";
 import { useClientEffect } from "@/lib/ssr-utils";
-
-type LoginForm = {
-  email: string;
-  password: string;
-};
+import { SignupLayout } from "@/components/signup/SignupLayout";
+import photo from "@/assets/landing/interest-cycling.webp";
 
 function Login() {
   const navigate = useNavigate();
@@ -36,17 +26,17 @@ function Login() {
     setHasEvent(peekReturnTo() !== null);
   }, []);
 
-  const [, { Form, Field }] = useForm<LoginForm>();
+  const [emailValue, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
 
-  const handleSubmit = async (values: LoginForm) => {
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
     setError("");
     setIsLoading(true);
 
     try {
-      const { error } = await supabase.auth.signInWithPassword({
-        email: values.email,
-        password: values.password,
-      });
+      const { error } = await supabase.auth.signInWithPassword({ email: emailValue, password });
 
       if (error) {
         setError(translateAuthError(error.message));
@@ -59,73 +49,71 @@ function Login() {
   };
 
   return (
-    <SplitScreen>
-      <div>
-        <PageTitle className="text-3xl tracking-tight">Velkommen tilbage!</PageTitle>
-        {hasEvent && <p className="mt-2 mb-4 text-ink-muted">Log ind eller opret en profil, så sender vi dig videre til begivenheden.</p>}
-        <ErrorBanner message={error} />
-
-        <Form className="space-y-4" onSubmit={handleSubmit}>
-          <div className="space-y-4">
-            <Field name="email" validate={[required("Indtast venligst din email."), email("Emailadressen er ikke gyldig.")]}>
-              {(field, props) => (
-                <TextInput
-                  {...props}
-                  value={field.value}
-                  error={field.error}
-                  type="email"
-                  label="Email"
-                  placeholder="eksempel@email.dk"
-                  required
-                />
-              )}
-            </Field>
-            <Field
-              name="password"
-              validate={[required("Indtast venligst din adgangskode."), minLength(8, "Din adgangskode skal have mindst 8 tegn.")]}
-            >
-              {(field, props) => (
-                <TextInput
-                  {...props}
-                  value={field.value}
-                  error={field.error}
-                  type="password"
-                  label="Adgangskode"
-                  placeholder="********"
-                  required
-                />
-              )}
-            </Field>
-          </div>
-
-          <div className="text-right">
-            <Link to="/forgot-password" className="text-sm text-ink hover:text-ink">
-              Glemt adgangskode?
-            </Link>
-          </div>
-
-          <Button type="submit" variant={"glow"} size={"xl"} className="w-full" disabled={isLoading}>
-            {isLoading ? (
-              <>
-                Logger ind...
-                <Loader2 size={20} className="animate-spin" />
-              </>
-            ) : (
-              <>
-                Log ind
-                <LogIn size={20} />
-              </>
-            )}
-          </Button>
-        </Form>
-        <p className="mt-6 text-center text-ink-muted">
-          Har du ikke en konto?{" "}
-          <Link to={hasEvent ? "/interests" : "/"} className="text-ink hover:text-ink font-medium">
-            Opret en konto her
+    <SignupLayout
+      photo={photo}
+      actions={
+        <>
+          <Link to="/" className="su-text-button inline-flex items-center">
+            Til forsiden
           </Link>
+          <button type="submit" form="login-form" className="su-pill" disabled={isLoading}>
+            {isLoading ? "Logger ind…" : "Log ind"}
+          </button>
+        </>
+      }
+    >
+      <h1 className="su-title">Velkommen tilbage</h1>
+      {hasEvent && <p className="su-muted">Log ind eller opret en profil, så sender vi dig videre til begivenheden.</p>}
+      {error && (
+        <p className="su-error" role="alert">
+          {error}
         </p>
+      )}
+      <form id="login-form" onSubmit={handleSubmit} className="flex flex-col gap-5">
+        <div className="su-field">
+          <label htmlFor="email">E-mail</label>
+          <input
+            id="email"
+            type="email"
+            className="su-input"
+            autoComplete="email"
+            required
+            value={emailValue}
+            onChange={(e) => setEmail(e.target.value)}
+          />
+        </div>
+        <div className="su-field">
+          <label htmlFor="password">Adgangskode</label>
+          <div className="su-password">
+            <input
+              id="password"
+              type={showPassword ? "text" : "password"}
+              className="su-input"
+              autoComplete="current-password"
+              required
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword((v) => !v)}
+              aria-label={showPassword ? "Skjul adgangskode" : "Vis adgangskode"}
+              aria-pressed={showPassword}
+            >
+              {showPassword ? "Skjul" : "Vis"}
+            </button>
+          </div>
+        </div>
+      </form>
+      <div className="flex flex-col items-start">
+        <Link to="/forgot-password" className="su-underline inline-flex items-center text-[15px] font-semibold">
+          Glemt adgangskode?
+        </Link>
+        <Link to={hasEvent ? "/interests" : "/"} className="su-underline inline-flex items-center text-[15px] font-semibold">
+          Opret en konto
+        </Link>
       </div>
-    </SplitScreen>
+    </SignupLayout>
   );
 }
 

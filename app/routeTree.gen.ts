@@ -12,7 +12,6 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as BuddiesRouteImport } from './routes/buddies'
 import { Route as CompleteRouteImport } from './routes/complete'
-import { Route as CompletedRouteImport } from './routes/completed'
 import { Route as ConfirmemailRouteImport } from './routes/confirmemail'
 import { Route as DetailsRouteImport } from './routes/details'
 import { Route as FeedRouteImport } from './routes/feed'
@@ -72,11 +71,6 @@ const BuddiesRoute = BuddiesRouteImport.update({
 const CompleteRoute = CompleteRouteImport.update({
   id: '/complete',
   path: '/complete',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const CompletedRoute = CompletedRouteImport.update({
-  id: '/completed',
-  path: '/completed',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ConfirmemailRoute = ConfirmemailRouteImport.update({
@@ -312,7 +306,6 @@ export interface FileRoutesByFullPath {
   '/godaddy': typeof GodaddyRouteRouteWithChildren
   '/buddies': typeof BuddiesRoute
   '/complete': typeof CompleteRoute
-  '/completed': typeof CompletedRoute
   '/confirmemail': typeof ConfirmemailRoute
   '/details': typeof DetailsRoute
   '/feed': typeof FeedRoute
@@ -362,7 +355,6 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/buddies': typeof BuddiesRoute
   '/complete': typeof CompleteRoute
-  '/completed': typeof CompletedRoute
   '/confirmemail': typeof ConfirmemailRoute
   '/details': typeof DetailsRoute
   '/feed': typeof FeedRoute
@@ -414,7 +406,6 @@ export interface FileRoutesById {
   '/godaddy': typeof GodaddyRouteRouteWithChildren
   '/buddies': typeof BuddiesRoute
   '/complete': typeof CompleteRoute
-  '/completed': typeof CompletedRoute
   '/confirmemail': typeof ConfirmemailRoute
   '/details': typeof DetailsRoute
   '/feed': typeof FeedRoute
@@ -467,7 +458,6 @@ export interface FileRouteTypes {
     | '/godaddy'
     | '/buddies'
     | '/complete'
-    | '/completed'
     | '/confirmemail'
     | '/details'
     | '/feed'
@@ -517,7 +507,6 @@ export interface FileRouteTypes {
     | '/'
     | '/buddies'
     | '/complete'
-    | '/completed'
     | '/confirmemail'
     | '/details'
     | '/feed'
@@ -568,7 +557,6 @@ export interface FileRouteTypes {
     | '/godaddy'
     | '/buddies'
     | '/complete'
-    | '/completed'
     | '/confirmemail'
     | '/details'
     | '/feed'
@@ -620,7 +608,6 @@ export interface RootRouteChildren {
   GodaddyRouteRoute: typeof GodaddyRouteRouteWithChildren
   BuddiesRoute: typeof BuddiesRoute
   CompleteRoute: typeof CompleteRoute
-  CompletedRoute: typeof CompletedRoute
   ConfirmemailRoute: typeof ConfirmemailRoute
   DetailsRoute: typeof DetailsRoute
   FeedRoute: typeof FeedRoute
@@ -674,13 +661,6 @@ declare module '@tanstack/react-router' {
       path: '/complete'
       fullPath: '/complete'
       preLoaderRoute: typeof CompleteRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/completed': {
-      id: '/completed'
-      path: '/completed'
-      fullPath: '/completed'
-      preLoaderRoute: typeof CompletedRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/confirmemail': {
@@ -1044,7 +1024,6 @@ const rootRouteChildren: RootRouteChildren = {
   GodaddyRouteRoute: GodaddyRouteRouteWithChildren,
   BuddiesRoute: BuddiesRoute,
   CompleteRoute: CompleteRoute,
-  CompletedRoute: CompletedRoute,
   ConfirmemailRoute: ConfirmemailRoute,
   DetailsRoute: DetailsRoute,
   FeedRoute: FeedRoute,
