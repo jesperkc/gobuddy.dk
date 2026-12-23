@@ -132,9 +132,10 @@ GoBuddy is for ordinary men, roughly 30 to 60, who want someone to cycle, run, p
 - **White** (#FFFFFF) is the background of every page. Not off-white, not cream.
 - **Ink** (#111313, `ink`) for text, primary buttons and strong rules. **Ink muted** (#4A4E4E, `ink-muted`) for secondary text.
 - **Rule** (#D9D3C7, `rule`) for hairlines.
-- **Vermilion** (#D45735, `notify`) for the notification badge only.
-- The palette names in `tailwind.config.js` (`rice`, `fog`, `sand`, `heath`, `apricot`, `shelduck`, `bice`, `russian`, `jungle`, `rifle`, `indian`, `chestnut`, `sienna`) are for big fields: activity tiles, panels, hero blocks. Black on white is the default and colour is never required.
-- The same activity always has the same tile colour (`ActivityTile`).
+- **Vermilion** (#D45735, `notify`) is the action colour: the one main action on a page, with text in off-white (#F5ECE3, `heath`). Also the notification badge and unread dots. Off-white on vermilion is for bold button labels, not small text.
+- The palette names in `tailwind.config.js` (`rice`, `fog`, `sand`, `heath`, `apricot`, `shelduck`, `bice`, `russian`, `jungle`, `rifle`, `indian`, `chestnut`, `sienna`) are for big fields in strong colours: activity tiles and blocks, hero blocks. Black on white is the default and colour is never required.
+- **No pale fills.** Never use mint, peach, cream or other pastels as a background. A panel that needs marking gets a black rule or outline, not a tint and not a dark fill. `heath` is for text and icons on dark colours.
+- The same activity always has the same colour (`ActivityTile` and `ActivityBlock`). Activities without their own share `jungle`.
 - The front page also has its own forest, cobalt and night blocks, defined in `landing.css`.
 - The older Tailwind `blue`/`green`/`violet` brand scales are not for new work.
 
@@ -155,17 +156,19 @@ Words are spelled as words: no icons standing in for letters, no coloured full s
 
 - Boxes, cards, inputs, date tags and photos have square corners.
 - Buttons and filter pills are fully round. Avatars are circles.
-- Flat: no shadows and no hover lift. Hover fades the element.
+- Flat: no shadows and no hover lift. Hover fades the element. The one exception is the save bar on Rediger profil: light grey (#F1F1EF), a slightly darker top border and a soft, even shadow.
 - Lists and sections are divided by rules: 1.5px ink above a section (`SectionHeader`), hairlines between rows.
 
 ## Components
 
 Use the shared ones in `src/components/`.
 
-- **Button** (`ui/button.tsx`): ink pill by default, `outline` as the quiet partner, `link` for lists.
+- **Button** (`ui/button.tsx`): ink pill by default, `action` (vermilion) for the one main action, e.g. "Jeg skal med" or "Gem ændringer", `outline` as the quiet partner, `link` for lists.
 - **Toggle** `variant="ink"` for filters: outlined pill, filled when active.
 - **Input** and **Textarea**: square, ink border, white.
-- **InterestBadge**: outlined, or a palette fill for shared and related interests.
+- **InterestBadge**: no fill. `shared` is bold with an ink outline, `related` has a thin grey outline, `other` has none.
+- **ActivityTile** is the small tile for lists. **ActivityBlock** is the large field with the icon running off the edge, for profiles, posts without a photo, interest pages and proposals.
+- **BuddyPhoto**: a person's picture, large and square-cornered, or big initials on a palette colour. Small avatars stay round.
 - **SectionHeader** and **PageTitle** for headings.
 - **Status** is plain text, not a coloured chip. No red "waiting for your answer" tags.
 - **Official events** always show an image.

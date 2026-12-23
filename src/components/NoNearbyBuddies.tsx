@@ -1,9 +1,10 @@
 import { Link } from "@tanstack/react-router";
-import { Calendar, Share2 } from "lucide-react";
+import { Calendar, Plus, Share2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { formatDistance } from "@/lib/geo";
 import { track } from "@/lib/track";
+import hikersImg from "@/assets/landing/hikers.webp";
 
 interface NoNearbyBuddiesProps {
   radiusKm: number;
@@ -29,13 +30,14 @@ export function NoNearbyBuddies({ radiusKm, nearestKm }: NoNearbyBuddiesProps) {
   };
 
   return (
-    <section className="rounded-none bg-rice p-5 sm:p-6">
-      <h2 className="text-2xl mb-1 leading-tight">Der er ingen med dine interesser inden for {radiusKm} km — endnu</h2>
-      <p className="text-sm text-ink-muted mb-4">
+    <section className="flex items-center justify-between gap-10 border-t-[1.5px] border-ink pt-6">
+      <div>
+      <h2 className="max-w-xl text-4xl leading-none sm:text-5xl text-balance">Ingen med dine interesser inden for {radiusKm} km endnu</h2>
+      <p className="mt-4 mb-6 max-w-lg text-ink-muted">
         {nearestKm !== null
           ? `Den nærmeste er ${formatDistance(nearestKm)} væk. `
           : "Vi er stadig ved at vokse. "}
-        Du får det meste ud af GoBuddy, når du tager en ven med.
+        Kender du nogen, der ville være med? Så er I allerede to.
       </p>
       <div className="flex flex-col sm:flex-row gap-3">
         <Button variant="dark" onClick={handleInvite} size="lg">
@@ -53,6 +55,13 @@ export function NoNearbyBuddies({ radiusKm, nearestKm }: NoNearbyBuddiesProps) {
             <Link to="/buddies">Se alle buddies</Link>
           </Button>
         )}
+      </div>
+      </div>
+      <div aria-hidden="true" className="hidden shrink-0 items-center lg:flex">
+        <img src={hikersImg} alt="" className="size-36 rounded-full object-cover" />
+        <span className="-ml-6 flex size-36 items-center justify-center rounded-full border-2 border-dashed border-ink">
+          <Plus className="size-9" />
+        </span>
       </div>
     </section>
   );

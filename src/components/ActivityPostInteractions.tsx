@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { Hand, MessageCircle, Send, Trash2 } from "lucide-react";
+import { Check, Trash2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useAuth } from "@/contexts/AuthContext";
 import { useActivityPostsStore, type ActivityPost } from "@/store/activityPosts";
@@ -41,39 +43,34 @@ export function ActivityPostInteractions({ post }: Props) {
   };
 
   return (
-    <div className="mt-4 pt-3 border-t border-rule">
+    <div className="mt-4">
       {/* Action bar */}
-      <div className="flex items-center gap-4 text-xs text-ink-muted mb-3">
-        <button
+      <div className="flex items-center gap-5 border-y border-rule py-2.5">
+        <Button
           type="button"
+          variant={liked ? "default" : "outline"}
           onClick={() => toggleLike(post.id)}
           disabled={!user}
           aria-pressed={liked}
-          aria-label={liked ? "Fjern highfive" : "Giv highfive"}
-          className={`group inline-flex items-center gap-1.5 transition-colors ${
-            liked ? "text-rifle" : "hover:text-ink"
-          } disabled:opacity-50 disabled:cursor-not-allowed`}
+          aria-label={`${liked ? "Fjern highfive" : "Giv highfive"}, ${likeCount} indtil nu`}
         >
-          <Hand className={`h-4 w-4 transition-transform group-hover:scale-110 ${liked ? "fill-shelduck" : ""}`} />
-          <span className="font-medium tabular-nums">{likeCount}</span>
-          <span className="hidden sm:inline">{likeCount === 1 ? "Highfive" : "Highfives"}</span>
-        </button>
+          Highfive{likeCount > 0 && ` · ${likeCount}`}
+          {liked && <Check aria-hidden="true" />}
+        </Button>
 
-        <span className="inline-flex items-center gap-1.5">
-          <MessageCircle className="h-4 w-4" />
-          <span className="font-medium tabular-nums">{post.comments.length}</span>
-          <span className="hidden sm:inline">{post.comments.length === 1 ? "kommentar" : "kommentarer"}</span>
+        <span className="text-[15px] font-semibold text-ink">
+          {post.comments.length} {post.comments.length === 1 ? "kommentar" : "kommentarer"}
         </span>
       </div>
 
       {/* Comments list */}
       {post.comments.length > 0 && (
-        <ul className="space-y-3 mb-3">
+        <ul className="mt-5 space-y-4">
           {post.comments.map((c) => (
-            <li key={c.id} className="flex items-start gap-2 group">
+            <li key={c.id} className="flex items-start gap-3 group">
               {c.profile && (
                 <Link to="/buddy/$slug" params={{ slug: c.profile.slug }} className="no-underline shrink-0">
-                  <Avatar className="h-7 w-7 text-[10px]">
+                  <Avatar className="h-9 w-9 text-xs">
                     {c.profile.avatar_url && <AvatarImage src={c.profile.avatar_url} alt={c.profile.first_name || ""} />}
                     <AvatarFallback className="">
                       {c.profile.first_name?.slice(0, 2).toUpperCase() || "?"}
@@ -83,25 +80,25 @@ export function ActivityPostInteractions({ post }: Props) {
               )}
 
               <div className="flex-1 min-w-0">
-                <div className="rounded-none bg-rice px-3 py-2">
+                <div>
                   {c.profile && (
                     <Link
                       to="/buddy/$slug"
                       params={{ slug: c.profile.slug }}
-                      className="text-xs font-medium text-ink hover:text-ink no-underline"
+                      className="text-[15px] font-semibold text-ink hover:text-ink no-underline"
                     >
                       {c.profile.first_name || "Ukendt"}
                     </Link>
                   )}
-                  <p className="text-sm text-ink whitespace-pre-wrap break-words">{c.body}</p>
+                  <p className="text-[15px] text-ink whitespace-pre-wrap break-words">{c.body}</p>
                 </div>
-                <div className="flex items-center gap-3 mt-1 px-3">
-                  <span className="text-[10px] text-ink-muted">{timeAgo(c.created_at)}</span>
+                <div className="flex items-center gap-3 mt-0.5">
+                  <span className="text-xs text-ink-muted">{timeAgo(c.created_at)}</span>
                   {canDeleteComment(c.profile_id) && (
                     <button
                       type="button"
                       onClick={() => deleteComment(post.id, c.id)}
-                      className="text-[10px] text-ink-muted hover:text-chestnut inline-flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity"
+                      className="text-xs text-ink-muted hover:text-chestnut inline-flex items-center gap-1 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity"
                       aria-label="Slet kommentar"
                     >
                       <Trash2 className="h-3 w-3" />
@@ -117,23 +114,19 @@ export function ActivityPostInteractions({ post }: Props) {
 
       {/* Composer */}
       {user && (
-        <form onSubmit={handleSubmit} className="flex items-center gap-2">
-          <input
+        <form onSubmit={handleSubmit} className="mt-5 flex items-center gap-3">
+          <Input
             type="text"
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
-            placeholder="Skriv en kommentar..."
+            placeholder="Skriv en kommentar"
+            aria-label="Skriv en kommentar"
             maxLength={2000}
-            className="flex-1 rounded-full bg-rice border border-rule px-4 py-2 text-sm text-ink placeholder:text-ink-muted focus:outline-none focus:ring-2 focus:ring-rule focus:border-rule transition"
+            className="h-11 flex-1"
           />
-          <button
-            type="submit"
-            disabled={!draft.trim() || submitting}
-            aria-label="Send kommentar"
-            className="inline-flex items-center justify-center h-9 w-9 rounded-full bg-ink text-white hover:opacity-85 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
-          >
-            <Send className="h-4 w-4" />
-          </button>
+          <Button type="submit" disabled={!draft.trim() || submitting}>
+            Send
+          </Button>
         </form>
       )}
     </div>

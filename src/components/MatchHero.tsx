@@ -1,6 +1,4 @@
 import { type ReactNode, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
-import { Calendar, MapPin, Trophy } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
 import { supabase } from "@/lib/supabase";
 import { cn } from "@/lib/utils";
 import { type EventWithDetails, formatEventDate, type MatchTeam, type MatchTeams, VENUE_TBD } from "@/store/events";
@@ -112,18 +110,17 @@ function WavingCloths({ home, away, width, height }: MatchTeams & { width: numbe
   );
 }
 
-/** A club's crest, unaltered. The white outline keeps dark crests visible on dark cloth. */
+/** A club's crest, unaltered, on a white tile so it reads on any cloth. */
 function Crest({ team, className }: { team: MatchTeam; className: string }) {
   if (team.kind !== "club" || !team.crest_path || team.crest_hidden) return <span />;
   return (
-    <img
-      src={supabase.storage.from("event-images").getPublicUrl(team.crest_path).data.publicUrl}
-      alt=""
-      className={cn(
-        "object-contain [filter:drop-shadow(0_0_1px_white)_drop-shadow(0_0_1px_white)_drop-shadow(0_0_1px_white)_drop-shadow(0_0_4px_white)_drop-shadow(0_8px_12px_rgb(0_0_0/0.45))]",
-        className,
-      )}
-    />
+    <span className={cn("flex items-center justify-center border border-rule bg-white p-[2.5%]", className)}>
+      <img
+        src={supabase.storage.from("event-images").getPublicUrl(team.crest_path).data.publicUrl}
+        alt=""
+        className="h-full w-full object-contain"
+      />
+    </span>
   );
 }
 
@@ -168,41 +165,30 @@ export function MatchArt({ home, away, className, crestsClassName, crestClassNam
   );
 }
 
-/** Top of a match's event page. `children` is the action, e.g. the join button. */
+/** Top of a match's event page: the picture, then the title in a white box. `children` is the action, e.g. the join button. */
 export function MatchHero({ event, home, away, children }: MatchTeams & { event: EventWithDetails; children?: ReactNode }) {
   return (
-    <div className="relative isolate">
-      <MatchArt
-        home={home}
-        away={away}
-        className="h-[26rem] w-full sm:h-[30rem]"
-        crestsClassName="mx-auto max-w-5xl items-start px-[12%] pt-10"
-        crestClassName="size-20 sm:size-36 lg:size-52"
-      />
-      <div className="absolute inset-0 bg-linear-to-b from-transparent from-25% via-black/65 via-55% to-black/90 sm:from-35% sm:via-65% lg:from-50% lg:via-72%" />
-      <div className="absolute inset-x-0 bottom-0">
-        <div className="mx-auto flex max-w-6xl flex-col gap-5 px-4 pb-6 text-white sm:flex-row sm:items-end sm:justify-between sm:px-6 sm:pb-9 lg:px-8">
+    <div className="mx-auto max-w-6xl px-4 pt-8 sm:px-6 lg:px-8">
+      <div className="border border-ink">
+        <MatchArt
+          home={home}
+          away={away}
+          className="h-56 w-full border-b border-ink sm:h-[21rem]"
+          crestsClassName="px-[14%]"
+          crestClassName="size-24 p-3 sm:size-36 sm:p-5"
+        />
+        <div className="flex flex-col gap-6 p-5 sm:flex-row sm:items-end sm:justify-between sm:p-8">
           <div className="min-w-0">
             {event.competition && (
-              <Badge className="gap-1.5 rounded-full bg-white px-3 py-1 text-ink hover:bg-white">
-                <Trophy className="h-3.5 w-3.5" aria-hidden="true" />
-                {event.competition}
-              </Badge>
+              <p className="mb-3 inline-block border border-ink px-2.5 py-1 text-xs font-semibold text-ink">{event.competition}</p>
             )}
-            <h1 className="mt-2 text-balance text-3xl [text-shadow:0_2px_16px_rgb(0_0_0/0.5)] sm:text-6xl leading-none">
+            <h1 className="text-5xl leading-none tracking-[-0.015em] text-ink text-balance sm:text-7xl">
               {/* Keeps the dash off the start of a line */}
               {event.title.replace(" –", "\u00a0–")}
             </h1>
-            <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1 sm:text-lg">
-              <span className="flex items-center gap-2">
-                <Calendar className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span className="first-letter:capitalize">{formatEventDate(event)}</span>
-              </span>
-              <span className="flex items-center gap-2">
-                <MapPin className="h-4 w-4 shrink-0" aria-hidden="true" />
-                {event.venue_name === VENUE_TBD ? event.place_name : event.venue_name}
-              </span>
-            </div>
+            <p className="mt-3 text-ink-muted first-letter:uppercase sm:text-lg">
+              {formatEventDate(event)} · {event.venue_name === VENUE_TBD ? event.place_name : event.venue_name}
+            </p>
           </div>
           {children}
         </div>

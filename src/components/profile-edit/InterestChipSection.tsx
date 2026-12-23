@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { Tables } from "database.types";
-import { ChevronUp, Pencil, Plus } from "lucide-react";
+import { ChevronUp, Plus } from "lucide-react";
+import { ActivityTile } from "@/components/ActivityTile";
 import { Button } from "@/components/ui/button";
 import { Toggle } from "@/components/ui/toggle";
 import { Textarea } from "@/components/ui/textarea";
@@ -28,7 +29,7 @@ interface InterestChipSectionProps {
 }
 
 /**
- * The picked interests as chips (issue 37). Tapping a chip opens a sheet from the bottom
+ * The picked interests as rows (issue 37). The button on a row opens a sheet from the bottom
  * to write about it or remove it. "Tilføj" opens the full list of this section's interests.
  */
 export function InterestChipSection({
@@ -64,26 +65,30 @@ export function InterestChipSection({
       {picked.length === 0 ? (
         <p className="text-sm text-ink-muted">{emptyText}</p>
       ) : (
-        <ul className="flex flex-wrap gap-2" aria-label="Valgt">
+        <ul className="border-t-[1.5px] border-ink" aria-label="Valgt">
           {picked.map((interest) => {
             const description = selected[interest.interest_id];
             return (
-              <li key={interest.interest_id}>
-                <button
+              <li
+                key={interest.interest_id}
+                className="grid grid-cols-[6rem_minmax(0,1fr)] items-center gap-x-4 gap-y-3 border-b border-rule py-4 sm:grid-cols-[9.375rem_minmax(0,1fr)_auto] sm:gap-x-6"
+              >
+                <ActivityTile icon={interest.icon} className="h-20 w-full sm:h-30" />
+                <div className="min-w-0">
+                  <h3 className="text-2xl leading-tight text-ink">{interest.interest_da}</h3>
+                  <p className={`line-clamp-3 break-words ${description ? "text-ink" : "text-ink-muted"}`}>
+                    {description || "Fortæl hvor, hvordan og hvor ofte."}
+                  </p>
+                </div>
+                <Button
                   type="button"
+                  variant="outline"
                   onClick={() => setEditingId(interest.interest_id)}
-                  className="inline-flex items-center gap-1.5 min-h-10 rounded-full bg-shelduck px-3.5 py-2 text-sm font-semibold text-rifle hover:bg-shelduck focus-visible:outline-2 focus-visible:outline-ink"
+                  className="col-start-2 justify-self-start sm:col-start-auto"
                   aria-label={`${interest.interest_da}: ${description ? "ret beskrivelse" : "tilføj beskrivelse"}`}
                 >
-                  {interest.interest_da}
-                  {description ? (
-                    <Pencil className="h-3.5 w-3.5 text-ink" aria-hidden="true" />
-                  ) : (
-                    <span className="text-xs font-medium text-ink" aria-hidden="true">
-                      + tekst
-                    </span>
-                  )}
-                </button>
+                  {description ? "Ret" : "Skriv en tekst"}
+                </Button>
               </li>
             );
           })}
@@ -91,16 +96,19 @@ export function InterestChipSection({
       )}
 
       {picked.length > 0 && (
-        <Button
+        <button
           type="button"
-          variant="outline"
           onClick={() => setShowAll((s) => !s)}
           aria-expanded={listOpen}
-          className="border-dashed"
+          className="group grid w-full cursor-pointer grid-cols-[6rem_minmax(0,1fr)] items-center gap-x-4 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink sm:grid-cols-[9.375rem_minmax(0,1fr)] sm:gap-x-6"
         >
-          {showAll ? <ChevronUp aria-hidden="true" /> : <Plus aria-hidden="true" />}
-          {showAll ? "Skjul listen" : addLabel}
-        </Button>
+          <span className="flex h-20 items-center justify-center border border-dashed border-ink sm:h-30">
+            {showAll ? <ChevronUp className="size-8" aria-hidden="true" /> : <Plus className="size-8" aria-hidden="true" />}
+          </span>
+          <span className="font-item text-2xl font-medium text-ink underline-offset-4 group-hover:underline">
+            {showAll ? "Skjul listen" : addLabel}
+          </span>
+        </button>
       )}
 
       {listOpen && (
@@ -153,7 +161,7 @@ export function InterestChipSection({
                   type="button"
                   variant="outline"
                   size="lg"
-                  className="flex-1 px-4 text-chestnut border-chestnut/40 hover:bg-heath hover:text-chestnut"
+                  className="flex-1 px-4 text-chestnut border-chestnut"
                   onClick={() => {
                     removeInterest(editing.interest_id);
                     setEditingId(null);

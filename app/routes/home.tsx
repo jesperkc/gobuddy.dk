@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState, useMemo } from "react";
-import { MapPin, ArrowRight } from "lucide-react";
+import { Check, MapPin } from "lucide-react";
 import { DefaultLayout } from "../../src/components/AppShell";
 import { PageTitle } from "@/components/PageTitle";
 import { ProtectedRoute, type AuthedProps } from "../../src/components/ProtectedRoute";
@@ -213,10 +213,10 @@ function HomePage({ user, profile }: AuthedProps) {
   const askVisible = verified === false || (verified === true && (hi5SentIds.size > 0 || (buddiesLoaded && !topMatch)));
   const bioPromptVisible = bioPending && askVisible;
 
-  const profileTasks = [
+  const profileTasks: { done: boolean; label: string; to?: "/flere-interesser"; hidden?: boolean }[] = [
     { done: !!profile?.first_name, label: "Tilføj dit navn" },
     { done: !!profile?.age, label: "Angiv din alder" },
-    { done: hasInterests, label: "Vælg dine interesser", to: "/flere-interesser" as const },
+    { done: hasInterests, label: "Vælg dine interesser", to: "/flere-interesser" },
     { done: hasLocation, label: "Angiv din placering" },
     { done: !!profile?.avatar_url, label: "Tilføj et profilbillede" },
     // Not listed while the bio card itself is on screen — one prompt is enough.
@@ -240,7 +240,7 @@ function HomePage({ user, profile }: AuthedProps) {
         </div>
       }
     >
-      <div className="space-y-8">
+      <div className="space-y-12">
         <VerifyEmailBanner />
 
         {/* Unverified: the bio (then the first post) is the one thing they can do. People stay
@@ -283,32 +283,29 @@ function HomePage({ user, profile }: AuthedProps) {
 
         {/* Profile completion nudge: people reply to profiles with a photo and a few words */}
         {profile && openTasks.length > 0 && (
-          <section className="rounded-none bg-rice p-5 sm:p-6">
-            <div className="flex items-center justify-between gap-4 mb-1">
-              <h2 className="text-2xl leading-tight">Gør din profil klar</h2>
-              <span className="text-xs text-ink-muted">
-                {profileTasks.length - openTasks.length} af {profileTasks.length}
-              </span>
-            </div>
+          <section className="border border-ink p-5 sm:p-8">
+            <h2 className="text-4xl leading-none sm:text-5xl">Gør din profil klar</h2>
             <div
-              className="h-1.5 rounded-full bg-fog mb-3 overflow-hidden"
+              className="mt-6 flex gap-1.5"
               role="progressbar"
               aria-valuemin={0}
               aria-valuemax={profileTasks.length}
               aria-valuenow={profileTasks.length - openTasks.length}
               aria-label="Profil udfyldt"
             >
-              <div
-                className="h-full rounded-full bg-jungle transition-all"
-                style={{ width: `${((profileTasks.length - openTasks.length) / profileTasks.length) * 100}%` }}
-              />
-            </div>
-            <p className="text-sm text-ink-muted mb-4">Folk svarer oftere, når de kan se et billede og lidt om dig.</p>
-            <div className="space-y-2">
-              {openTasks.map((t) => (
-                <ProfileTask key={t.label} label={t.label} to={"to" in t ? t.to : "/profile-edit"} />
+              {profileTasks.map((t, i) => (
+                <span key={t.label} className={`h-2 flex-1 ${i < profileTasks.length - openTasks.length ? "bg-ink" : "bg-rule"}`} />
               ))}
             </div>
+            <p className="mt-4 text-ink-muted">Folk svarer oftere, når de kan se et billede og lidt om dig.</p>
+            <ul className="mt-2">
+              {profileTasks
+                .filter((t) => !t.hidden || t.done)
+                .sort((a, b) => Number(b.done) - Number(a.done))
+                .map((t) => (
+                  <ProfileTask key={t.label} label={t.label} done={t.done} to={t.to ?? "/profile-edit"} />
+                ))}
+            </ul>
           </section>
         )}
 
@@ -316,7 +313,7 @@ function HomePage({ user, profile }: AuthedProps) {
         {nearestBuddies.length > 0 && (
           <div>
             <SectionHeader title="Flere buddies i nærheden" to="/buddies" />
-            <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+            <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-7 lg:grid-cols-4">
               {nearestBuddies.map((buddy, i) => (
                 <BuddyCard
                   key={buddy.profile_id}
@@ -351,7 +348,7 @@ function HomePage({ user, profile }: AuthedProps) {
             {verified === false ? (
               <LockedNote />
             ) : feedPosts.length > 0 ? (
-              <div className="space-y-3">
+              <div className="space-y-12">
                 {feedPosts.slice(0, 10).map((post, i) => (
                   <ActivityPostCard key={post.id} post={post} showAuthor={true} index={i} />
                 ))}
@@ -366,15 +363,25 @@ function HomePage({ user, profile }: AuthedProps) {
   );
 }
 
-function ProfileTask({ label, to }: { label: string; to: string }) {
+function ProfileTask({ label, done, to }: { label: string; done: boolean; to: string }) {
   return (
-    <Link
-      to={to}
-      className="flex items-center justify-between p-3 bg-white rounded-none border border-rule hover:border-ink transition-colors"
-    >
-      <span className="text-sm">{label}</span>
-      <ArrowRight className="w-4 h-4 text-ink-muted" />
-    </Link>
+    <li className="flex min-h-14 items-center gap-3.5 border-b border-rule py-2">
+      <span
+        aria-hidden="true"
+        className={`flex size-6.5 shrink-0 items-center justify-center rounded-full border border-ink ${done ? "bg-ink text-white" : ""}`}
+      >
+        {done && <Check className="size-3.5" />}
+      </span>
+      <span className={`flex-1 ${done ? "text-ink-muted" : "font-semibold text-ink"}`}>
+        {label}
+        {done && <span className="sr-only"> (klaret)</span>}
+      </span>
+      {!done && (
+        <Link to={to} aria-label={`${label}: gør det nu`} className="shrink-0 text-[15px] font-semibold text-ink underline underline-offset-4 hover:text-ink">
+          Gør det nu
+        </Link>
+      )}
+    </li>
   );
 }
 

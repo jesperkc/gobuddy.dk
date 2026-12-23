@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { supabase } from "@/lib/supabase";
 import { SNAPSHOT_HEIGHT, staticMapSnapshot } from "@/lib/staticMapSnapshot";
 
 /**
@@ -27,30 +26,8 @@ export function StaticPinMap({ lat, lng }: { lat: number; lng: number }) {
   return (
     <div className="relative w-full overflow-hidden bg-fog" style={{ height: SNAPSHOT_HEIGHT }} aria-hidden>
       {src && <img src={src} alt="" className="absolute inset-0 h-full w-full object-cover" draggable={false} />}
-      <img src="/location-icon.svg" alt="" className="absolute left-1/2 top-1/2 w-12 h-12 -translate-x-1/2/2" />
+      <img src="/location-icon.svg" alt="" className="absolute left-1/2 top-1/2 w-12 h-12 -translate-x-1/2 -translate-y-1/2" />
       <span className="absolute bottom-0 right-0 bg-white/70 px-1 text-[9px] leading-tight text-ink-muted">© OpenStreetMap</span>
     </div>
   );
-}
-
-/** Loads the proposal's pin by event slug and shows it, or nothing while loading or if it's gone. */
-export function ProposalMapPreview({ slug }: { slug: string }) {
-  const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
-
-  useEffect(() => {
-    let cancelled = false;
-    supabase
-      .from("events")
-      .select("latitude, longitude")
-      .eq("slug", slug)
-      .maybeSingle()
-      .then(({ data }) => {
-        if (!cancelled && data?.latitude != null && data?.longitude != null) setCoords({ lat: data.latitude, lng: data.longitude });
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [slug]);
-
-  return coords ? <StaticPinMap lat={coords.lat} lng={coords.lng} /> : null;
 }

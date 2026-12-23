@@ -90,7 +90,7 @@ export function FirstPostPrompt({ hidden = false }: { hidden?: boolean }) {
 
   const draftNotice =
     verified === false && pendingDrafts > 0 ? (
-      <p className="flex items-center gap-2 text-sm text-ink bg-heath rounded-none px-4 py-3">
+      <p className="flex items-center gap-2 text-sm text-ink border border-ink px-4 py-3">
         <Clock className="w-4 h-4 shrink-0" aria-hidden="true" />
         {pendingDrafts === 1 ? "Dit opslag er gemt" : `${pendingDrafts} opslag er gemt`} og går live, så snart du har bekræftet din email.
       </p>
@@ -100,9 +100,9 @@ export function FirstPostPrompt({ hidden = false }: { hidden?: boolean }) {
     return (
       <div className="space-y-3">
         {draftNotice}
-        <p className="flex items-center gap-3 text-sm text-ink rounded-none bg-rice px-4 py-3">
+        <p className="flex items-center gap-3 text-sm text-ink border border-ink px-4 py-3">
           {doneThisVisit !== "skipped" && (
-            <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-shelduck text-rifle">
+            <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-ink text-white">
               <Check className="w-3.5 h-3.5" aria-hidden="true" />
             </span>
           )}

@@ -1,6 +1,5 @@
-import { MapPin, Users, Hand } from "lucide-react";
 import { Link } from "@tanstack/react-router";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { BuddyPhoto } from "@/components/BuddyPhoto";
 import { formatDistance } from "@/lib/geo";
 import { InterestBadge } from "@/components/InterestBadge";
 
@@ -82,10 +81,6 @@ interface BuddyCardProps {
 }
 
 export function BuddyCard({ buddy, sharedInterestIds, relatedInterests = [], distanceKm, hi5Sent, index = 0 }: BuddyCardProps) {
-  const initials = buddy.first_name
-    ? buddy.first_name.slice(0, 2).toUpperCase()
-    : "?";
-
   const sharedInterests = buddy.interests.filter((i) =>
     sharedInterestIds.has(i.interest_id)
   );
@@ -96,82 +91,44 @@ export function BuddyCard({ buddy, sharedInterestIds, relatedInterests = [], dis
 
   const sharedCount = sharedInterests.length;
   const relatedCount = relatedInterests.length;
+  const place = [buddy.city, distanceKm !== null ? formatDistance(distanceKm) : null].filter(Boolean).join(" · ");
+  const facts = [
+    sharedCount > 0 || relatedCount > 0 ? `${sharedCount} fælles` : null,
+    relatedCount > 0 ? `${relatedCount} relaterede` : null,
+    hi5Sent ? "Highfive sendt" : null,
+  ]
+    .filter(Boolean)
+    .join(" · ");
 
   return (
     <Link
       to="/buddy/$slug"
       params={{ slug: buddy.slug }}
-      className="card-reveal group flex flex-col border-t border-ink pt-4 no-underline text-inherit"
+      className="card-reveal group flex min-w-0 flex-col no-underline text-inherit"
       style={{ animationDelay: `${index * 60}ms` }}
     >
-      <div className="flex items-center gap-3">
-      {/* Avatar */}
-      <div className="relative shrink-0">
-        <Avatar className="h-14 w-14 text-base">
-          {buddy.avatar_url && (
-            <AvatarImage src={buddy.avatar_url} alt={buddy.first_name || ""} />
-          )}
-          <AvatarFallback className="">
-            {initials}
-          </AvatarFallback>
-        </Avatar>
-        {hi5Sent && (
-          <div className="absolute -top-1 -right-1 h-5 w-5 rounded-full bg-shelduck text-rifle flex items-center justify-center ring-2 ring-white">
-            <Hand className="w-3 h-3 -rotate-12" />
-          </div>
-        )}
-      </div>
+      <BuddyPhoto name={buddy.first_name} avatarUrl={buddy.avatar_url} className="aspect-[4/3] w-full transition-opacity group-hover:opacity-90" />
 
-      <div className="min-w-0">
-      {/* Name + age */}
-      <h3 className="text-xl leading-tight group-hover:underline underline-offset-4">
-        {buddy.first_name || "Anonym"}
-        {buddy.age && (
-          <span className="text-ink-muted text-sm font-normal ml-1">{buddy.age}</span>
-        )}
-      </h3>
+      <div className="mt-3 flex flex-wrap items-baseline justify-between gap-x-3">
+        <h3 className="text-2xl leading-tight text-ink group-hover:underline underline-offset-4">
+          {buddy.first_name || "Anonym"}
+          {buddy.age ? `, ${buddy.age}` : ""}
+        </h3>
+        {place && <p className="text-sm text-ink-muted">{place}</p>}
+      </div>
+      {facts && <p className="mt-1 text-sm font-semibold text-ink">{facts}</p>}
 
-      {/* Location + distance */}
-      <div className="flex items-center gap-2 mt-1 text-xs text-ink-muted">
-        {buddy.city && (
-          <span className="flex items-center gap-1">
-            <MapPin className="w-3 h-3" />
-            {buddy.city}
-          </span>
-        )}
-        {distanceKm !== null && (
-          <span>{formatDistance(distanceKm)}</span>
-        )}
-      </div>
-      </div>
-      </div>
-
-      {/* Shared interests */}
       {(sharedCount > 0 || relatedCount > 0) && (
-        <div className="mt-3">
-          <p className="text-xs text-ink-muted mb-1.5 flex items-center gap-1">
-            <Users className="w-3 h-3" />
-            {sharedCount} fælles
-            {relatedCount > 0 && (
-              <span className="ml-1">· {relatedCount} relaterede</span>
-            )}
-          </p>
-          <div className="flex flex-wrap gap-1.5">
-            {sharedInterests.map((interest) => (
-              <InterestBadge
-                key={interest.interest_id}
-                name={interest.interest_da}
-                icon={interest.icon}
-                variant="shared"
-              />
-            ))}
-            {relatedInterests.map((interest) => (
-              <InterestBadge key={interest.interest_id} name={interest.interest_da} icon={interest.icon} variant="related" />
-            ))}
-            {otherInterests.map((interest) => (
-              <InterestBadge key={interest.interest_id} name={interest.interest_da} icon={interest.icon} />
-            ))}
-          </div>
+        <div className="mt-3 flex flex-wrap gap-1.5">
+          {sharedInterests.map((interest) => (
+            <InterestBadge key={interest.interest_id} name={interest.interest_da} icon={interest.icon} variant="shared" />
+          ))}
+          {relatedInterests.map((interest) => (
+            <InterestBadge key={interest.interest_id} name={interest.interest_da} icon={interest.icon} variant="related" />
+          ))}
+          {otherInterests.map((interest) => (
+            <InterestBadge key={interest.interest_id} name={interest.interest_da} icon={interest.icon} variant="other" />
+          ))}
         </div>
       )}
     </Link>

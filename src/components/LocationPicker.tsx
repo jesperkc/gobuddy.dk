@@ -186,7 +186,7 @@ export const LocationPicker = ({ coordinates, setAddress, setCoordinates, initia
             autoComplete="off"
             icon={<Search />}
           />
-          {isSearching && <Loader2 className="absolute right-3 top-1/2 transform/2 w-5 h-5 animate-spin text-ink-muted" />}
+          {isSearching && <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 animate-spin text-ink-muted" />}
         </div>
 
         {showSuggestions && searchResults.length > 0 && (
@@ -199,7 +199,7 @@ export const LocationPicker = ({ coordinates, setAddress, setCoordinates, initia
                   key={index}
                   type="button"
                   onClick={() => handleLocationSelect(result)}
-                  className="w-full text-left px-4 py-2 hover:bg-rice focus:bg-rice focus:outline-hidden"
+                  className="w-full text-left px-4 py-2 hover:bg-fog focus:bg-fog focus:outline-hidden"
                 >
                   <div className="flex items-center gap-2">
                     <MapPin size={16} className="text-ink-muted" />

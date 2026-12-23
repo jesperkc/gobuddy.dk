@@ -77,8 +77,8 @@ export function ProfileTabBar({
                   : "border-transparent text-ink-muted hover:text-ink hover:border-ink",
                 sideOnDesktop &&
                   cn(
-                    "lg:border-b-0 lg:border-l-2 lg:rounded-r-none lg:px-4 lg:py-2.5 lg:text-left lg:text-base",
-                    active ? "lg:bg-heath" : "lg:hover:bg-rice",
+                    "lg:border-b-0 lg:border-l-4 lg:rounded-r-none lg:px-4 lg:py-2.5 lg:text-left lg:text-base",
+                    active && "lg:font-bold",
                   ),
               )}
             >
@@ -87,7 +87,7 @@ export function ProfileTabBar({
                 <>
                   <span
                     className={cn(
-                      "absolute top-1.5 ml-0.5 h-1.5 w-1.5 rounded-full bg-orange-500",
+                      "absolute top-1.5 ml-0.5 h-1.5 w-1.5 rounded-full bg-notify",
                       sideOnDesktop && "lg:static lg:inline-block lg:ml-2 lg:align-middle",
                     )}
                     aria-hidden="true"

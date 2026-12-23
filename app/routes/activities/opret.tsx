@@ -111,7 +111,7 @@ function CreateEventPage({ user }: AuthedProps) {
     >
       <div className="space-y-6">
         {parent && (
-          <div className="rounded-none bg-rice p-5">
+          <div className="border border-ink p-5">
             <p className="text-ink">
               I forbindelse med <span className="font-medium text-ink">{parent.title}</span>
             </p>

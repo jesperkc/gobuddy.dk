@@ -170,7 +170,7 @@ export function ActivityLocationPicker({
           icon={<Search />}
         />
         {(isSearching || isReversing) && (
-          <Loader2 className="absolute right-3 top-1/2/2 w-5 h-5 animate-spin text-ink-muted" />
+          <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 animate-spin text-ink-muted" />
         )}
 
         {showSuggestions && searchResults.length > 0 && (
@@ -180,7 +180,7 @@ export function ActivityLocationPicker({
                 key={index}
                 type="button"
                 onClick={() => handleSelect(result)}
-                className="w-full text-left px-4 py-2 hover:bg-rice focus:bg-rice focus:outline-hidden"
+                className="w-full text-left px-4 py-2 hover:bg-fog focus:bg-fog focus:outline-hidden"
               >
                 <div className="flex items-center gap-2">
                   <MapPin size={16} className="text-ink-muted shrink-0" />

@@ -15,7 +15,7 @@ export function getScoreBucket(score: number): ScoreBucket {
 }
 
 export const SCORE_BADGE_CLASSES: Record<ScoreBucket, string> = {
-  strong: "bg-shelduck text-rifle",
-  medium: "bg-heath text-ink",
-  weak: "bg-yellow-100 text-yellow-800",
+  strong: "border border-ink font-bold text-ink",
+  medium: "border border-[#B9BBB9] text-ink",
+  weak: "text-ink-muted",
 };

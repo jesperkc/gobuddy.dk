@@ -1,15 +1,22 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { ArrowLeft, ArrowRight, MapPin } from "lucide-react";
+import { ArrowLeft, MapPin } from "lucide-react";
 import { DefaultLayout } from "../../../src/components/AppShell";
 import { supabase } from "../../../src/lib/supabase";
 import { Avatar, AvatarFallback } from "../../../src/components/ui/avatar";
 import { InterestIcon } from "@/components/InterestIcon";
-import { ActivityTile } from "@/components/ActivityTile";
+import { ActivityBlock } from "@/components/ActivityTile";
 import { SectionHeader } from "@/components/SectionHeader";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
 import { seedOnboardingInterests } from "@/store/onboarding";
+import cyclingImg from "@/assets/landing/interest-cycling.webp";
+import runningImg from "@/assets/landing/interest-running.webp";
+import padelImg from "@/assets/landing/interest-padel.webp";
+import tennisImg from "@/assets/landing/interest-tennis.webp";
+import fitnessImg from "@/assets/landing/interest-fitness.webp";
+import hikersImg from "@/assets/landing/hikers.webp";
+import concertImg from "@/assets/landing/concert-lasers.webp";
 
 interface InterestDetail {
   interest_id: string;
@@ -30,6 +37,17 @@ interface RelatedInterest {
   icon: string | null;
   score: number;
 }
+
+/** Photos we have, by interest icon. */
+const PHOTOS: Record<string, string> = {
+  biking: cyclingImg,
+  running: runningImg,
+  "padel-tennis": padelImg,
+  tennis: tennisImg,
+  workout: fitnessImg,
+  hiking: hikersImg,
+  concert: concertImg,
+};
 
 const MAX_RELATED = 6;
 const MIN_RELATED_SCORE = 0.5;
@@ -92,13 +110,13 @@ async function fetchRelated(interestId: string): Promise<RelatedInterest[]> {
 function BuddyPreviewCard({ buddy, index }: { buddy: BuddyPreview; index: number }) {
   const initials = buddy.first_name ? buddy.first_name.slice(0, 2).toUpperCase() : "?";
   return (
-    <li className="card-reveal rounded-none border border-rule bg-white p-5" style={{ animationDelay: `${Math.min(index, 12) * 40}ms` }}>
+    <li className="card-reveal border-t border-ink pt-4" style={{ animationDelay: `${Math.min(index, 12) * 40}ms` }}>
       <div className="flex items-center gap-3">
-        <Avatar className="h-11 w-11">
-          <AvatarFallback className="bg-heath text-sm font-medium text-ink">{initials}</AvatarFallback>
+        <Avatar className="h-14 w-14">
+          <AvatarFallback className="text-base">{initials}</AvatarFallback>
         </Avatar>
         <div className="min-w-0">
-          <p className="truncate font-medium text-ink">{buddy.first_name || "Anonym"}</p>
+          <p className="truncate text-lg font-semibold text-ink">{buddy.first_name || "Anonym"}</p>
           {buddy.city && (
             <p className="flex items-center gap-1 text-sm text-ink-muted">
               <MapPin aria-hidden className="h-3.5 w-3.5 shrink-0" />
@@ -107,7 +125,7 @@ function BuddyPreviewCard({ buddy, index }: { buddy: BuddyPreview; index: number
           )}
         </div>
       </div>
-      {buddy.description && <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-ink-muted text-pretty">{buddy.description}</p>}
+      {buddy.description && <p className="mt-3 line-clamp-3 text-ink text-pretty">{buddy.description}</p>}
     </li>
   );
 }
@@ -169,6 +187,7 @@ function InterestPage() {
 
   const name = interest?.interest_da ?? "";
   const nameLower = name.toLocaleLowerCase("da");
+  const photo = PHOTOS[interest?.icon ?? ""];
 
   return (
     <DefaultLayout>
@@ -180,31 +199,28 @@ function InterestPage() {
           </Link>
 
           {loading && (
-            <div aria-busy="true" aria-label="Henter interesse" className="mt-6 flex items-center gap-5">
-              <div className="size-16 shrink-0 rounded-full bg-white/70 animate-pulse sm:size-20" />
-              <div className="h-12 w-56 rounded-full bg-white/70 animate-pulse" />
-            </div>
+            <div aria-busy="true" aria-label="Henter interesse" className="mt-6 h-80 animate-pulse bg-fog lg:h-[26rem]" />
           )}
 
           {!loading && interest && (
-            <header className="mt-6 grid gap-6 lg:grid-cols-[1fr_auto] lg:items-end lg:gap-12">
-              <div className="flex items-center gap-4 sm:gap-5">
-                <ActivityTile icon={interest.icon} />
-                <div className="min-w-0">
-                  <h1 className="text-5xl text-ink text-balance sm:text-6xl leading-none">{name}</h1>
-                  <p className="mt-1 text-lg text-ink-muted text-pretty">Find folk i nærheden, der også dyrker {nameLower}.</p>
-                </div>
-              </div>
-
-              {!isAuthenticated && (
-                <div className="flex flex-col gap-2 lg:items-end">
-                  <Button onClick={startSignup} variant="dark" size="lg" className="h-12 px-6 text-base">
-                    Find buddies til {nameLower}
-                    <ArrowRight />
-                  </Button>
-                  <p className="text-sm text-ink-muted sm:pl-6 lg:pl-0">Gratis. {name} er allerede valgt for dig.</p>
-                </div>
-              )}
+            <header className={photo ? "mt-6 grid lg:grid-cols-2" : "mt-6"}>
+              <ActivityBlock
+                icon={interest.icon}
+                className="flex min-h-80 flex-col items-start justify-end p-6 pt-44 sm:p-10 sm:pt-44 lg:min-h-[26rem]"
+                iconClassName="-right-8 top-0 size-52 sm:size-64"
+              >
+                <h1 className="max-w-full text-6xl leading-none tracking-[-0.015em] text-balance break-words sm:text-8xl">{name}</h1>
+                <p className="mt-3 text-lg text-white text-pretty">Find folk i nærheden, der også dyrker {nameLower}.</p>
+                {!isAuthenticated && (
+                  <>
+                    <Button onClick={startSignup} variant="action" size="lg" className="mt-6 h-auto min-h-12 whitespace-normal py-2.5">
+                      Find buddies til {nameLower}
+                    </Button>
+                    <p className="mt-3 text-sm text-white">Gratis. {name} er allerede valgt for dig.</p>
+                  </>
+                )}
+              </ActivityBlock>
+              {photo && <img src={photo} alt="" className="h-64 w-full object-cover sm:h-80 lg:h-full" />}
             </header>
           )}
         </div>
@@ -214,21 +230,18 @@ function InterestPage() {
             {buddies.length > 0 ? (
               <section aria-labelledby="buddies-heading">
                 <SectionHeader id="buddies-heading" title="Buddies med denne interesse" />
-                <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                <ul className="grid gap-x-7 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
                   {buddies.map((buddy, i) => (
                     <BuddyPreviewCard key={buddy.profile_id} buddy={buddy} index={i} />
                   ))}
                 </ul>
               </section>
             ) : (
-              <section className="rounded-none border border-rule bg-white px-6 py-10 text-center sm:py-12">
-                <div className="mx-auto mb-4 flex size-14 items-center justify-center rounded-full bg-shelduck text-rifle">
-                  <InterestIcon icon={interest.icon} size={28} />
-                </div>
-                <h2 className="text-3xl text-ink leading-tight">Ingen buddies med {nameLower} endnu</h2>
+              <section className="border-t-[1.5px] border-ink pt-6">
+                <h2 className="text-4xl leading-none text-ink text-balance sm:text-5xl">Ingen buddies med {nameLower} endnu</h2>
                 {isAuthenticated ? (
                   <>
-                    <p className="mx-auto mt-2 max-w-sm text-ink-muted text-pretty">
+                    <p className="mt-3 max-w-lg text-ink-muted text-pretty">
                       Tilføj {nameLower} på din profil, så er du den første, andre finder her.
                     </p>
                     <Button asChild variant="outline" className="mt-5 no-underline">
@@ -236,7 +249,7 @@ function InterestPage() {
                     </Button>
                   </>
                 ) : (
-                  <p className="mx-auto mt-2 max-w-sm text-ink-muted text-pretty">
+                  <p className="mt-3 max-w-lg text-ink-muted text-pretty">
                     Opret en profil med {nameLower} som interesse, så er du den første, andre finder her.
                   </p>
                 )}
@@ -252,9 +265,9 @@ function InterestPage() {
                       <Link
                         to="/interesser/$slug"
                         params={{ slug: r.slug }}
-                        className="group inline-flex h-10 items-center gap-2 rounded-full border border-rule bg-white pl-3 pr-4 text-sm font-medium text-ink no-underline transition-colors hover:border-ink hover:bg-ink hover:text-white"
+                        className="inline-flex h-10 items-center gap-2 border border-[#B9BBB9] pl-3 pr-4 text-sm font-semibold text-ink no-underline transition-colors hover:border-ink hover:text-ink"
                       >
-                        <InterestIcon icon={r.icon} size={18} className="text-rifle transition-colors group-hover:text-white" />
+                        <InterestIcon icon={r.icon} size={18} />
                         {r.interest_da}
                       </Link>
                     </li>

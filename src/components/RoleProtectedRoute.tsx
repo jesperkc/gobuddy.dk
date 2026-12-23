@@ -54,10 +54,10 @@ export const RoleProtectedRoute: React.FC<RoleProtectedRouteProps> = ({
   // Show access denied if authenticated but doesn't have required role
   if (!hasRole(requiredRole)) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-rice">
+      <div className="min-h-screen flex items-center justify-center bg-white">
         <div className="max-w-md w-full mx-auto p-6">
           <div className="bg-white rounded-none p-8 text-center">
-            <div className="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-heath mb-4">
+            <div className="mx-auto flex items-center justify-center h-12 w-12 rounded-full border border-chestnut mb-4">
               <svg className="h-6 w-6 text-chestnut" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path
                   strokeLinecap="round"

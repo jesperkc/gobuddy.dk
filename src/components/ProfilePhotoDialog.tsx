@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { BuddyPhoto } from "@/components/BuddyPhoto";
 import {
   Dialog,
   DialogContent,
@@ -10,43 +10,33 @@ import { VisuallyHidden } from "@radix-ui/react-visually-hidden";
 interface ProfilePhotoDialogProps {
   avatarUrl: string | null | undefined;
   name: string | null | undefined;
-  initials: string;
-  avatarClassName?: string;
-  fallbackClassName?: string;
+  /** Sets the size of the picture. */
+  className?: string;
 }
 
-export function ProfilePhotoDialog({
-  avatarUrl,
-  name,
-  initials,
-  avatarClassName = "h-16 w-16 text-2xl",
-  fallbackClassName = "",
-}: ProfilePhotoDialogProps) {
+/** A person's picture, large and square. Opens in full size when pressed. */
+export function ProfilePhotoDialog({ avatarUrl, name, className = "aspect-square w-full" }: ProfilePhotoDialogProps) {
   const [open, setOpen] = useState(false);
-  const hasPhoto = !!avatarUrl;
+
+  if (!avatarUrl) return <BuddyPhoto name={name} className={className} />;
 
   return (
     <>
-      <Avatar
-        className={`${avatarClassName} ${hasPhoto ? "cursor-pointer ring-offset-2 hover:ring-2 hover:ring-rule transition-shadow" : ""}`}
-        onClick={() => hasPhoto && setOpen(true)}
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        aria-label={name ? `Vis billede af ${name}` : "Vis profilbillede"}
+        className="block w-full cursor-pointer transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
       >
-        {avatarUrl && <AvatarImage src={avatarUrl} alt={name || ""} />}
-        <AvatarFallback className={fallbackClassName}>{initials}</AvatarFallback>
-      </Avatar>
+        <BuddyPhoto name={name} avatarUrl={avatarUrl} className={className} />
+      </button>
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="max-w-sm p-2 bg-transparent border-none shadow-none [&>button]:text-white [&>button]:hover:text-white/80">
+        <DialogContent className="max-w-lg p-2 bg-transparent border-none [&>button]:text-white [&>button]:hover:text-white/80">
           <VisuallyHidden>
             <DialogTitle>{name || "Profilbillede"}</DialogTitle>
           </VisuallyHidden>
-          {avatarUrl && (
-            <img
-              src={avatarUrl}
-              alt={name || "Profilbillede"}
-              className="w-full h-auto rounded-none object-cover"
-            />
-          )}
+          <img src={avatarUrl} alt={name || "Profilbillede"} className="w-full h-auto object-cover" />
         </DialogContent>
       </Dialog>
     </>

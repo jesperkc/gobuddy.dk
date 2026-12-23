@@ -84,8 +84,8 @@ function CreatePostForm({
   };
 
   return (
-    <form onSubmit={handleSubmit} className="rounded-none border border-rule bg-heath/50 p-5 mb-6 space-y-4">
-      <h3 className="text-lg font-semibold text-ink">Nyt indlæg</h3>
+    <form onSubmit={handleSubmit} className="mb-6 space-y-4 border border-ink p-5 sm:p-7">
+      <h2 className="text-4xl leading-none text-ink">Nyt indlæg</h2>
 
       <div>
         <label className="block text-sm font-medium text-ink mb-1">Titel *</label>
@@ -218,7 +218,7 @@ function FeedPage({ user }: AuthedProps) {
         )}
 
         {!loading && posts.length > 0 && (
-          <div className="space-y-4">
+          <div className="mx-auto max-w-3xl space-y-12">
             {posts.map((post, i) => (
               <ActivityPostCard
                 key={post.id}

@@ -1,25 +1,11 @@
 import { Link } from "@tanstack/react-router";
-import {
-  MapPin,
-  Calendar,
-  Mail,
-  Pencil,
-  ExternalLink,
-  MessageCircle,
-  Hand,
-  Sparkles,
-  Activity,
-  Heart,
-  MinusCircle,
-  UserPlus,
-  UserCheck,
-} from "lucide-react";
+import { Check, ExternalLink, Hand, Mail, MessageCircle, Pencil, UserPlus } from "lucide-react";
 import { Button } from "./ui/button";
 import { ProfilePhotoDialog } from "./ProfilePhotoDialog";
 import { ErrorBanner } from "./ErrorBanner";
 import { InterestBadge } from "./InterestBadge";
 import { ActivityPostCard } from "./ActivityPostCard";
-import { InterestIcon } from "./InterestIcon";
+import { ActivityBlock } from "./ActivityTile";
 import type { ActivityPost } from "@/store/activityPosts";
 import { FollowingCard } from "./FollowingCard";
 import { CountryBadge, TeamBadge } from "./TeamCrest";
@@ -78,30 +64,12 @@ interface ProfileHeroProps {
 
 export function ProfileHeroSkeleton() {
   return (
-    <div className="relative">
-      <div className="relative pt-8 sm:pt-10 animate-pulse">
-        <div className="flex flex-col sm:flex-row sm:items-end gap-5 sm:gap-7">
-          <div className="h-28 w-28 sm:h-36 sm:w-36 rounded-full bg-fog ring-4 ring-white" />
-          <div className="flex-1 space-y-3">
-            <div className="h-10 bg-fog rounded w-56" />
-            <div className="h-4 bg-fog rounded w-40" />
-          </div>
-        </div>
-        <div className="mt-6 pt-5 border-t border-rule flex gap-8">
-          <div className="space-y-2">
-            <div className="h-6 w-8 bg-fog rounded" />
-            <div className="h-3 w-16 bg-fog rounded" />
-          </div>
-          <div className="space-y-2">
-            <div className="h-6 w-8 bg-fog rounded" />
-            <div className="h-3 w-16 bg-fog rounded" />
-          </div>
-        </div>
-        <div className="mt-5 flex flex-wrap gap-2">
-          {[1, 2, 3, 4].map((i) => (
-            <div key={i} className="h-8 bg-fog rounded-full w-24" />
-          ))}
-        </div>
+    <div className="grid animate-pulse gap-6 pt-8 sm:grid-cols-[2fr_3fr] sm:gap-8 sm:pt-10 lg:grid-cols-[28.75rem_minmax(0,1fr)] lg:gap-12">
+      <div className="aspect-square w-full bg-fog" />
+      <div className="space-y-4">
+        <div className="h-20 w-72 max-w-full bg-fog" />
+        <div className="h-5 w-56 bg-fog" />
+        <div className="h-14 w-64 bg-fog" />
       </div>
     </div>
   );
@@ -122,7 +90,6 @@ export function ProfileHero({
   followLoading = false,
   flat = false,
 }: ProfileHeroProps) {
-  const initials = data.first_name?.slice(0, 2).toUpperCase() || "?";
   const relatedBuddyInterestIds = new Set(relatedPairs.map((p) => p.buddyInterest.interest_id));
   const mine = useMyFavourites();
   const favouriteTeams = data.favouriteTeams ?? [];
@@ -145,129 +112,99 @@ export function ProfileHero({
   const totalActivities = activityPosts.length;
   const topActivityKinds = activityStats.length;
 
-  const wrapperClass = flat
-    ? "relative"
-    : "card-reveal relative rounded-none border border-rule bg-white";
-  const contentClass = flat ? "relative pt-8 sm:pt-10" : "relative p-6 sm:p-8 pt-8 sm:pt-10";
+  const meta = [
+    data.city ? `${data.city}${data.country ? `, ${data.country}` : ""}` : null,
+    memberSince ? `Medlem siden ${memberSince}` : null,
+  ]
+    .filter(Boolean)
+    .join(" · ");
 
   return (
-    <section className={wrapperClass}>
-
-      <div className={contentClass}>
-        <div className="flex flex-col sm:flex-row sm:items-end gap-5 sm:gap-7">
-          <div className="shrink-0">
-            <div className="rounded-full ring-4 ring-white bg-white">
-              <ProfilePhotoDialog
-                avatarUrl={data.avatar_url}
-                name={data.first_name}
-                initials={initials}
-                avatarClassName="h-28 w-28 sm:h-36 sm:w-36 text-4xl"
-              />
-            </div>
+    <section className={flat ? "pt-8 pb-6 sm:pt-10" : "card-reveal"}>
+      <div>
+        <div className="grid gap-6 sm:grid-cols-[2fr_3fr] sm:gap-8 lg:grid-cols-[28.75rem_minmax(0,1fr)] lg:gap-12">
+          <div>
+            <ProfilePhotoDialog avatarUrl={data.avatar_url} name={data.first_name} />
           </div>
 
-          <div className="flex-1 min-w-0">
-            <h1 className="text-5xl sm:text-6xl leading-none" style={{ textWrap: "balance" }}>
-              {data.first_name || (isOwn ? "Unavngivet" : "Anonym")}
-              {data.age ? <span className="text-ink-muted font-normal tabular-nums">, {data.age}</span> : null}
-            </h1>
-
-            <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm text-ink-muted">
-              {data.city && (
-                <span className="inline-flex items-center gap-1.5">
-                  <MapPin className="w-4 h-4 text-ink-muted" />
-                  {data.city}
-                  {data.country ? `, ${data.country}` : ""}
-                </span>
-              )}
-              {memberSince && (
-                <span className="inline-flex items-center gap-1.5">
-                  <Calendar className="w-4 h-4 text-ink-muted" />
-                  Medlem siden {memberSince}
-                </span>
-              )}
+          <div className="flex min-w-0 flex-col justify-between gap-8">
+            <div>
+              <h1 className="text-6xl leading-none tracking-[-0.015em] text-balance break-words sm:text-7xl lg:text-9xl">
+                {data.first_name || (isOwn ? "Unavngivet" : "Anonym")}
+                {data.age ? `, ${data.age}` : ""}
+              </h1>
+              {meta && <p className="mt-4 text-ink-muted sm:text-lg">{meta}</p>}
+              {data.bio && <p className="mt-4 max-w-prose text-lg text-ink whitespace-pre-line">{data.bio}</p>}
             </div>
 
-            {data.bio && <p className="mt-3 max-w-prose text-ink whitespace-pre-line">{data.bio}</p>}
-          </div>
-
-          {/* Actions */}
-          <div className="shrink-0 flex flex-row gap-2 sm:self-end">
-            {isOwn ? (
-              <Button asChild variant="default" size="sm">
-                <Link to="/profile-edit">
-                  <Pencil className="w-3.5 h-3.5" />
-                  Rediger profil
-                </Link>
-              </Button>
-            ) : (
-              <div className="flex items-center gap-2">
-                {onChat && (
-                  <Button
-                    onClick={onChat}
-                    size="default"
-                    className="bg-ink hover:opacity-85 text-white"
-                    title={`Skriv til ${data.first_name || "denne buddy"}`}
-                  >
-                    <MessageCircle className="w-4 h-4" />
-                    <span className="hidden sm:inline">Skriv</span>
-                  </Button>
+            {(totalActivities > 0 || data.interests.length > 0 || (!isOwn && relatedPairs.length > 0)) && (
+              <div className="flex flex-wrap gap-x-12 gap-y-4 lg:gap-x-16">
+                {data.interests.length > 0 && <Stat value={data.interests.length} label="interesser" />}
+                {totalActivities > 0 && (
+                  <Stat
+                    value={totalActivities}
+                    label={totalActivities === 1 ? "aktivitet" : "aktiviteter"}
+                    hint={topActivityKinds > 1 ? `på tværs af ${topActivityKinds} typer` : undefined}
+                  />
                 )}
-                {onFollow && (
-                  <Button
-                    onClick={onFollow}
-                    disabled={followLoading}
-                    size="default"
-                    variant="outline"
-                    className={
-                      isFollowing
-                        ? "border-rule bg-heath text-ink hover:bg-heath hover:text-ink"
-                        : "border-rule text-ink hover:bg-rice"
-                    }
-                    title={isFollowing ? "Stop med at følge" : `Følg ${data.first_name || "denne buddy"}`}
-                  >
-                    {isFollowing ? <UserCheck className="w-4 h-4" /> : <UserPlus className="w-4 h-4" />}
-                    <span className="hidden sm:inline">{isFollowing ? "Følger" : "Følg"}</span>
-                  </Button>
-                )}
-                {onWave && !waveSent && (
-                  <Button
-                    onClick={onWave}
-                    disabled={sendingWave}
-                    size="default"
-                    variant="outline"
-                    className="border-shelduck bg-shelduck text-rifle hover:bg-shelduck hover:text-rifle"
-                    title="Send highfive"
-                  >
-                    <Hand className={`w-4 h-4 ${sendingWave ? "animate-bounce" : ""}`} />
-                    <span className="hidden sm:inline">Highfive</span>
-                  </Button>
+                {!isOwn && relatedPairs.length > 0 && (
+                  <Stat value={relatedPairs.length} label={relatedPairs.length === 1 ? "fælles tråd" : "fælles tråde"} />
                 )}
               </div>
             )}
+
+            {/* Actions */}
+            <div className="flex flex-wrap items-center gap-2.5">
+              {isOwn ? (
+                <Button asChild size="lg" className="no-underline">
+                  <Link to="/profile-edit">
+                    <Pencil />
+                    Rediger profil
+                  </Link>
+                </Button>
+              ) : (
+                <>
+                  {onChat && (
+                    <Button onClick={onChat} size="lg" title={`Skriv til ${data.first_name || "denne buddy"}`}>
+                      <MessageCircle />
+                      Skriv
+                    </Button>
+                  )}
+                  {onFollow && (
+                    <Button
+                      onClick={onFollow}
+                      disabled={followLoading}
+                      size="lg"
+                      variant="outline"
+                      title={isFollowing ? "Stop med at følge" : `Følg ${data.first_name || "denne buddy"}`}
+                    >
+                      {isFollowing ? <Check /> : <UserPlus />}
+                      {isFollowing ? "Følger" : "Følg"}
+                    </Button>
+                  )}
+                  {onWave && !waveSent && (
+                    <Button onClick={onWave} disabled={sendingWave} size="lg" variant="outline" title="Send highfive">
+                      <Hand className={sendingWave ? "animate-bounce" : ""} />
+                      Highfive
+                    </Button>
+                  )}
+                </>
+              )}
+            </div>
           </div>
         </div>
 
-        {/* Stat strip */}
-        {(totalActivities > 0 || data.interests.length > 0 || (!isOwn && relatedPairs.length > 0)) && (
-          <div className="mt-6 grid grid-cols-3 sm:flex sm:flex-wrap items-center gap-x-8 gap-y-3 border-t border-rule pt-5">
-            {data.interests.length > 0 && <Stat value={data.interests.length} label="interesser" />}
-            {totalActivities > 0 && (
-              <Stat
-                value={totalActivities}
-                label={totalActivities === 1 ? "aktivitet" : "aktiviteter"}
-                hint={topActivityKinds > 1 ? `på tværs af ${topActivityKinds} typer` : undefined}
-              />
-            )}
-            {!isOwn && relatedPairs.length > 0 && (
-              <Stat value={relatedPairs.length} label={relatedPairs.length === 1 ? "fælles tråd" : "fælles tråde"} tone="violet" />
-            )}
-          </div>
+        {/* Highfive confirmation */}
+        {!isOwn && waveSent && (
+          <p role="status" className="mt-6 flex items-center gap-3 font-semibold text-ink">
+            <Check className="size-5 shrink-0" aria-hidden="true" />
+            Highfive sendt! De kan se din besked i chatten.
+          </p>
         )}
 
         {/* Interest badges */}
         {data.interests.length > 0 && (
-          <div className="mt-5 flex flex-wrap gap-2">
+          <div className="mt-8 flex flex-wrap gap-2 border-t-[1.5px] border-ink pt-6">
             {[...data.interests]
               .sort((a, b) => {
                 const aShared = !isOwn && myInterestIds?.has(a.interest_id) ? 2 : 0;
@@ -284,7 +221,7 @@ export function ProfileHero({
                     key={interest.interest_id}
                     name={interest.interest_da}
                     icon={interest.icon}
-                    variant={isShared ? "shared" : isRelated ? "related" : "default"}
+                    variant={isOwn ? "default" : isShared ? "shared" : isRelated ? "related" : "other"}
                     size="md"
                   />
                 );
@@ -309,12 +246,6 @@ export function ProfileHero({
           </div>
         )}
 
-        {/* Highfive confirmation */}
-        {!isOwn && waveSent && (
-          <div className="mt-5 rounded-none border border-shelduck bg-shelduck px-4 py-3 text-sm text-rifle">
-            👋 Highfive sendt! De kan se din besked i chatten.
-          </div>
-        )}
       </div>
     </section>
   );
@@ -361,8 +292,6 @@ export function ProfileView({
   error = "",
   hideHero = false,
 }: ProfileViewProps) {
-  const relatedBuddyInterestIds = new Set(relatedPairs.map((p) => p.buddyInterest.interest_id));
-
   const interestsWithDescriptions = data.interests.filter((i) => i.description);
 
   const hasMainContent = interestsWithDescriptions.length > 0 || (!isOwn && relatedPairs.length > 0) || activityPosts.length > 0;
@@ -370,7 +299,7 @@ export function ProfileView({
   const hasSidebar = data.nonInterests.length > 0 || stravaAthleteId != null || (isOwn && !!data.email) || isOwn;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-12">
       <ErrorBanner message={error} />
 
       {!hideHero && (
@@ -391,56 +320,38 @@ export function ProfileView({
       )}
 
       {/* Main + sidebar */}
-      <div className={`grid gap-6 ${hasMainContent && hasSidebar ? "lg:grid-cols-3" : ""}`}>
+      <div className={`grid gap-12 ${hasMainContent && hasSidebar ? "lg:grid-cols-3" : ""}`}>
         {/* Main column */}
         {hasMainContent && (
-          <div className={`space-y-6 ${hasSidebar ? "lg:col-span-2" : ""}`}>
+          <div className={`min-w-0 space-y-12 ${hasSidebar ? "lg:col-span-2" : ""}`}>
             {/* Interest descriptions */}
             {interestsWithDescriptions.length > 0 && (
-              <Card title="Om interesserne" icon={<Heart className="w-4 h-4" />} delay={60}>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {interestsWithDescriptions.map((interest) => {
-                    const isShared = !isOwn && myInterestIds?.has(interest.interest_id);
-                    const isRelated = !isOwn && relatedBuddyInterestIds.has(interest.interest_id);
-                    return (
-                      <div
-                        key={interest.interest_id}
-                        className={`rounded-none border p-4 transition-colors flex gap-3 ${
-                          isShared
-                            ? "bg-shelduck border-shelduck"
-                            : isRelated
-                              ? "bg-heath border-rule"
-                              : "bg-rice/60 border-rule"
+              <Card title="Om interesserne" delay={60}>
+                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                  {interestsWithDescriptions.map((interest) => (
+                    <ActivityBlock key={interest.interest_id} icon={interest.icon} className="flex min-h-72 flex-col justify-end p-6 pt-40">
+                      <h3 className="text-3xl leading-tight">{interest.interest_da}</h3>
+                      <p
+                        className={`mt-1 text-pretty text-white ${
+                          (interest.description?.length ?? 0) > 120 ? "text-base" : "font-serif text-2xl leading-tight"
                         }`}
                       >
-                        <div
-                          className={`shrink-0 w-9 h-9 rounded-none flex items-center justify-center ${
-                            isShared ? "bg-jungle text-shelduck" : isRelated ? "bg-sienna text-heath" : "bg-ink text-white"
-                          }`}
-                        >
-                          <InterestIcon icon={interest.icon} size={20} />
-                        </div>
-                        <div className="min-w-0">
-                          <p className="font-medium text-ink">{interest.interest_da}</p>
-                          <p className="text-sm text-ink-muted mt-0.5" style={{ textWrap: "pretty" }}>
-                            {interest.description}
-                          </p>
-                        </div>
-                      </div>
-                    );
-                  })}
+                        {interest.description}
+                      </p>
+                    </ActivityBlock>
+                  ))}
                 </div>
               </Card>
             )}
 
             {/* Related interests */}
             {!isOwn && relatedPairs.length > 0 && (
-              <Card title="Relaterede interesser" icon={<Sparkles className="w-4 h-4" />} tone="violet" delay={120}>
-                <div className="space-y-2">
+              <Card title="Relaterede interesser" delay={120}>
+                <div>
                   {relatedPairs.map((pair) => (
                     <div
                       key={`${pair.myInterest.interest_id}-${pair.buddyInterest.interest_id}`}
-                      className="flex items-center gap-3 rounded-none bg-heath/60 border border-rule px-4 py-3"
+                      className="flex items-center gap-3 border-b border-rule py-3"
                     >
                       <div className="flex items-center gap-2 flex-1 min-w-0 flex-wrap">
                         <span className="text-sm font-medium text-ink">Du: {pair.myInterest.interest_da}</span>
@@ -450,7 +361,7 @@ export function ProfileView({
                         </span>
                       </div>
                       <div className="flex items-center gap-2 shrink-0 w-28">
-                        <div className="flex-1 h-1.5 rounded-full bg-heath overflow-hidden">
+                        <div className="flex-1 h-1.5 rounded-full bg-fog overflow-hidden">
                           <div className="h-full rounded-full bg-ink" style={{ width: `${Math.round(pair.score * 100)}%` }} />
                         </div>
                         <span className="text-xs text-ink font-medium w-9 text-right tabular-nums">
@@ -467,7 +378,6 @@ export function ProfileView({
             {activityPosts.length > 0 && (
               <Card
                 title="Seneste aktiviteter"
-                icon={<Activity className="w-4 h-4" />}
                 delay={180}
                 action={
                   isOwn ? (
@@ -477,7 +387,7 @@ export function ProfileView({
                   ) : null
                 }
               >
-                <div className="space-y-3">
+                <div className="space-y-8">
                   {activityPosts.slice(0, isOwn ? 5 : 10).map((post, i) => (
                     <ActivityPostCard key={post.id} post={post} showAuthor={false} onDelete={isOwn ? onDeletePost : undefined} index={i} />
                   ))}
@@ -489,10 +399,10 @@ export function ProfileView({
 
         {/* Sidebar */}
         {hasSidebar && (
-          <aside className="space-y-6">
+          <aside className="space-y-12">
             {/* Non-interests */}
             {data.nonInterests.length > 0 && (
-              <Card title="Ikke noget for mig" icon={<MinusCircle className="w-4 h-4" />} delay={120}>
+              <Card title="Ikke noget for mig" delay={120}>
                 <div className="flex flex-wrap gap-2">
                   {data.nonInterests.map((interest) => (
                     <InterestBadge
@@ -500,7 +410,7 @@ export function ProfileView({
                       name={interest.interest_da}
                       variant="muted"
                       size="sm"
-                      className="line-through decoration-gray-400 decoration-1"
+                      className="line-through"
                     />
                   ))}
                 </div>
@@ -536,7 +446,7 @@ export function ProfileView({
               </Card>
             )}
             {isOwn && (
-              <Card title="Følger" icon={<UserCheck className="w-4 h-4" />} delay={240}>
+              <Card title="Følger" delay={240}>
                 <FollowingCard userId={data.profile_id} />
               </Card>
             )}
@@ -549,35 +459,21 @@ export function ProfileView({
 
 /* ————————————————————————————————————————————————— */
 
-type Tone = "default" | "violet" | "red";
-
 function Card({
   title,
-  icon,
-  tone = "default",
   delay = 0,
   action,
   children,
 }: {
   title: string;
-  icon?: React.ReactNode;
-  tone?: Tone;
   delay?: number;
   action?: React.ReactNode;
   children: React.ReactNode;
 }) {
-  const iconColor = tone === "violet" ? "text-ink" : tone === "red" ? "text-chestnut" : "text-ink-muted";
-
   return (
-    <section
-      className="card-reveal rounded-none border border-rule bg-white p-5 sm:p-6"
-      style={{ animationDelay: `${delay}ms` }}
-    >
-      <div className="flex items-center justify-between mb-4">
-        <h2 className="text-2xl text-ink flex items-center gap-2 leading-tight" style={{ textWrap: "balance" }}>
-          <span className={iconColor}>{icon}</span>
-          {title}
-        </h2>
+    <section className="card-reveal" style={{ animationDelay: `${delay}ms` }}>
+      <div className="mb-5 flex items-baseline justify-between gap-4">
+        <h2 className="text-4xl leading-none text-ink text-balance">{title}</h2>
         {action}
       </div>
       {children}
@@ -585,14 +481,13 @@ function Card({
   );
 }
 
-function Stat({ value, label, hint, tone = "default" }: { value: number; label: string; hint?: string; tone?: "default" | "violet" }) {
-  const valueColor = tone === "violet" ? "text-ink" : "text-ink";
+function Stat({ value, label, hint }: { value: number; label: string; hint?: string }) {
   return (
     <div className="flex flex-col">
-      <span className={`text-2xl font-semibold tabular-nums leading-none ${valueColor}`}>{value}</span>
-      <span className="text-xs text-ink-muted mt-1">
+      <span className="font-serif text-6xl leading-none text-ink">{value}</span>
+      <span className="mt-2 text-sm text-ink-muted">
         {label}
-        {hint ? <span className="hidden sm:inline text-ink-muted"> · {hint}</span> : null}
+        {hint ? <span className="hidden sm:inline"> · {hint}</span> : null}
       </span>
     </div>
   );

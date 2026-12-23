@@ -85,7 +85,7 @@ const RECIPIENTS: Recipient[] = [
 
 function PrivacyPolicy() {
   return (
-    <div className="min-h-screen bg-background text-ink selection:bg-shelduck selection:text-ink">
+    <div className="min-h-screen bg-background text-ink selection:bg-ink selection:text-white">
       <header className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8 flex items-center justify-between">
         <Link to="/" aria-label="GoBuddy – forsiden">
           <span className="font-mark text-[26px] leading-[1.6] text-ink">gobuddy</span>
@@ -113,15 +113,15 @@ function PrivacyPolicy() {
           <h1 className="text-5xl sm:text-6xl text-balance leading-none">Privatlivspolitik</h1>
           <p className="mt-3 text-sm text-ink-muted">Senest opdateret {LAST_UPDATED}</p>
 
-          <div className="mt-10 rounded-none bg-shelduck ring-1 ring-shelduck p-6 sm:p-7">
-            <h2 className="text-3xl text-rifle leading-tight">Kort fortalt</h2>
-            <ul className="mt-3 space-y-2 text-rifle/90 leading-relaxed list-disc pl-5 marker:text-rifle">
+          <div className="mt-10 border border-ink p-6 sm:p-7">
+            <h2 className="text-3xl text-ink leading-tight">Kort fortalt</h2>
+            <ul className="mt-3 space-y-2 text-ink leading-relaxed list-disc pl-5 marker:text-ink">
               <li>Vi bruger dine oplysninger til én ting: at hjælpe dig med at finde buddies med samme interesser i nærheden.</li>
               <li>Vi sælger aldrig dine data og viser ingen annoncer.</li>
               <li>Vi bruger ingen sporings- eller reklamecookies.</li>
               <li>
                 Du kan altid slette din konto under Rediger profil, og få indsigt i dine data ved at skrive til{" "}
-                <a href={`mailto:${CONTACT_EMAIL}`} className="font-medium underline underline-offset-4 decoration-green-600/50 hover:decoration-green-700">
+                <a href={`mailto:${CONTACT_EMAIL}`} className="font-medium underline underline-offset-4 ">
                   {CONTACT_EMAIL}
                 </a>
                 .
@@ -274,7 +274,7 @@ function Section({ id, title, children }: { id: string; title: string; children:
   return (
     <section
       id={id}
-      className="scroll-mt-8 mt-14 [&_p]:mt-4 [&_p]:leading-relaxed [&_p]:text-ink [&_ul]:mt-4 [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:space-y-2 [&_ul]:text-ink [&_ul]:leading-relaxed [&_ul]:marker:text-rifle [&_a]:underline [&_a]:underline-offset-4 [&_a]:decoration-blue-300 [&_a:hover]:decoration-blue-700"
+      className="scroll-mt-8 mt-14 [&_p]:mt-4 [&_p]:leading-relaxed [&_p]:text-ink [&_ul]:mt-4 [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:space-y-2 [&_ul]:text-ink [&_ul]:leading-relaxed [&_ul]:marker:text-ink [&_a]:underline [&_a]:underline-offset-4 [&_a]:decoration-blue-300 [&_a:hover]:decoration-blue-700"
     >
       <h2 className="text-3xl sm:text-3xl leading-tight">{title}</h2>
       {children}

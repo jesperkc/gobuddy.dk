@@ -202,7 +202,7 @@ export const InterestsPicker = ({
                       variant="ghost"
                       size="sm"
                       onClick={() => removeInterest(interestId)}
-                      className="text-chestnut hover:text-chestnut hover:bg-heath"
+                      className="text-chestnut hover:text-chestnut"
                     >
                       Fjern
                     </Button>

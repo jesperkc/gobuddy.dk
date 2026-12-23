@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { ActivityBlock } from "@/components/ActivityTile";
 import { ActivityLocationPicker } from "@/components/ActivityLocationPicker";
 import { useAuth } from "@/contexts/AuthContext";
 import { useChatPopupStore } from "@/store/chatPopup";
@@ -25,6 +26,7 @@ interface ProposalDialogProps {
 interface InterestOption {
   interest_id: string;
   interest_da: string;
+  icon: string | null;
 }
 
 /**
@@ -62,7 +64,7 @@ export function ProposalDialog({ open, onOpenChange, buddyId, buddyName, onSent 
     setTime("");
     setMeetingPoint("");
     Promise.all([
-      supabase.from("user_interests").select("interest_id, interests (interest_da)").eq("profile_id", user.id).eq("is_non_interest", false),
+      supabase.from("user_interests").select("interest_id, interests (interest_da, icon)").eq("profile_id", user.id).eq("is_non_interest", false),
       supabase.from("user_interests").select("interest_id").eq("profile_id", buddyId).eq("is_non_interest", false),
       supabase.from("profiles").select("city, latitude:approx_latitude, longitude:approx_longitude").eq("profile_id", user.id).single(),
     ]).then(([mine, theirs, me]) => {
@@ -70,7 +72,7 @@ export function ProposalDialog({ open, onOpenChange, buddyId, buddyName, onSent 
       setMyInterests(
         (mine.data ?? []).flatMap((r) => {
           const interest = Array.isArray(r.interests) ? r.interests[0] : r.interests;
-          return interest ? [{ interest_id: r.interest_id, interest_da: interest.interest_da }] : [];
+          return interest ? [{ interest_id: r.interest_id, interest_da: interest.interest_da, icon: interest.icon }] : [];
         }),
       );
       setBuddyInterestIds(new Set((theirs.data ?? []).map((r) => r.interest_id)));
@@ -124,13 +126,15 @@ export function ProposalDialog({ open, onOpenChange, buddyId, buddyName, onSent 
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle>Foreslå en tur{buddyName ? ` med ${buddyName}` : ""}</DialogTitle>
-          <DialogDescription>Et konkret tidspunkt er nemmere at sige ja til end "en dag".</DialogDescription>
+      <DialogContent className="sm:max-w-xl max-h-[90vh] overflow-y-auto p-0 gap-0 [&>button]:flex [&>button]:size-10 [&>button]:items-center [&>button]:justify-center [&>button]:rounded-full [&>button]:bg-white [&>button]:text-ink [&>button]:opacity-100">
+        <ActivityBlock icon={selected?.icon} className="flex min-h-40 items-end p-6 pr-28 sm:min-h-52 sm:pr-64" iconClassName="right-4 top-2 size-40 sm:right-10 sm:size-48">
+          <DialogTitle className="text-4xl sm:text-5xl">Foreslå en tur{buddyName ? ` med ${buddyName}` : ""}</DialogTitle>
+        </ActivityBlock>
+        <DialogHeader className="px-6 pt-6">
+          <DialogDescription className="text-left text-base text-ink-muted">Et konkret tidspunkt er nemmere at sige ja til end "en dag".</DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-4 p-6 pt-4">
           <div>
             <Label htmlFor="proposal-interest">Hvad</Label>
             <Select value={interestId} onValueChange={setInterestId}>
@@ -190,7 +194,7 @@ export function ProposalDialog({ open, onOpenChange, buddyId, buddyName, onSent 
             />
           </div>
 
-          {preview && <p className="text-sm text-ink-muted rounded-none bg-rice px-3 py-2 whitespace-pre-line">{preview}</p>}
+          {preview && <p className="text-sm border-l-2 border-ink pl-3 text-ink whitespace-pre-line">{preview}</p>}
 
           <Button type="submit" disabled={!canSubmit} className="w-full" size="lg">
             {submitting ? "Sender..." : `Send forslag${buddyName ? ` til ${buddyName}` : ""}`}

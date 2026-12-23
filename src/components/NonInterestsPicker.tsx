@@ -91,7 +91,7 @@ export const NonInterestsPicker = ({
       {/* Selection counter */}
       {selectedNonInterests.size > 0 && (
         <div className="flex items-center gap-2 mb-4">
-          <span className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-heath text-chestnut text-sm font-semibold">
+          <span className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-chestnut text-white text-sm font-semibold">
             {selectedNonInterests.size}
           </span>
           <span className="text-sm text-ink-muted">
@@ -133,7 +133,7 @@ export const NonInterestsPicker = ({
             return (
               <span
                 key={interestId}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium bg-heath text-chestnut border border-chestnut/40"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium text-chestnut border border-chestnut"
               >
                 <Ban className="w-3.5 h-3.5" />
                 {interest.interest_da}

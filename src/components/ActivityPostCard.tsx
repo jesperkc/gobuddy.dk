@@ -1,10 +1,11 @@
 import { Link } from "@tanstack/react-router";
-import { ExternalLink, Calendar, Trash2, Lock } from "lucide-react";
+import { ExternalLink, Trash2, Lock } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import type { ActivityPost } from "@/store/activityPosts";
-import { InterestBadge } from "@/components/InterestBadge";
+import { ActivityBlock } from "@/components/ActivityTile";
+import { InterestIcon } from "@/components/InterestIcon";
 import { ActivityPostInteractions } from "@/components/ActivityPostInteractions";
-import { formatDistance, formatDuration, formatElevation } from "@/lib/activityStats";
+import { cn } from "@/lib/utils";
 
 interface ActivityPostCardProps {
   post: ActivityPost;
@@ -30,119 +31,151 @@ function formatRelativeDate(dateStr: string): string {
   });
 }
 
-const SOURCE_LABELS: Record<string, { label: string; color: string }> = {
-  strava: { label: "Strava", color: "bg-[#FC4C02] text-white" },
-  manual: { label: "Manuel", color: "bg-fog text-ink-muted" },
-};
-
-function StatChip({ children }: { children: React.ReactNode }) {
-  return <li className="rounded-full bg-rice px-2.5 py-0.5 text-xs font-medium text-ink ring-1 ring-rule">{children}</li>;
+/** The post's numbers, split so the value can be set large with its unit below. */
+function statsOf(post: ActivityPost): { value: string; unit: string }[] {
+  const stats: { value: string; unit: string }[] = [];
+  if (post.distance_m) {
+    stats.push(
+      post.distance_m >= 1000
+        ? { value: (post.distance_m / 1000).toFixed(1).replace(".", ","), unit: "km" }
+        : { value: `${Math.round(post.distance_m)}`, unit: "meter" },
+    );
+  }
+  if (post.duration_s) {
+    const minutes = Math.max(1, Math.round(post.duration_s / 60));
+    stats.push(
+      minutes >= 60
+        ? { value: `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, "0")}`, unit: "timer" }
+        : { value: `${minutes}`, unit: minutes === 1 ? "minut" : "minutter" },
+    );
+  }
+  if (post.elevation_m) stats.push({ value: `${Math.round(post.elevation_m)}`, unit: "højdemeter" });
+  return stats;
 }
 
+/**
+ * One post. With photos: the numbers large in serif, then the photos.
+ * Without photos the activity's colour carries the post.
+ */
 export function ActivityPostCard({ post, showAuthor = true, onDelete, index = 0 }: ActivityPostCardProps) {
-  const sourceInfo = SOURCE_LABELS[post.source] || SOURCE_LABELS.manual;
+  const stats = statsOf(post);
+  const hasMedia = post.media?.length > 0;
+  const onColour = !hasMedia && !!post.interest;
+  const quiet = onColour ? "text-white" : "text-ink-muted";
+  const author = showAuthor ? post.profile : null;
 
-  return (
-    <div
-      className="card-reveal border-t border-ink pt-4 pb-2"
-      style={{ animationDelay: `${index * 60}ms` }}
-    >
-      {/* Header: [avatar | name + title]  |  [date + delete] */}
-      <div className="flex items-start justify-between gap-3 mb-3">
-        <div className="flex items-start gap-2 min-w-0 flex-1">
-          <div className="min-w-0 flex-1">
-            {showAuthor && post.profile && (
-              <Link to="/buddy/$slug" params={{ slug: post.profile.slug }} className="flex items-center gap-2 min-w-0 flex-1 mb-2">
-                <Avatar className="h-9 w-9 text-xs">
-                  {post.profile.avatar_url && <AvatarImage src={post.profile.avatar_url} alt={post.profile.first_name || ""} />}
-                  <AvatarFallback className="">
-                    {post.profile.first_name?.slice(0, 2).toUpperCase() || "?"}
-                  </AvatarFallback>
-                </Avatar>
-                <span className="block text-sm font-medium text-ink hover:text-ink no-underline truncate">
-                  {post.profile.first_name || "Ukendt"}
-                </span>
+  const content = (
+    <>
+      <div className="flex items-start justify-between gap-4">
+        <div className="flex min-w-0 items-center gap-3">
+          {author && (
+            <Link to="/buddy/$slug" params={{ slug: author.slug }} tabIndex={-1} aria-hidden="true" className="shrink-0">
+              <Avatar className="h-12 w-12 text-sm">
+                {author.avatar_url && <AvatarImage src={author.avatar_url} alt="" />}
+                <AvatarFallback>{author.first_name?.slice(0, 2).toUpperCase() || "?"}</AvatarFallback>
+              </Avatar>
+            </Link>
+          )}
+          <div className="min-w-0">
+            {author && (
+              <Link
+                to="/buddy/$slug"
+                params={{ slug: author.slug }}
+                className={cn("block truncate font-semibold no-underline hover:underline", onColour ? "text-white hover:text-white" : "text-ink hover:text-ink")}
+              >
+                {author.first_name || "Ukendt"}
               </Link>
             )}
-            <div className="flex items-center gap-1.5 min-w-0">
-              <h3 className="text-2xl text-ink truncate min-w-0">{post.title}</h3>
-              {post.private && (
-                <span title="Privat aktivitet — kun synlig for dig" className="inline-flex shrink-0">
-                  <Lock className="h-3 w-3 text-ink-muted" aria-label="Privat aktivitet" />
-                </span>
-              )}
-            </div>
+            {post.activity_date && <p className={cn("text-sm", quiet)}>{formatRelativeDate(post.activity_date)}</p>}
           </div>
         </div>
-
-        <div className="flex items-center gap-2 shrink-0">
-          {post.activity_date && (
-            <span className="text-xs text-ink-muted flex items-center gap-1">
-              <Calendar className="h-3 w-3" />
-              {formatRelativeDate(post.activity_date)}
-            </span>
-          )}
-
-          {onDelete && (
-            <button
-              onClick={() => onDelete(post.id)}
-              className="text-ink-muted/50 hover:text-chestnut transition-colors p-1"
-              title="Slet indlæg"
-            >
-              <Trash2 className="h-3.5 w-3.5" />
-            </button>
-          )}
-        </div>
+        {!onColour && post.interest && <InterestIcon icon={post.interest.icon} size={40} title={post.interest.interest_da} className="text-ink" />}
       </div>
 
-      {/* Description */}
-      {post.description && <p className="text-sm text-ink-muted mb-3 whitespace-pre-line">{post.description}</p>}
+      <div className={cn(onColour ? "mt-auto pt-14 pr-24 sm:pr-40" : "mt-4")}>
+        <h3 className="text-3xl leading-tight break-words">
+          {post.title}
+          {post.private && (
+            <span title="Privat aktivitet, kun synlig for dig" className="ml-2 inline-flex align-middle">
+              <Lock className="h-4 w-4" aria-label="Privat aktivitet" />
+            </span>
+          )}
+        </h3>
+        {post.description && <p className={cn("mt-2 whitespace-pre-line break-words", onColour ? "text-white" : "text-ink")}>{post.description}</p>}
+      </div>
 
-      {/* Stats */}
-      {(post.distance_m || post.duration_s || post.elevation_m) && (
-        <ul className="flex flex-wrap gap-1.5 mb-3" aria-label="Aktivitetsdata">
-          {post.distance_m ? <StatChip>{formatDistance(post.distance_m)}</StatChip> : null}
-          {post.duration_s ? <StatChip>{formatDuration(post.duration_s)}</StatChip> : null}
-          {post.elevation_m ? <StatChip>{formatElevation(post.elevation_m)}</StatChip> : null}
+      {stats.length > 0 && (
+        <ul className="mt-4 flex flex-wrap gap-x-7 gap-y-3" aria-label="Aktivitetsdata">
+          {stats.map(({ value, unit }) => (
+            <li key={unit} className={cn("flex flex-col", !onColour && "border-l border-rule pl-4")}>
+              <span className="font-serif text-6xl leading-none">{value}</span>
+              <span className={cn("mt-1 text-sm", quiet)}>{unit}</span>
+            </li>
+          ))}
         </ul>
       )}
+    </>
+  );
 
-      {/* Media */}
-      {post.media && post.media.length > 0 && (
-        <div className="flex gap-2 mb-3 overflow-x-auto">
-          {post.media.map((m) => (
-            <img key={m.id} src={m.url} alt="" className="h-32 w-auto rounded-none object-cover flex-shrink-0" loading="lazy" />
+  return (
+    <article className={cn("card-reveal pb-2", !onColour && "border-t-[1.5px] border-ink pt-6 text-ink")} style={{ animationDelay: `${index * 60}ms` }}>
+      {onColour ? (
+        <ActivityBlock icon={post.interest!.icon} className="flex min-h-72 flex-col p-5 sm:p-7" iconClassName="size-44 sm:size-60">
+          <span className="sr-only">{post.interest!.interest_da}</span>
+          {content}
+        </ActivityBlock>
+      ) : (
+        content
+      )}
+
+      {hasMedia && (
+        <div className={cn("mt-5 grid gap-1", post.media.length > 1 && "grid-cols-2")}>
+          {post.media.map((m, i) => (
+            <img
+              key={m.id}
+              src={m.url}
+              alt=""
+              className={cn(
+                "w-full object-cover",
+                post.media.length === 1 ? "max-h-[32rem]" : "aspect-square",
+                // An odd last picture fills the row
+                post.media.length > 1 && post.media.length % 2 === 1 && i === post.media.length - 1 && "col-span-2 aspect-video",
+              )}
+              loading="lazy"
+            />
           ))}
         </div>
       )}
 
-      {/* Footer: interest badge + source link */}
-      <div className="flex items-center justify-between">
-        <span className="flex items-center justify-between gap-2">
-          <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium ${sourceInfo.color}`}>
-            {post.source === "strava" && (
-              <svg viewBox="0 0 24 24" className="w-2.5 h-2.5 fill-current">
-                <path d="M15.387 17.944l-2.089-4.116h-3.065L15.387 24l5.15-10.172h-3.066m-7.008-5.599l2.836 5.598h4.172L10.463 0l-7 13.828h4.169" />
-              </svg>
-            )}
-            {sourceInfo.label}
-          </span>
-          {post.interest && <InterestBadge name={post.interest.interest_da} />}
-        </span>
-        {post.source_url && (
-          <a
-            href={post.source_url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 text-xs text-ink-muted hover:text-ink-muted"
-          >
-            Se på {sourceInfo.label}
-            <ExternalLink className="h-3 w-3" />
-          </a>
-        )}
-      </div>
+      {(post.source_url || onDelete) && (
+        <div className="mt-3 flex items-center justify-between gap-4 text-sm">
+          {post.source_url ? (
+            <a
+              href={post.source_url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 font-semibold text-ink-muted hover:text-ink"
+            >
+              Se på {post.source === "strava" ? "Strava" : "siden"}
+              <ExternalLink className="h-3.5 w-3.5" />
+            </a>
+          ) : (
+            <span />
+          )}
+          {onDelete && (
+            <button
+              type="button"
+              onClick={() => onDelete(post.id)}
+              className="inline-flex items-center gap-1.5 text-ink-muted transition-colors hover:text-chestnut"
+            >
+              <Trash2 className="h-4 w-4" aria-hidden="true" />
+              Slet indlæg
+            </button>
+          )}
+        </div>
+      )}
 
       <ActivityPostInteractions post={post} />
-    </div>
+    </article>
   );
 }

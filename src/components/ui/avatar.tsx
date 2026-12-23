@@ -33,7 +33,7 @@ const AvatarImage = React.forwardRef<
 AvatarImage.displayName = AvatarPrimitive.Image.displayName
 
 /** Component library: initials in white on a flat colour, the same colour for the same initials. */
-const AVATAR_COLOURS = ["bg-ink", "bg-chestnut", "bg-bice", "bg-sienna", "bg-rifle"];
+const AVATAR_COLOURS = ["bg-jungle", "bg-chestnut", "bg-bice", "bg-sienna", "bg-rifle"];
 const colourFor = (children: React.ReactNode) =>
   AVATAR_COLOURS[[...String(children)].reduce((sum, c) => sum + c.charCodeAt(0), 0) % AVATAR_COLOURS.length];
 
