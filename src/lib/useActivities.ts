@@ -15,6 +15,14 @@ export interface MeetupGroup {
 const whenKey = (e: EventWithDetails) =>
   e.date_type === "specific" && e.event_date ? `${e.event_date} ${e.event_time ?? "99"}` : null;
 
+/** The chips on the list pages: my own, everything, or (undefined) the ones for me. */
+export type ActivityFilter = "mine" | "alle" | undefined;
+
+/** `?vis=mine | alle` on the list pages. Without it: the ones for me. */
+export function validateActivityFilter(search: Record<string, unknown>): { vis?: ActivityFilter } {
+  return { vis: search.vis === "mine" || search.vis === "alle" ? search.vis : undefined };
+}
+
 /** Loads all activities and splits them into big official events and meetups made by buddies. */
 export function useActivities({ user, profile }: AuthedProps) {
   const { events, loading, error, fetchEvents } = useEventsStore();
@@ -43,16 +51,14 @@ export function useActivities({ user, profile }: AuthedProps) {
     [events],
   );
   const isMyTeam = (e: EventWithDetails) => isFavouriteMatch(e, myFavourites);
-  // Nearby and something I'm into, plus the ones I have joined. One without interests could be for anyone.
+  const hasJoined = (e: EventWithDetails) => e.event_participants.some((p) => p.profile_id === user?.id);
+  /** Nearby and something I'm into. One without interests could be for anyone. */
+  const isNearAndRelevant = (e: EventWithDetails) =>
+    isWithinReach(e, getDistance(e)) && (e.event_interests.length === 0 || matchesMyInterests(e));
   // My team's matches wherever they play, and those first (issue 23).
-  const myOfficial = official
-    .filter(
-      (e) =>
-        isMyTeam(e) ||
-        e.event_participants.some((p) => p.profile_id === user?.id) ||
-        (isWithinReach(e, getDistance(e)) && (e.event_interests.length === 0 || matchesMyInterests(e))),
-    )
-    .sort((a, b) => Number(isMyTeam(b)) - Number(isMyTeam(a)));
+  const isOfficialForMe = (e: EventWithDetails) => isMyTeam(e) || hasJoined(e) || isNearAndRelevant(e);
+  const myOfficial = official.filter(isOfficialForMe).sort((a, b) => Number(isMyTeam(b)) - Number(isMyTeam(a)));
+  const joinedOfficial = official.filter(hasJoined);
 
   // Soonest first, then the standing invitations, nearest first (issue 33).
   const meetups = events
@@ -65,9 +71,8 @@ export function useActivities({ user, profile }: AuthedProps) {
       return (getDistance(a) ?? 0) - (getDistance(b) ?? 0);
     });
 
-  /** Same rule as official events: mine, or nearby and something I'm into. */
-  const isMeetupForMe = (e: EventWithDetails) =>
-    isMine(e) || (isWithinReach(e, getDistance(e)) && (e.event_interests.length === 0 || matchesMyInterests(e)));
+  /** Like official events, without the teams: mine, or nearby and something I'm into. */
+  const isMeetupForMe = (e: EventWithDetails) => isMine(e) || isNearAndRelevant(e);
 
   const parentById = new Map(official.map((e) => [e.event_id, e]));
   const parentOf = (e: EventWithDetails) => (e.parent_event_id ? parentById.get(e.parent_event_id) : undefined);
@@ -95,6 +100,7 @@ export function useActivities({ user, profile }: AuthedProps) {
     officialReady: ready,
     official,
     myOfficial,
+    joinedOfficial,
     meetups,
     isMine,
     isMeetupForMe,
