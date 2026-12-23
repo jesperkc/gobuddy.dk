@@ -4,12 +4,8 @@ import { RouterProvider, createRouter } from "@tanstack/react-router";
 import { routeTree } from "../app/routeTree.gen";
 import { NotFound } from "./components/NotFound";
 import { initSentry, Sentry } from "./lib/sentry";
-import { captureReferral } from "./lib/referral";
 import "./vendor-styles";
 import "./index.css";
-
-// Before the router can rewrite the address
-captureReferral(window.location.search);
 
 // Create a new router instance
 const router = createRouter({

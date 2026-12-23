@@ -8,7 +8,7 @@ import { MIN_AGE } from "@/lib/age";
 const CONTROLLER_NAME = "Jesper Klitgaard";
 const CONTROLLER_ADDRESS = "Theodore Roosevelts Vej 1, 2450 København SV";
 const CONTACT_EMAIL = "hej@gobuddy.dk";
-const LAST_UPDATED = "22. december 2026";
+const LAST_UPDATED = "23. december 2026";
 
 const SECTIONS = [
   { id: "ansvarlig", title: "Hvem er ansvarlig" },
@@ -56,8 +56,8 @@ const DATA_ROWS: DataRow[] = [
     basis: "Aftale",
   },
   {
-    data: "Hvilket partnerlink du kom fra (fx en klubs)",
-    purpose: "Se, hvilke samarbejder der giver nye brugere. Gemmes kun, hvis du opretter en profil via sådan et link.",
+    data: "Hvor du har hørt om GoBuddy (kun hvis du svarer)",
+    purpose: "Se, hvor nye brugere kommer fra, fx hvilke klubsamarbejder der virker.",
     basis: "Legitim interesse (art. 6, stk. 1, litra f)",
   },
   {

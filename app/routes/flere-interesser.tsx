@@ -10,6 +10,8 @@ import { useClientEffect } from "@/lib/ssr-utils";
 import { useFirstPostsStore } from "@/store/firstPosts";
 import { useUserProfileStore } from "@/store/userProfile";
 
+const NEW_ACCOUNT_MS = 24 * 60 * 60 * 1000;
+
 /**
  * Issue 11: right after signup, ask for more interests from the whole catalogue.
  * Also where "Vælg senere" on /interests (issue 12) leads, so it must work with none picked yet.
@@ -56,7 +58,9 @@ function MoreInterests({ user, profile }: AuthedProps) {
 
   const done = () => {
     finish(user.id);
-    navigate({ to: "/home" });
+    // A new account is also asked where it heard about us (issue 48), once.
+    const isNew = Date.now() - new Date(user.created_at).getTime() < NEW_ACCOUNT_MS;
+    navigate({ to: isNew && !user.user_metadata.heard_from ? "/hvor-hoerte-du-om-os" : "/home" });
   };
 
   const skip = () => {

@@ -19,6 +19,7 @@ import { Route as FeedRouteImport } from './routes/feed'
 import { Route as FlereInteresserRouteImport } from './routes/flere-interesser'
 import { Route as GodaddyRouteRouteImport } from './routes/godaddy/route'
 import { Route as HomeRouteImport } from './routes/home'
+import { Route as HvorHoerteDuOmOsRouteImport } from './routes/hvor-hoerte-du-om-os'
 import { Route as InterestsRouteImport } from './routes/interests'
 import { Route as LocationRouteImport } from './routes/location'
 import { Route as LoginRouteImport } from './routes/login'
@@ -103,6 +104,11 @@ const GodaddyRouteRoute = GodaddyRouteRouteImport.update({
 const HomeRoute = HomeRouteImport.update({
   id: '/home',
   path: '/home',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HvorHoerteDuOmOsRoute = HvorHoerteDuOmOsRouteImport.update({
+  id: '/hvor-hoerte-du-om-os',
+  path: '/hvor-hoerte-du-om-os',
   getParentRoute: () => rootRouteImport,
 } as any)
 const InterestsRoute = InterestsRouteImport.update({
@@ -294,6 +300,7 @@ export interface FileRoutesByFullPath {
   '/feed': typeof FeedRoute
   '/flere-interesser': typeof FlereInteresserRoute
   '/home': typeof HomeRoute
+  '/hvor-hoerte-du-om-os': typeof HvorHoerteDuOmOsRoute
   '/interests': typeof InterestsRoute
   '/location': typeof LocationRoute
   '/login': typeof LoginRoute
@@ -340,6 +347,7 @@ export interface FileRoutesByTo {
   '/feed': typeof FeedRoute
   '/flere-interesser': typeof FlereInteresserRoute
   '/home': typeof HomeRoute
+  '/hvor-hoerte-du-om-os': typeof HvorHoerteDuOmOsRoute
   '/interests': typeof InterestsRoute
   '/location': typeof LocationRoute
   '/login': typeof LoginRoute
@@ -388,6 +396,7 @@ export interface FileRoutesById {
   '/feed': typeof FeedRoute
   '/flere-interesser': typeof FlereInteresserRoute
   '/home': typeof HomeRoute
+  '/hvor-hoerte-du-om-os': typeof HvorHoerteDuOmOsRoute
   '/interests': typeof InterestsRoute
   '/location': typeof LocationRoute
   '/login': typeof LoginRoute
@@ -437,6 +446,7 @@ export interface FileRouteTypes {
     | '/feed'
     | '/flere-interesser'
     | '/home'
+    | '/hvor-hoerte-du-om-os'
     | '/interests'
     | '/location'
     | '/login'
@@ -483,6 +493,7 @@ export interface FileRouteTypes {
     | '/feed'
     | '/flere-interesser'
     | '/home'
+    | '/hvor-hoerte-du-om-os'
     | '/interests'
     | '/location'
     | '/login'
@@ -530,6 +541,7 @@ export interface FileRouteTypes {
     | '/feed'
     | '/flere-interesser'
     | '/home'
+    | '/hvor-hoerte-du-om-os'
     | '/interests'
     | '/location'
     | '/login'
@@ -578,6 +590,7 @@ export interface RootRouteChildren {
   FeedRoute: typeof FeedRoute
   FlereInteresserRoute: typeof FlereInteresserRoute
   HomeRoute: typeof HomeRoute
+  HvorHoerteDuOmOsRoute: typeof HvorHoerteDuOmOsRoute
   InterestsRoute: typeof InterestsRoute
   LocationRoute: typeof LocationRoute
   LoginRoute: typeof LoginRoute
@@ -672,6 +685,13 @@ declare module '@tanstack/react-router' {
       path: '/home'
       fullPath: '/home'
       preLoaderRoute: typeof HomeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/hvor-hoerte-du-om-os': {
+      id: '/hvor-hoerte-du-om-os'
+      path: '/hvor-hoerte-du-om-os'
+      fullPath: '/hvor-hoerte-du-om-os'
+      preLoaderRoute: typeof HvorHoerteDuOmOsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/interests': {
@@ -969,6 +989,7 @@ const rootRouteChildren: RootRouteChildren = {
   FeedRoute: FeedRoute,
   FlereInteresserRoute: FlereInteresserRoute,
   HomeRoute: HomeRoute,
+  HvorHoerteDuOmOsRoute: HvorHoerteDuOmOsRoute,
   InterestsRoute: InterestsRoute,
   LocationRoute: LocationRoute,
   LoginRoute: LoginRoute,
