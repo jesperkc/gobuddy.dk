@@ -111,7 +111,7 @@ export const LocationPicker = ({ coordinates, setAddress, setCoordinates, initia
   };
 
   const handleLocationSelect = (result: SearchResult) => {
-    const cityName = placeName(result.address);
+    const cityName = placeName(result.address, result.name);
     setAddress({
       postcode: result.address.postcode ?? "",
       city: cityName,
@@ -183,7 +183,7 @@ export const LocationPicker = ({ coordinates, setAddress, setCoordinates, initia
                 >
                   <div className="flex items-center gap-2">
                     <MapPin size={16} className="text-ink-muted" />
-                    <span>{placeName(result.address)}</span>
+                    <span>{placeName(result.address, result.name)}</span>
                   </div>
                 </button>
               );

@@ -119,7 +119,7 @@ function Location() {
   };
 
   const handleLocationSelect = (result: SearchResult) => {
-    const cityName = placeName(result.address);
+    const cityName = placeName(result.address, result.name);
     setAddress({
       postcode: result.address.postcode ?? "",
       city: cityName,
@@ -199,8 +199,8 @@ function Location() {
         {showSuggestions && searchResults.length > 0 && (
           <div className="su-suggestions">
             {searchResults.map((result) => (
-              <button key={placeName(result.address)} type="button" onClick={() => handleLocationSelect(result)}>
-                {placeName(result.address)}
+              <button key={placeName(result.address, result.name)} type="button" onClick={() => handleLocationSelect(result)}>
+                {placeName(result.address, result.name)}
               </button>
             ))}
           </div>

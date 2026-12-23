@@ -14,6 +14,8 @@ export interface PlaceAddress {
 }
 
 export interface SearchResult {
+  /** The place that matched the search. */
+  name?: string;
   lat: string;
   lon: string;
   address: PlaceAddress;
@@ -21,13 +23,14 @@ export interface SearchResult {
 
 /**
  * What we save and show as a member's town: "Gug (Aalborg)" when we know the
- * district, otherwise just the town.
+ * district, otherwise just the town. For a search result pass its own name as
+ * `found`: the address of "Sydhavnen" also lists Vesterbro, which is not it.
  */
-export function placeName(a: PlaceAddress): string {
-  const name = a.suburb || a.quarter || a.hamlet || a.village || a.town || a.city;
+export function placeName(a: PlaceAddress, found?: string): string {
+  const name = found || a.suburb || a.quarter || a.hamlet || a.village || a.town || a.city;
   if (!name) return a.municipality || "";
-  // A hamlet may only have a village around it.
-  const parent = a.city || a.town || (name === a.hamlet ? a.village : undefined);
+  // A hamlet or quarter may only have a village around it.
+  const parent = a.city || a.town || (name === a.hamlet || name === a.quarter ? a.village : undefined);
   return parent && parent !== name ? `${name} (${parent})` : name;
 }
 
@@ -40,7 +43,7 @@ export async function searchPlaces(query: string): Promise<SearchResult[]> {
   const seen = new Set<string>();
   return results
     .filter((result) => {
-      const label = placeName(result.address);
+      const label = placeName(result.address, result.name);
       if (!label || seen.has(label)) return false;
       seen.add(label);
       return true;
