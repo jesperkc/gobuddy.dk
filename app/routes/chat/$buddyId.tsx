@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState, useRef, useCallback } from "react";
 import { ArrowLeft, CalendarPlus } from "lucide-react";
 import { DefaultLayout } from "../../../src/components/AppShell";
@@ -15,9 +15,11 @@ import { requireVerifiedEmail } from "@/store/emailVerification";
 import { canUnsend, emojiOnlyCount, isHighfiveContent, markChatRead, unsendMessage } from "@/lib/messages";
 import { EmojiMessage } from "@/components/EmojiMessage";
 import { UnsendMenu, UnsentMessage } from "@/components/UnsendMenu";
+import { SafetyMenu } from "@/components/SafetyMenu";
 
 function ChatPage({ user }: AuthedProps) {
   const { buddyId } = Route.useParams();
+  const navigate = useNavigate();
   const [messages, setMessages] = useState<Message[]>([]);
   const [newMessage, setNewMessage] = useState("");
   const [sending, setSending] = useState(false);
@@ -215,6 +217,9 @@ function ChatPage({ user }: AuthedProps) {
             <CalendarPlus />
             <span className="hidden sm:inline">Foreslå en tur</span>
           </Button>
+          {user && (
+            <SafetyMenu myId={user.id} userId={buddyId} name={buddyName ?? "brugeren"} onBlocked={() => navigate({ to: "/chat" })} />
+          )}
         </div>
       }
     >

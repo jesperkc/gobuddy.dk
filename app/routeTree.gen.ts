@@ -42,6 +42,7 @@ import { Route as ChatBuddyIdRouteImport } from './routes/chat/$buddyId'
 import { Route as GodaddyIndexRouteImport } from './routes/godaddy/index'
 import { Route as GodaddyAnalyticsRouteImport } from './routes/godaddy/analytics'
 import { Route as GodaddyDesignSystemRouteImport } from './routes/godaddy/design-system'
+import { Route as GodaddyReportsRouteImport } from './routes/godaddy/reports'
 import { Route as InteresserIndexRouteImport } from './routes/interesser/index'
 import { Route as InteresserSlugRouteImport } from './routes/interesser/$slug'
 import { Route as StravaCallbackRouteImport } from './routes/strava/callback'
@@ -223,6 +224,11 @@ const GodaddyDesignSystemRoute = GodaddyDesignSystemRouteImport.update({
   path: '/design-system',
   getParentRoute: () => GodaddyRouteRoute,
 } as any)
+const GodaddyReportsRoute = GodaddyReportsRouteImport.update({
+  id: '/reports',
+  path: '/reports',
+  getParentRoute: () => GodaddyRouteRoute,
+} as any)
 const InteresserIndexRoute = InteresserIndexRouteImport.update({
   id: '/interesser/',
   path: '/interesser/',
@@ -332,6 +338,7 @@ export interface FileRoutesByFullPath {
   '/chat/$buddyId': typeof ChatBuddyIdRoute
   '/godaddy/analytics': typeof GodaddyAnalyticsRoute
   '/godaddy/design-system': typeof GodaddyDesignSystemRoute
+  '/godaddy/reports': typeof GodaddyReportsRoute
   '/interesser/$slug': typeof InteresserSlugRoute
   '/strava/callback': typeof StravaCallbackRoute
   '/activities/': typeof ActivitiesIndexRoute
@@ -381,6 +388,7 @@ export interface FileRoutesByTo {
   '/chat/$buddyId': typeof ChatBuddyIdRoute
   '/godaddy/analytics': typeof GodaddyAnalyticsRoute
   '/godaddy/design-system': typeof GodaddyDesignSystemRoute
+  '/godaddy/reports': typeof GodaddyReportsRoute
   '/interesser/$slug': typeof InteresserSlugRoute
   '/strava/callback': typeof StravaCallbackRoute
   '/activities': typeof ActivitiesIndexRoute
@@ -432,6 +440,7 @@ export interface FileRoutesById {
   '/chat/$buddyId': typeof ChatBuddyIdRoute
   '/godaddy/analytics': typeof GodaddyAnalyticsRoute
   '/godaddy/design-system': typeof GodaddyDesignSystemRoute
+  '/godaddy/reports': typeof GodaddyReportsRoute
   '/interesser/$slug': typeof InteresserSlugRoute
   '/strava/callback': typeof StravaCallbackRoute
   '/activities/': typeof ActivitiesIndexRoute
@@ -484,6 +493,7 @@ export interface FileRouteTypes {
     | '/chat/$buddyId'
     | '/godaddy/analytics'
     | '/godaddy/design-system'
+    | '/godaddy/reports'
     | '/interesser/$slug'
     | '/strava/callback'
     | '/activities/'
@@ -533,6 +543,7 @@ export interface FileRouteTypes {
     | '/chat/$buddyId'
     | '/godaddy/analytics'
     | '/godaddy/design-system'
+    | '/godaddy/reports'
     | '/interesser/$slug'
     | '/strava/callback'
     | '/activities'
@@ -583,6 +594,7 @@ export interface FileRouteTypes {
     | '/chat/$buddyId'
     | '/godaddy/analytics'
     | '/godaddy/design-system'
+    | '/godaddy/reports'
     | '/interesser/$slug'
     | '/strava/callback'
     | '/activities/'
@@ -874,6 +886,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GodaddyDesignSystemRouteImport
       parentRoute: typeof GodaddyRouteRoute
     }
+    '/godaddy/reports': {
+      id: '/godaddy/reports'
+      path: '/reports'
+      fullPath: '/godaddy/reports'
+      preLoaderRoute: typeof GodaddyReportsRouteImport
+      parentRoute: typeof GodaddyRouteRoute
+    }
     '/interesser/': {
       id: '/interesser/'
       path: '/interesser'
@@ -985,6 +1004,7 @@ declare module '@tanstack/react-router' {
 interface GodaddyRouteRouteChildren {
   GodaddyAnalyticsRoute: typeof GodaddyAnalyticsRoute
   GodaddyDesignSystemRoute: typeof GodaddyDesignSystemRoute
+  GodaddyReportsRoute: typeof GodaddyReportsRoute
   GodaddyIndexRoute: typeof GodaddyIndexRoute
   GodaddyEventsCreateRoute: typeof GodaddyEventsCreateRoute
   GodaddyInterestsCreateRoute: typeof GodaddyInterestsCreateRoute
@@ -1001,6 +1021,7 @@ interface GodaddyRouteRouteChildren {
 const GodaddyRouteRouteChildren: GodaddyRouteRouteChildren = {
   GodaddyAnalyticsRoute: GodaddyAnalyticsRoute,
   GodaddyDesignSystemRoute: GodaddyDesignSystemRoute,
+  GodaddyReportsRoute: GodaddyReportsRoute,
   GodaddyIndexRoute: GodaddyIndexRoute,
   GodaddyEventsCreateRoute: GodaddyEventsCreateRoute,
   GodaddyInterestsCreateRoute: GodaddyInterestsCreateRoute,
