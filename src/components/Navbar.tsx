@@ -92,6 +92,7 @@ const UserMenu = ({ userName, userEmail, userAvatar, isAdmin, handleLogout }: Us
 // Types
 export interface NavbarNavItem {
   href: string;
+  hash?: string;
   label: string;
   icon?: React.ReactNode;
 }
@@ -99,14 +100,16 @@ export interface NavbarNavItem {
 export interface NavbarProps extends React.HTMLAttributes<HTMLElement> {
   navigationLinks?: NavbarNavItem[];
   userAvatar?: string;
+  /** Links shown instead of `navigationLinks` when nobody is signed in */
+  visitorLinks?: NavbarNavItem[];
   /** Max-width class for the inner container, should match the page content width */
   containerClassName?: string;
 }
 
 export const Navbar = React.forwardRef<HTMLElement, NavbarProps>(
-  ({ className, navigationLinks = [], userAvatar, containerClassName = "max-w-6xl", ...props }, ref) => {
+  ({ className, navigationLinks = [], visitorLinks, userAvatar, containerClassName = "max-w-6xl", ...props }, ref) => {
     const [mobileOpen, setMobileOpen] = useState(false);
-    const { logout, user, isAdmin } = useAuth();
+    const { logout, user, isAdmin, loading } = useAuth();
     const { profile, loadProfile } = useUserProfileStore();
     const navigate = useNavigate();
     useNotificationsSync(user?.id);
@@ -114,6 +117,10 @@ export const Navbar = React.forwardRef<HTMLElement, NavbarProps>(
     // "Beskeder (3)": a plain count, the red badge is for the bell
     const label = (item: NavbarNavItem) =>
       item.href === "/chat" && unreadMessages > 0 ? `${item.label} (${unreadMessages})` : item.label;
+
+    // Visitors get their own menu. Show no links until we know who is here.
+    const isVisitor = !loading && !user;
+    const links = !visitorLinks ? navigationLinks : loading ? [] : user ? navigationLinks : visitorLinks;
 
     const handleLogout = async () => {
       setMobileOpen(false);
@@ -151,10 +158,11 @@ export const Navbar = React.forwardRef<HTMLElement, NavbarProps>(
                   <SheetDescription className="sr-only">Navigation</SheetDescription>
                 </SheetHeader>
                 <nav className="flex flex-col gap-1 px-4">
-                  {navigationLinks.map((item) => (
+                  {links.map((item) => (
                     <Link
-                      key={item.href}
+                      key={item.href + (item.hash ?? "")}
                       to={item.href}
+                      hash={item.hash}
                       onClick={() => setMobileOpen(false)}
                       activeOptions={{ exact: item.href === "/godaddy" }}
                       activeProps={{ className: "bg-accent text-accent-foreground" }}
@@ -165,6 +173,15 @@ export const Navbar = React.forwardRef<HTMLElement, NavbarProps>(
                       {label(item)}
                     </Link>
                   ))}
+                  {visitorLinks && isVisitor && (
+                    <Link
+                      to="/login"
+                      onClick={() => setMobileOpen(false)}
+                      className="flex items-center gap-3 rounded-md px-3 py-2 font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
+                    >
+                      Log ind
+                    </Link>
+                  )}
                 </nav>
               </SheetContent>
             </Sheet>
@@ -177,12 +194,13 @@ export const Navbar = React.forwardRef<HTMLElement, NavbarProps>(
           {/* Center: desktop navigation */}
           <NavigationMenu className="hidden md:flex">
             <NavigationMenuList>
-              {navigationLinks.map((item) => (
-                <NavigationMenuItem key={item.href}>
+              {links.map((item) => (
+                <NavigationMenuItem key={item.href + (item.hash ?? "")}>
                   <NavigationMenuLink asChild>
                     <Link
                       to={item.href}
-                      activeOptions={{ exact: item.href === "/godaddy" }}
+                      hash={item.hash}
+                      activeOptions={{ exact: item.href === "/godaddy", includeHash: Boolean(item.hash) }}
                       activeProps={{ className: "font-semibold text-ink border-ink" }}
                       inactiveProps={{ className: "text-ink border-transparent" }}
                       className={cn(navigationMenuTriggerStyle(), "gap-2 rounded-none border-b-[1.5px] bg-transparent px-1 mx-2 hover:bg-transparent focus:bg-transparent data-[active]:bg-transparent")}
@@ -207,6 +225,17 @@ export const Navbar = React.forwardRef<HTMLElement, NavbarProps>(
                 isAdmin={isAdmin}
                 handleLogout={handleLogout}
               />
+            ) : visitorLinks ? (
+              isVisitor && (
+                <>
+                  <Button asChild size="sm" variant="ghost" className="hidden md:inline-flex">
+                    <Link to="/login">Log ind</Link>
+                  </Button>
+                  <Button asChild size="sm">
+                    <Link to="/interests">Opret profil</Link>
+                  </Button>
+                </>
+              )
             ) : (
               <Button asChild size="sm">
                 <Link to="/login">Log ind</Link>

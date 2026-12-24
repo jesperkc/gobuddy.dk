@@ -392,6 +392,14 @@ function Footer() {
 
 function Index() {
   const { matches, others } = useUpcomingOfficialEvents();
+
+  // A link to /#sadan arrives before the page is rendered, so scroll here. Again when the
+  // events have loaded, since they push the sections below them down.
+  useEffect(() => {
+    const id = window.location.hash.slice(1);
+    if (id) document.getElementById(id)?.scrollIntoView();
+  }, [matches.length, others.length]);
+
   return (
     <div className="lp min-h-screen">
       <Hero />

@@ -8,7 +8,12 @@ const navItems: NavbarNavItem[] = [
   { label: "Beskeder", href: "/chat" },
 ];
 
+const visitorItems: NavbarNavItem[] = [
+  { label: "Interesser", href: "/interesser" },
+  { label: "Sådan virker det", href: "/", hash: "sadan" },
+];
+
 /** Public app navbar. Fixed to the top; page content offsets it with top padding. */
 export function NavBarPublic() {
-  return <SharedNavbar navigationLinks={navItems} className="fixed" />;
+  return <SharedNavbar navigationLinks={navItems} visitorLinks={visitorItems} className="fixed" />;
 }
