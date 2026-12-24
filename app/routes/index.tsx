@@ -393,12 +393,25 @@ function Footer() {
 function Index() {
   const { matches, others } = useUpcomingOfficialEvents();
 
-  // A link to /#sadan arrives before the page is rendered, so scroll here. Again when the
-  // events have loaded, since they push the sections below them down.
+  // A link to /#sadan arrives before the page is rendered, so scroll here. Events and pictures
+  // load afterwards and move the section, so keep it in place until the visitor takes over.
   useEffect(() => {
     const id = window.location.hash.slice(1);
-    if (id) document.getElementById(id)?.scrollIntoView();
-  }, [matches.length, others.length]);
+    const section = id ? document.getElementById(id) : null;
+    if (!section) return;
+
+    const observer = new ResizeObserver(() => section.scrollIntoView());
+    observer.observe(document.body);
+    const takeover = ["wheel", "touchstart", "keydown", "mousedown"] as const;
+    const stop = () => {
+      observer.disconnect();
+      clearTimeout(timer);
+      takeover.forEach((type) => window.removeEventListener(type, stop));
+    };
+    const timer = setTimeout(stop, 4000);
+    takeover.forEach((type) => window.addEventListener(type, stop, { passive: true }));
+    return stop;
+  }, []);
 
   return (
     <div className="lp min-h-screen">
