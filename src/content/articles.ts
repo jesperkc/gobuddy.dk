@@ -63,7 +63,7 @@ export const ARTICLES: Article[] = [
     slug: "hvor-lang-tid-tager-et-venskab",
     title: "Hvor lang tid tager det at få en ny ven?",
     summary: "Længere end en enkelt aften. Sådan får I timerne sammen.",
-    published: "2026-12-25",
+    published: "2026-12-18",
     image: { src: hikersImg, alt: "To venner på vandretur op ad en sti" },
     body: [
       p(
@@ -94,7 +94,7 @@ export const ARTICLES: Article[] = [
     slug: "ingen-at-gaa-til-kamp-med",
     title: "Ingen at gå til kamp med?",
     summary: "En kamp er et af de letteste steder at lære nogen at kende.",
-    published: "2026-12-25",
+    published: "2026-12-11",
     image: { src: crowdImg, alt: "Publikum med armene i vejret foran en oplyst scene" },
     body: [
       p(
