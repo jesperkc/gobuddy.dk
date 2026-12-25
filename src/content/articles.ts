@@ -1,5 +1,6 @@
 import cyclistsImg from "@/assets/landing/hero-cyclists.webp";
 import hikersImg from "@/assets/landing/hikers.webp";
+import festivalImg from "@/assets/landing/concert-hands.webp";
 import stadiumImg from "@/assets/landing/stadium.webp";
 
 /** A piece of text, or a link inside a paragraph. `to: "signup"` is the site's own sign-up flow. */
@@ -26,7 +27,39 @@ const h2 = (text: string): Block => ({ type: "h2", text });
 const gobuddy: Inline = { text: "GoBuddy", to: "signup" };
 
 /** Newest first. Add new slugs to public/sitemap.xml too. */
-export const ARTICLES: Article[] = [
+const ALL_ARTICLES: Article[] = [
+  {
+    slug: "ingen-at-tage-paa-festival-med",
+    title: "Ingen at tage på festival med?",
+    summary: "Musikken er bedre, når man har nogen at dele den med. Sådan finder du en at følges med.",
+    published: "2027-08-01",
+    image: { src: festivalImg, alt: "Publikum med armene i vejret foran en oplyst scene" },
+    body: [
+      p(
+        "Du kender navnene på plakaten og har lyst til at tage afsted. Men vennerne skal noget andet, eller de synes, de er blevet for gamle til at stå på en mark. Så ender det med, at du bliver hjemme.",
+      ),
+      p(
+        "Det behøver du ikke. En festival eller en koncert er et godt sted at møde nogen. I er der af samme grund, og musikken giver jer noget at tale om før, under og efter.",
+      ),
+      h2("Start med én dag"),
+      p(
+        "En hel uge i telt med en, du ikke kender, er en stor mundfuld. Aftal i stedet en enkelt dag eller en enkelt koncert. Går det godt, kan I altid tage mere med næste gang.",
+      ),
+      h2("Sådan gør du"),
+      {
+        type: "ol",
+        items: [
+          { text: ["Vælg festivalen eller koncerten, og køb kun din egen billet."] },
+          { text: ["Find en, der også skal derhen eller gerne vil. På ", gobuddy, " kan du se, hvem i nærheden der går op i det samme som dig."] },
+          { text: ["Mød hinanden inden, for eksempel til en kop kaffe eller en øl."] },
+          { text: ["Aftal et fast mødested på pladsen. Telefonen svigter tit, når mange er samlet."] },
+          { text: ["Gå hver til sit, når I har lyst. I behøver ikke se alt sammen."] },
+        ],
+      },
+      h2("Efter festivalen"),
+      p("Skriv et par dage efter, mens I stadig husker det. Foreslå en koncert til efteråret. Så bliver en god dag til starten på noget fast."),
+    ],
+  },
   {
     slug: "nytaarsforsaet-faa-en-ny-ven",
     title: "Nytårsforsæt 2027: Få en ny ven",
@@ -122,6 +155,10 @@ export const ARTICLES: Article[] = [
     ],
   },
 ];
+
+/** An article appears on its publication date, Danish time. Until then it is in the code but not on the site. */
+const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Copenhagen" });
+export const ARTICLES = ALL_ARTICLES.filter((article) => article.published <= today);
 
 export const formatArticleDate = (iso: string) =>
   new Date(`${iso}T12:00:00`).toLocaleDateString("da-DK", { day: "numeric", month: "long", year: "numeric" });
