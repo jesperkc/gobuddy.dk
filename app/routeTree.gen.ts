@@ -35,6 +35,8 @@ import { Route as ActivitiesOfficialRouteImport } from './routes/activities/offi
 import { Route as ActivitiesOpretRouteImport } from './routes/activities/opret'
 import { Route as ApiGenerateRelationsRouteImport } from './routes/api/generate-relations'
 import { Route as ApiGenerateUsersRouteImport } from './routes/api/generate-users'
+import { Route as ArtiklerIndexRouteImport } from './routes/artikler/index'
+import { Route as ArtiklerSlugRouteImport } from './routes/artikler/$slug'
 import { Route as BuddySlugRouteImport } from './routes/buddy/$slug'
 import { Route as ChatIndexRouteImport } from './routes/chat/index'
 import { Route as ChatBuddyIdRouteImport } from './routes/chat/$buddyId'
@@ -188,6 +190,16 @@ const ApiGenerateUsersRoute = ApiGenerateUsersRouteImport.update({
   path: '/api/generate-users',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ArtiklerIndexRoute = ArtiklerIndexRouteImport.update({
+  id: '/artikler/',
+  path: '/artikler/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ArtiklerSlugRoute = ArtiklerSlugRouteImport.update({
+  id: '/artikler/$slug',
+  path: '/artikler/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const BuddySlugRoute = BuddySlugRouteImport.update({
   id: '/buddy/$slug',
   path: '/buddy/$slug',
@@ -327,6 +339,7 @@ export interface FileRoutesByFullPath {
   '/activities/opret': typeof ActivitiesOpretRoute
   '/api/generate-relations': typeof ApiGenerateRelationsRoute
   '/api/generate-users': typeof ApiGenerateUsersRoute
+  '/artikler/$slug': typeof ArtiklerSlugRoute
   '/buddy/$slug': typeof BuddySlugRoute
   '/chat/$buddyId': typeof ChatBuddyIdRoute
   '/godaddy/analytics': typeof GodaddyAnalyticsRoute
@@ -335,6 +348,7 @@ export interface FileRoutesByFullPath {
   '/interesser/$slug': typeof InteresserSlugRoute
   '/strava/callback': typeof StravaCallbackRoute
   '/activities/': typeof ActivitiesIndexRoute
+  '/artikler/': typeof ArtiklerIndexRoute
   '/chat/': typeof ChatIndexRoute
   '/godaddy/': typeof GodaddyIndexRoute
   '/interesser/': typeof InteresserIndexRoute
@@ -376,6 +390,7 @@ export interface FileRoutesByTo {
   '/activities/opret': typeof ActivitiesOpretRoute
   '/api/generate-relations': typeof ApiGenerateRelationsRoute
   '/api/generate-users': typeof ApiGenerateUsersRoute
+  '/artikler/$slug': typeof ArtiklerSlugRoute
   '/buddy/$slug': typeof BuddySlugRoute
   '/chat/$buddyId': typeof ChatBuddyIdRoute
   '/godaddy/analytics': typeof GodaddyAnalyticsRoute
@@ -384,6 +399,7 @@ export interface FileRoutesByTo {
   '/interesser/$slug': typeof InteresserSlugRoute
   '/strava/callback': typeof StravaCallbackRoute
   '/activities': typeof ActivitiesIndexRoute
+  '/artikler': typeof ArtiklerIndexRoute
   '/chat': typeof ChatIndexRoute
   '/godaddy': typeof GodaddyIndexRoute
   '/interesser': typeof InteresserIndexRoute
@@ -427,6 +443,7 @@ export interface FileRoutesById {
   '/activities/opret': typeof ActivitiesOpretRoute
   '/api/generate-relations': typeof ApiGenerateRelationsRoute
   '/api/generate-users': typeof ApiGenerateUsersRoute
+  '/artikler/$slug': typeof ArtiklerSlugRoute
   '/buddy/$slug': typeof BuddySlugRoute
   '/chat/$buddyId': typeof ChatBuddyIdRoute
   '/godaddy/analytics': typeof GodaddyAnalyticsRoute
@@ -435,6 +452,7 @@ export interface FileRoutesById {
   '/interesser/$slug': typeof InteresserSlugRoute
   '/strava/callback': typeof StravaCallbackRoute
   '/activities/': typeof ActivitiesIndexRoute
+  '/artikler/': typeof ArtiklerIndexRoute
   '/chat/': typeof ChatIndexRoute
   '/godaddy/': typeof GodaddyIndexRoute
   '/interesser/': typeof InteresserIndexRoute
@@ -479,6 +497,7 @@ export interface FileRouteTypes {
     | '/activities/opret'
     | '/api/generate-relations'
     | '/api/generate-users'
+    | '/artikler/$slug'
     | '/buddy/$slug'
     | '/chat/$buddyId'
     | '/godaddy/analytics'
@@ -487,6 +506,7 @@ export interface FileRouteTypes {
     | '/interesser/$slug'
     | '/strava/callback'
     | '/activities/'
+    | '/artikler/'
     | '/chat/'
     | '/godaddy/'
     | '/interesser/'
@@ -528,6 +548,7 @@ export interface FileRouteTypes {
     | '/activities/opret'
     | '/api/generate-relations'
     | '/api/generate-users'
+    | '/artikler/$slug'
     | '/buddy/$slug'
     | '/chat/$buddyId'
     | '/godaddy/analytics'
@@ -536,6 +557,7 @@ export interface FileRouteTypes {
     | '/interesser/$slug'
     | '/strava/callback'
     | '/activities'
+    | '/artikler'
     | '/chat'
     | '/godaddy'
     | '/interesser'
@@ -578,6 +600,7 @@ export interface FileRouteTypes {
     | '/activities/opret'
     | '/api/generate-relations'
     | '/api/generate-users'
+    | '/artikler/$slug'
     | '/buddy/$slug'
     | '/chat/$buddyId'
     | '/godaddy/analytics'
@@ -586,6 +609,7 @@ export interface FileRouteTypes {
     | '/interesser/$slug'
     | '/strava/callback'
     | '/activities/'
+    | '/artikler/'
     | '/chat/'
     | '/godaddy/'
     | '/interesser/'
@@ -629,11 +653,13 @@ export interface RootRouteChildren {
   ActivitiesOpretRoute: typeof ActivitiesOpretRoute
   ApiGenerateRelationsRoute: typeof ApiGenerateRelationsRoute
   ApiGenerateUsersRoute: typeof ApiGenerateUsersRoute
+  ArtiklerSlugRoute: typeof ArtiklerSlugRoute
   BuddySlugRoute: typeof BuddySlugRoute
   ChatBuddyIdRoute: typeof ChatBuddyIdRoute
   InteresserSlugRoute: typeof InteresserSlugRoute
   StravaCallbackRoute: typeof StravaCallbackRoute
   ActivitiesIndexRoute: typeof ActivitiesIndexRoute
+  ArtiklerIndexRoute: typeof ArtiklerIndexRoute
   ChatIndexRoute: typeof ChatIndexRoute
   InteresserIndexRoute: typeof InteresserIndexRoute
   ActivitiesSlugRedigerRoute: typeof ActivitiesSlugRedigerRoute
@@ -822,6 +848,20 @@ declare module '@tanstack/react-router' {
       path: '/api/generate-users'
       fullPath: '/api/generate-users'
       preLoaderRoute: typeof ApiGenerateUsersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/artikler/': {
+      id: '/artikler/'
+      path: '/artikler'
+      fullPath: '/artikler/'
+      preLoaderRoute: typeof ArtiklerIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/artikler/$slug': {
+      id: '/artikler/$slug'
+      path: '/artikler/$slug'
+      fullPath: '/artikler/$slug'
+      preLoaderRoute: typeof ArtiklerSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/buddy/$slug': {
@@ -1045,11 +1085,13 @@ const rootRouteChildren: RootRouteChildren = {
   ActivitiesOpretRoute: ActivitiesOpretRoute,
   ApiGenerateRelationsRoute: ApiGenerateRelationsRoute,
   ApiGenerateUsersRoute: ApiGenerateUsersRoute,
+  ArtiklerSlugRoute: ArtiklerSlugRoute,
   BuddySlugRoute: BuddySlugRoute,
   ChatBuddyIdRoute: ChatBuddyIdRoute,
   InteresserSlugRoute: InteresserSlugRoute,
   StravaCallbackRoute: StravaCallbackRoute,
   ActivitiesIndexRoute: ActivitiesIndexRoute,
+  ArtiklerIndexRoute: ArtiklerIndexRoute,
   ChatIndexRoute: ChatIndexRoute,
   InteresserIndexRoute: InteresserIndexRoute,
   ActivitiesSlugRedigerRoute: ActivitiesSlugRedigerRoute,
