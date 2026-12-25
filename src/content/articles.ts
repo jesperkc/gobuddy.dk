@@ -1,6 +1,6 @@
 import cyclistsImg from "@/assets/landing/hero-cyclists.webp";
 import hikersImg from "@/assets/landing/hikers.webp";
-import crowdImg from "@/assets/landing/concert-hands.webp";
+import stadiumImg from "@/assets/landing/stadium.webp";
 
 /** A piece of text, or a link inside a paragraph. `to: "signup"` is the site's own sign-up flow. */
 export type Inline = string | { text: string; href: string } | { text: string; to: "signup" };
@@ -95,7 +95,7 @@ export const ARTICLES: Article[] = [
     title: "Ingen at gå til kamp med?",
     summary: "En kamp er et af de letteste steder at lære nogen at kende.",
     published: "2026-12-11",
-    image: { src: crowdImg, alt: "Publikum med armene i vejret foran en oplyst scene" },
+    image: { src: stadiumImg, alt: "Tomme tribuner og en lysmast på et stadion" },
     body: [
       p(
         "Så er du ikke den eneste. Du har lyst til at tage på stadion eller i hallen, men kammeraten har ikke tid, eller han gider ikke håndbold. Så bliver du hjemme og ser den på skærm.",
