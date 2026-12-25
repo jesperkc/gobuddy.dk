@@ -31,12 +31,15 @@ const ALL_ARTICLES: Article[] = [
   {
     slug: "ingen-at-tage-paa-festival-med",
     title: "Ingen at tage på festival med?",
-    summary: "Musikken er bedre, når man har nogen at dele den med. Sådan finder du en at følges med.",
+    summary: "Smukfest er i gang. Sådan finder du en at følges med til festival og koncert.",
     published: "2027-08-01",
     image: { src: festivalImg, alt: "Publikum med armene i vejret foran en oplyst scene" },
     body: [
       p(
         "Du kender navnene på plakaten og har lyst til at tage afsted. Men vennerne skal noget andet, eller de synes, de er blevet for gamle til at stå på en mark. Så ender det med, at du bliver hjemme.",
+      ),
+      p(
+        "I år løber Smukfest i Skanderborg fra den 1. til den 8. august. Vil du gerne en tur i bøgeskoven og mangler nogen at følges med, så er det nu, du skal finde dem.",
       ),
       p(
         "Det behøver du ikke. En festival eller en koncert er et godt sted at møde nogen. I er der af samme grund, og musikken giver jer noget at tale om før, under og efter.",
