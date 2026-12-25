@@ -126,6 +126,9 @@ function Hero() {
         <a href="#interesser" className="lp-nav-opt">
           Interesser
         </a>
+        <Link to="/artikler" className="lp-nav-opt">
+          Artikler
+        </Link>
         <Link to="/login">Log ind</Link>
       </nav>
       <div className="lp-hero-body lp-wrap">
@@ -382,6 +385,7 @@ function Footer() {
           gobuddy
         </span>
         <nav aria-label="Sidefod">
+          <Link to="/artikler">Artikler</Link>
           <Link to="/privatlivspolitik">Privatlivspolitik</Link>
           <Link to="/login">Log ind</Link>
         </nav>

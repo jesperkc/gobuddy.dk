@@ -10,6 +10,7 @@ const navItems: NavbarNavItem[] = [
 
 const visitorItems: NavbarNavItem[] = [
   { label: "Interesser", href: "/interesser" },
+  { label: "Artikler", href: "/artikler" },
   { label: "Sådan virker det", href: "/", hash: "sadan" },
 ];
 
