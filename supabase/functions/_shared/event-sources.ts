@@ -624,7 +624,7 @@ const HANDBALL_CLUBS: Record<HandballGender, HandballClub[]> = {
     { match: /ikast/, name: "Ikast Håndbold", color: null, stadium: hall("IBF Arena", "Ikast") },
     { match: /kobenhavn|copenhagen/, name: "København Håndbold", color: null, stadium: hall("Frederiksberghallerne", "Frederiksberg") },
     { match: /nordvest/, name: "Nordvestjysk Elite", color: null, stadium: hall("Gråkjær Arena", "Holstebro") },
-    { match: /nykobing/, name: "Nykøbing Falster Håndboldklub", color: null, stadium: hall("Spar Nord Arena", "Nykøbing Falster") },
+    { match: /nykobing|\bnfh\b/, name: "Nykøbing Falster Håndboldklub", color: null, stadium: hall("Spar Nord Arena", "Nykøbing Falster") },
     { match: /odense/, name: "Odense Håndbold", color: null, stadium: hall("Odense Idrætshal", "Odense") },
     { match: /ringkobing/, name: "Ringkøbing Håndbold", color: null, stadium: hall("ROFI-Centret", "Ringkøbing") },
     { match: /silkeborg|voel/, name: "Silkeborg-Voel KFUM", color: null, stadium: hall("Jysk Arena", "Silkeborg") },

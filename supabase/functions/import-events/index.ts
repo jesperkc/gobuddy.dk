@@ -4,7 +4,8 @@
 //
 // POST { source: "football" | "hockey" | "handball", dryRun?: true }
 //   → 200 { added, moved, skipped } | 4xx/5xx { error }
-// With dryRun nothing is saved: → 200 { candidates }, to check a source before using it.
+// With dryRun nothing is saved: → 200 { candidates, requests }, to check a source
+// before using it. `requests` sums up what each call to the source returned.
 //
 // The outcome is also saved in `event_imports`, so admins can see that a
 // nightly run failed.
@@ -31,6 +32,15 @@ async function authorize(req: Request): Promise<Auth> {
   return data === true ? { ok: true, admin } : { ok: false, res: json(401, { error: "Invalid secret" }) };
 }
 
+/** How many things a list from the source holds, their names and the dates they span. */
+function summary(body: unknown) {
+  const data = (body as { data?: { id?: number; name?: string; date?: string }[] } | null)?.data;
+  if (!Array.isArray(data)) return {};
+  const dates = data.flatMap((d) => (d.date ? [d.date] : [])).sort();
+  const names = data.flatMap((d) => (d.name ? [`${d.id} ${d.name}`] : []));
+  return { count: data.length, first: dates[0], last: dates.at(-1), ...(names.length ? { names } : {}) };
+}
+
 Deno.serve(async (req) => {
   try {
     if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
@@ -47,11 +57,18 @@ Deno.serve(async (req) => {
     const context = { fetch, now: new Date(), secret: (name: string) => Deno.env.get(name) };
 
     if (body.dryRun === true) {
+      const requests: unknown[] = [];
+      const recording: typeof fetch = async (input, init) => {
+        const res = await fetch(input, init);
+        requests.push({ url: String(input), status: res.status, ...summary(await res.clone().json().catch(() => null)) });
+        return res;
+      };
       try {
-        return json(200, { candidates: await SOURCES[source].fetch(context) });
+        return json(200, { candidates: await SOURCES[source].fetch({ ...context, fetch: recording }), requests });
       } catch (err) {
         console.error("import-events dry run failed:", err);
-        return json(502, { error: err instanceof SourceError ? err.message : "Kunne ikke hente kampene." });
+        const error = err instanceof SourceError ? err.message : "Kunne ikke hente kampene.";
+        return json(502, { error, requests });
       }
     }
 
