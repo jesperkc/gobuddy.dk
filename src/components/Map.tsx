@@ -16,7 +16,9 @@ const customIcon = new L.Icon({
 function MapUpdater({
   coords,
   emptyView,
+  view,
 }: {
+  view?: { center: { lat: number; lng: number }; zoom: number };
   emptyView: { center: { lat: number; lng: number }; zoom: number };
   coords?: {
     lat: number;
@@ -27,10 +29,12 @@ function MapUpdater({
   useEffect(() => {
     if (!coords) {
       map.setView(emptyView.center, emptyView.zoom);
+    } else if (view) {
+      map.setView(view.center, view.zoom);
     } else {
       map.setView(coords, 13);
     }
-  }, [coords, map, emptyView]);
+  }, [coords, map, emptyView, view]);
   return null;
 }
 
@@ -49,6 +53,7 @@ export const Map = ({
   icon = customIcon,
   styleUrl,
   emptyView = WORLD,
+  view,
 }: {
   icon?: L.Icon | L.DivIcon;
   styleUrl?: string;
@@ -58,6 +63,8 @@ export const Map = ({
     lat: number;
     lng: number;
   };
+  /** A fixed view to show the marker in, instead of street level around it. Pass a stable object. */
+  view?: typeof WORLD;
   /** When set, clicking the map reports the clicked position. */
   onClick?: (coords: { lat: number; lng: number }) => void;
 }) => {
@@ -65,7 +72,7 @@ export const Map = ({
     <MapContainer center={coords} zoom={1} className="h-full w-full">
       <OpenFreeMapLayer styleUrl={styleUrl} />
       {coords && coords.lng !== 0 && <Marker position={coords} icon={icon} />}
-      <MapUpdater coords={coords} emptyView={emptyView} />
+      <MapUpdater coords={coords} emptyView={emptyView} view={view} />
       {onClick && <ClickHandler onClick={onClick} />}
     </MapContainer>
   );
