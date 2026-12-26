@@ -125,7 +125,7 @@ const ALL_ARTICLES: Article[] = [
   {
     slug: "ingen-at-tage-paa-festival-med",
     title: "Ingen at tage på festival med?",
-    summary: "Roskilde, Heartland eller Smukfest? Sådan finder du en at følges med.",
+    summary: "Heartland, Copenhell, Roskilde eller Smukfest? Sådan finder du en at følges med.",
     published: "2026-10-01",
     image: { src: festivalImg, alt: "Publikum med armene i vejret foran en oplyst scene" },
     body: [
@@ -135,11 +135,12 @@ const ALL_ARTICLES: Article[] = [
       p(
         "Det behøver du ikke. En festival eller en koncert er et godt sted at møde nogen. I er der af samme grund, og musikken giver jer noget at tale om før, under og efter.",
       ),
-      h2("Tre festivaler i 2027"),
+      h2("Fire festivaler i 2027"),
       {
         type: "ul",
         items: [
           { lead: "Heartland", text: ["på Egeskov Slot på Fyn, 10.–12. juni."] },
+          { lead: "Copenhell", text: ["på Refshaleøen i København, 23.–26. juni."] },
           { lead: "Roskilde Festival", text: ["26. juni til 3. juli."] },
           { lead: "Smukfest", text: ["i Skanderborg, 1.–8. august."] },
         ],
