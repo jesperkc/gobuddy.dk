@@ -106,6 +106,7 @@ function EventRow({ event, onChange }: { event: Row; onChange: () => void }) {
 const IMPORTS = [
   { source: "football", label: "Fodbold", what: "Kampe i Superligaen og A-Ligaen og landskampe for herrer og kvinder" },
   { source: "hockey", label: "Ishockey", what: "Ishockeykampe i Metal Ligaen og herrelandsholdets kampe" },
+  { source: "handball", label: "Håndbold", what: "Kampe i Herreligaen og Kvindeligaen og landskampe for herrer og kvinder" },
 ];
 
 const OfficialEvents = () => {

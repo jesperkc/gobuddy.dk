@@ -104,7 +104,10 @@ const dayLabel = (iso: string) => {
 
 /** The sport of an imported match. Hand-made events have none. */
 const matchSport = (e: PublicEvent) =>
-  e.source === "highlightly-hockey" ? "Ishockey" : e.source === "highlightly" ? "Fodbold" : null;
+  e.source === "highlightly-hockey" ? "Ishockey"
+  : e.source === "highlightly-handball" ? "Håndbold"
+  : e.source === "highlightly" ? "Fodbold"
+  : null;
 
 /** "Superliga · Parken, København". Leaves out the venue until it's announced. */
 function matchWhere(e: PublicEvent) {
