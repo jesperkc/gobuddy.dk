@@ -94,7 +94,7 @@ export function OfficialEventForm({ event }: { event?: EventWithDetails }) {
         longitude: position.lng,
         // event_date and event_time are derived from this in the database
         starts_at: danishTimeToIso(date, time),
-        end_date: endDate && endDate > date ? endDate : null,
+        end_date: endDate && endDate >= date ? endDate : null,
         event_url: eventUrl.trim() || null,
         external_url: ticketUrl.trim() || null,
         image_url: imageUrl,
