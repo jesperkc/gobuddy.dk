@@ -382,6 +382,7 @@ export type Database = {
           creator_id: string
           date_type: string
           description: string | null
+          end_date: string | null
           event_date: string | null
           event_id: string
           event_time: string | null
@@ -416,6 +417,7 @@ export type Database = {
           creator_id: string
           date_type?: string
           description?: string | null
+          end_date?: string | null
           event_date?: string | null
           event_id?: string
           event_time?: string | null
@@ -450,6 +452,7 @@ export type Database = {
           creator_id?: string
           date_type?: string
           description?: string | null
+          end_date?: string | null
           event_date?: string | null
           event_id?: string
           event_time?: string | null
