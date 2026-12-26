@@ -49,7 +49,7 @@ export interface EventWithDetails {
   longitude: number;
   date_type: DateType;
   event_date: string | null;
-  /** Last day of an official event that runs over several days. */
+  /** Last day of an official event. Also set on a one-day event with no published start time. */
   end_date: string | null;
   event_weekdays: number[] | null;
   event_time: string | null;
@@ -282,6 +282,8 @@ export function formatEventDate(
     Partial<Pick<EventWithDetails, "end_date">>,
 ): string {
   if (event.event_date && isMultiDay(event)) return formatDateRange(event.event_date, event.end_date!);
+  // An end date on a one-day event means no start time is published, so none is shown.
+  if (event.end_date) event = { ...event, event_time: null };
   const parts: string[] = [];
 
   switch (event.date_type) {
