@@ -4,7 +4,7 @@ import { ArrowRight } from "lucide-react";
 import { UnauthedRoute } from "@/components/UnauthedRoute";
 import { supabase } from "@/lib/supabase";
 import { dateLocal } from "@/lib/localDate";
-import { VENUE_TBD } from "@/store/events";
+import { formatDateRange, isMultiDay, VENUE_TBD } from "@/store/events";
 import { getOnboardingResume, useOnboardingStore } from "@/store/onboarding";
 import { BuddyIllustration, MeetIllustration, ProfileIllustration } from "@/components/landing/StepIllustrations";
 import "@/components/landing/landing.css";
@@ -38,6 +38,7 @@ type PublicEvent = {
   slug: string;
   title: string;
   event_date: string;
+  end_date: string | null;
   venue_name: string | null;
   place_name: string;
   competition: string | null;
@@ -55,12 +56,13 @@ function useUpcomingOfficialEvents() {
     let cancelled = false;
     supabase
       .from("events")
-      .select("event_id, slug, title, event_date, venue_name, place_name, competition, home_team_id, image_url, source")
+      .select("event_id, slug, title, event_date, end_date, venue_name, place_name, competition, home_team_id, image_url, source")
       .eq("kind", "official")
       .eq("date_type", "specific")
       .is("cancelled_at", null)
       .is("hidden_at", null)
-      .gte("event_date", dateLocal())
+      // A festival stays on the list until its last day
+      .or(`event_date.gte.${dateLocal()},end_date.gte.${dateLocal()}`)
       .order("event_date", { ascending: true })
       .order("event_time", { ascending: true })
       .limit(60)
@@ -256,7 +258,9 @@ function BigEvents({ events }: { events: PublicEvent[] }) {
             <Link to="/activities/$slug" params={{ slug: e.slug }} className="lp-card">
               <div className="lp-card-media">
                 <img src={e.image_url ?? EVENT_FALLBACK_IMAGES[i % EVENT_FALLBACK_IMAGES.length]} alt="" loading="lazy" />
-                <span className="lp-label lp-card-date">{dayLabel(e.event_date)}</span>
+                <span className="lp-label lp-card-date">
+                  {isMultiDay(e) ? formatDateRange(e.event_date, e.end_date!, "short").replace(/ \d{4}$/, "").replace(/(\p{L})\./gu, "$1") : dayLabel(e.event_date)}
+                </span>
               </div>
               <div>
                 <div className="lp-disp lp-card-title">{e.title}</div>

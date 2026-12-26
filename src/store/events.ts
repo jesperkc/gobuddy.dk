@@ -49,6 +49,8 @@ export interface EventWithDetails {
   longitude: number;
   date_type: DateType;
   event_date: string | null;
+  /** Last day of an official event that runs over several days. */
+  end_date: string | null;
   event_weekdays: number[] | null;
   event_time: string | null;
   time_of_day: TimeOfDay[] | null;
@@ -123,7 +125,8 @@ interface EventsState {
 
 /** Only specific-date events expire. Fluid ones ("Weekender", "Når som helst") are standing invitations. */
 export function isEventExpired(event: EventWithDetails, today: string): boolean {
-  return event.date_type === "specific" && !!event.event_date && event.event_date < today;
+  const lastDay = event.end_date ?? event.event_date;
+  return event.date_type === "specific" && !!lastDay && lastDay < today;
 }
 
 /** Venue name of imported events until the stadium is announced. Also in supabase/functions/_shared/event-sources.ts. */
@@ -253,6 +256,19 @@ export const useEventsStore = create<EventsState>((set, get) => ({
 
 }));
 
+export const isMultiDay = (event: { event_date: string | null; end_date?: string | null }) =>
+  !!event.end_date && !!event.event_date && event.end_date > event.event_date;
+
+/** "10.–12. juni", or "26. juni – 3. juli". The year is left out when it is this year. */
+export function formatDateRange(from: string, to: string, month: "long" | "short" = "long"): string {
+  const a = new Date(from + "T00:00:00");
+  const b = new Date(to + "T00:00:00");
+  const day = (d: Date) => d.toLocaleDateString("da-DK", { day: "numeric", month });
+  const year = b.getFullYear() !== new Date().getFullYear() ? ` ${b.getFullYear()}` : "";
+  const sameMonth = a.getMonth() === b.getMonth() && a.getFullYear() === b.getFullYear();
+  return (sameMonth ? `${a.getDate()}.–${day(b)}` : `${day(a)} – ${day(b)}`) + year;
+}
+
 const WEEKDAY_NAMES_DA = ["Mandag", "Tirsdag", "Onsdag", "Torsdag", "Fredag", "Lørdag", "Søndag"];
 const TIME_OF_DAY_DA: Record<string, string> = {
   morgen: "Morgen",
@@ -262,8 +278,10 @@ const TIME_OF_DAY_DA: Record<string, string> = {
 };
 
 export function formatEventDate(
-  event: Pick<EventWithDetails, "date_type" | "event_date" | "event_time" | "event_weekdays" | "time_of_day">,
+  event: Pick<EventWithDetails, "date_type" | "event_date" | "event_time" | "event_weekdays" | "time_of_day"> &
+    Partial<Pick<EventWithDetails, "end_date">>,
 ): string {
+  if (event.event_date && isMultiDay(event)) return formatDateRange(event.event_date, event.end_date!);
   const parts: string[] = [];
 
   switch (event.date_type) {

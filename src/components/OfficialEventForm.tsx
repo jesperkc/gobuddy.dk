@@ -30,6 +30,7 @@ export function OfficialEventForm({ event }: { event?: EventWithDetails }) {
   const [venueTouched, setVenueTouched] = useState(!!event);
   const [coordinates, setCoordinates] = useState(event && hasPosition(event) ? { lat: event.latitude, lng: event.longitude } : undefined);
   const [date, setDate] = useState(event?.event_date ?? "");
+  const [endDate, setEndDate] = useState(event?.end_date ?? "");
   const [time, setTime] = useState(event?.event_time?.slice(0, 5) ?? "");
   const [competition, setCompetition] = useState(event?.competition ?? "");
   const [eventUrl, setEventUrl] = useState(event?.event_url ?? "");
@@ -93,6 +94,7 @@ export function OfficialEventForm({ event }: { event?: EventWithDetails }) {
         longitude: position.lng,
         // event_date and event_time are derived from this in the database
         starts_at: danishTimeToIso(date, time),
+        end_date: endDate && endDate > date ? endDate : null,
         event_url: eventUrl.trim() || null,
         external_url: ticketUrl.trim() || null,
         image_url: imageUrl,
@@ -178,10 +180,14 @@ export function OfficialEventForm({ event }: { event?: EventWithDetails }) {
         <p className="text-xs text-ink-muted">Vises i bredformat (16:9). Brug kun billeder, vi har lov til at bruge.</p>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-4 sm:grid-cols-3">
         <div className="space-y-2">
           <Label htmlFor="date">Dato *</Label>
           <Input id="date" type="date" value={date} onChange={(e) => setDate(e.target.value)} min={event ? undefined : dateLocal()} required />
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="end-date">Slutdato (flere dage)</Label>
+          <Input id="end-date" type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} min={date || undefined} />
         </div>
         <div className="space-y-2">
           <Label htmlFor="time">Starttidspunkt (dansk tid) *</Label>
