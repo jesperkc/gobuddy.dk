@@ -124,45 +124,32 @@ const ALL_ARTICLES: Article[] = [
   },
   {
     slug: "ingen-at-tage-paa-festival-med",
-    title: "Ingen at tage på festival med?",
-    summary: "Heartland, Copenhell, Roskilde eller Smukfest? Sådan finder du en at følges med.",
+    title: "Sådan møder du nye venner på festival",
+    summary: "I hører den samme musik og har god tid. Sådan får du snakken i gang og holder fast bagefter.",
     published: "2026-10-01",
     image: { src: festivalImg, alt: "Publikum med armene i vejret foran en oplyst scene" },
     body: [
       p(
-        "Du kender navnene på plakaten og har lyst til at tage afsted. Men vennerne skal noget andet, eller de synes, de er blevet for gamle til at stå på en mark. Så ender det med, at du bliver hjemme.",
+        "En festival er et af de letteste steder at møde nye mennesker. I er der af samme grund, der er masser af ventetid, og ingen synes, det er mærkeligt, at man siger noget til sidemanden.",
       ),
+      h2("Brug ventetiden"),
       p(
-        "Det behøver du ikke. En festival eller en koncert er et godt sted at møde nogen. I er der af samme grund, og musikken giver jer noget at tale om før, under og efter.",
+        "Køen til fadøl, pausen mellem to koncerter og bordet ved madboden er gode steder at starte. Spørg, hvem de glæder sig til at høre, eller om koncerten før var noget værd. Mere skal der ikke til.",
       ),
-      h2("Fire festivaler i 2027"),
-      {
-        type: "ul",
-        items: [
-          { lead: "Heartland", text: ["på Egeskov Slot på Fyn, 10.–12. juni."] },
-          { lead: "Copenhell", text: ["på Refshaleøen i København, 23.–26. juni."] },
-          { lead: "Roskilde Festival", text: ["26. juni til 3. juli."] },
-          { lead: "Smukfest", text: ["i Skanderborg, 1.–8. august."] },
-        ],
-      },
-      p("Billetsalget starter længe før sommeren, og nogle billetter bliver hurtigt revet væk. Så find gerne en at følges med i god tid."),
-      h2("Start med én dag"),
+      h2("Tag et sted med faste ansigter"),
       p(
-        "En hel uge i telt med en, du ikke kender, er en stor mundfuld. Aftal i stedet en enkelt dag eller en enkelt koncert. Går det godt, kan I altid tage mere med næste gang.",
+        "Mange festivaler søger frivillige. En vagt i en bod eller ved indgangen giver nogle timer sammen med de samme mennesker og noget at være fælles om. Bor du i lejren, så hils på naboerne den første dag.",
       ),
-      h2("Sådan gør du"),
-      {
-        type: "ol",
-        items: [
-          { text: ["Vælg festivalen eller koncerten, og køb kun din egen billet."] },
-          { text: ["Find en, der også skal derhen eller gerne vil. På ", gobuddy, " kan du se, hvem i nærheden der går op i det samme som dig."] },
-          { text: ["Mød hinanden inden, for eksempel til en kop kaffe eller en øl."] },
-          { text: ["Aftal et fast mødested på pladsen. Telefonen svigter tit, når mange er samlet."] },
-          { text: ["Gå hver til sit, når I har lyst. I behøver ikke se alt sammen."] },
-        ],
-      },
-      h2("Efter festivalen"),
-      p("Skriv et par dage efter, mens I stadig husker det. Foreslå en koncert til efteråret. Så bliver en god dag til starten på noget fast."),
+      h2("Find en, før du tager afsted"),
+      p(
+        "Skal vennerne noget andet, behøver du ikke blive hjemme. På ",
+        gobuddy,
+        " kan du finde folk i nærheden, der går op i det samme som dig. Mød hinanden til en kop kaffe inden, og aftal et fast mødested på pladsen.",
+      ),
+      h2("Hold fast bagefter"),
+      p(
+        "Byt numre, mens I står der. Skriv et par dage efter, mens I stadig husker det, og foreslå en koncert til efteråret. Så bliver en god dag til starten på noget fast.",
+      ),
     ],
   },
 ];
