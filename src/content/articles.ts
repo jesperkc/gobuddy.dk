@@ -9,6 +9,8 @@ export type Inline = string | { text: string; href: string } | { text: string; t
 export type Block =
   | { type: "p"; text: Inline[] }
   | { type: "h2"; text: string }
+  /** Rows linking to official events. `slug` is the event's address under /activities. */
+  | { type: "events"; items: { slug: string; title: string; when: string }[] }
   | { type: "ul" | "ol"; items: { lead?: string; text: Inline[] }[] };
 
 export interface Article {
@@ -150,6 +152,21 @@ const ALL_ARTICLES: Article[] = [
       p(
         "Byt numre, mens I står der. Skriv et par dage efter, mens I stadig husker det, og foreslå en koncert til efteråret. Så bliver en god dag til starten på noget fast.",
       ),
+      h2("Find følgeskab til sommerens festivaler"),
+      {
+        type: "events",
+        items: [
+          { slug: "jelling-musikfestival-2027-83db69", title: "Jelling Musikfestival", when: "Fra 27. maj 2027" },
+          { slug: "heartland-2027-abcaf8", title: "Heartland, Egeskov Slot", when: "Fra 10. juni 2027" },
+          { slug: "northside-2027-453876", title: "NorthSide, Aarhus", when: "Fra 10. juni 2027" },
+          { slug: "copenhell-2027-ea38d5", title: "Copenhell, København", when: "Fra 23. juni 2027" },
+          { slug: "tinderbox-2027-c72a87", title: "Tinderbox, Odense", when: "Fra 24. juni 2027" },
+          { slug: "roskilde-festival-2027-f4cbb7", title: "Roskilde Festival", when: "Fra 26. juni 2027" },
+          { slug: "nibe-festival-2027-f89a6b", title: "Nibe Festival", when: "Fra 30. juni 2027" },
+          { slug: "smukfest-2027-e7ef70", title: "Smukfest, Skanderborg", when: "Fra 1. august 2027" },
+          { slug: "toender-festival-2027-16d5cb", title: "Tønder Festival", when: "Fra 25. august 2027" },
+        ],
+      },
     ],
   },
 ];

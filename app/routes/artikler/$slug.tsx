@@ -37,6 +37,24 @@ function ArticleBlock({ block }: { block: Block }) {
       </p>
     );
   }
+  if (block.type === "events") {
+    return (
+      <ul className="mt-4 list-none pl-0">
+        {block.items.map((event) => (
+          <li key={event.slug} className="border-b border-rule">
+            <Link
+              to="/activities/$slug"
+              params={{ slug: event.slug }}
+              className="flex flex-wrap items-baseline justify-between gap-x-4 py-4 text-ink no-underline hover:text-ink hover:opacity-80"
+            >
+              <span className="font-item text-xl">{event.title}</span>
+              <span className="font-serif text-xl">{event.when}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    );
+  }
   const List = block.type;
   return (
     <List className={`mt-4 space-y-2 pl-5 text-[17px] leading-relaxed text-ink marker:text-ink ${List === "ol" ? "list-decimal" : "list-disc"}`}>
