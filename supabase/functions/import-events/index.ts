@@ -1,8 +1,10 @@
 // Imports big events from an external source. Called every night by the
-// `import-football` and `import-hockey` cron jobs, and by "Hent kampe nu" on /godaddy/events.
+// `import-football`, `import-hockey` and
+// `import-handball` cron jobs, and by "Hent kampe nu" on /godaddy/events.
 //
-// POST { source: "football" | "hockey" }
+// POST { source: "football" | "hockey" | "handball", dryRun?: true }
 //   → 200 { added, moved, skipped } | 4xx/5xx { error }
+// With dryRun nothing is saved: → 200 { candidates }, to check a source before using it.
 //
 // The outcome is also saved in `event_imports`, so admins can see that a
 // nightly run failed.
@@ -42,17 +44,24 @@ Deno.serve(async (req) => {
     const source = typeof body?.source === "string" ? body.source : "";
     if (!Object.hasOwn(SOURCES, source)) return json(400, { error: "Ukendt kilde" });
 
+    const context = { fetch, now: new Date(), secret: (name: string) => Deno.env.get(name) };
+
+    if (body.dryRun === true) {
+      try {
+        return json(200, { candidates: await SOURCES[source].fetch(context) });
+      } catch (err) {
+        console.error("import-events dry run failed:", err);
+        return json(502, { error: err instanceof SourceError ? err.message : "Kunne ikke hente kampene." });
+      }
+    }
+
     const report = async (fields: { added: number; moved: number; problem: string | null }) => {
       const { error } = await admin.from("event_imports").upsert({ source, ran_at: new Date().toISOString(), ...fields });
       if (error) console.error("Could not save import status:", error);
     };
 
     try {
-      const result = await syncEvents(admin, SOURCES[source], {
-        fetch,
-        now: new Date(),
-        secret: (name) => Deno.env.get(name),
-      });
+      const result = await syncEvents(admin, SOURCES[source], context);
       const problem = result.skipped.length ? `Vi kender ikke stadionets placering, så opret selv: ${result.skipped.join(", ")}` : null;
       await report({ added: result.added, moved: result.moved, problem });
       return json(200, result);

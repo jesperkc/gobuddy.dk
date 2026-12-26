@@ -103,6 +103,7 @@ const COMPETITIONS: Record<number, string> = {
 };
 const PAGE_SIZE = 100;
 const MAX_PAGES = 3;
+const MAX_PAGES_ANY_ORDER = 20;
 /**
  * This many Superliga matches at the same moment is a placeholder, not a schedule.
  * Not used for A-Ligaen: its rounds often really are played at the same time.
@@ -283,18 +284,40 @@ function highlightly<M extends { date: string }>(ctx: SourceContext, host: strin
   };
 
   // Newest first, so we can stop at the first page that reaches back to today
+  const page = async (filter: string, offset: number): Promise<M[]> => {
+    const { data } = await get<{ data?: M[] }>(`/matches?${filter}&limit=${PAGE_SIZE}&offset=${offset}`);
+    if (!Array.isArray(data)) throw new SourceError("Highlightly svarede med noget, vi ikke kan læse. Prøv igen senere.");
+    return data;
+  };
+
   const upcoming = async (filter: string): Promise<M[]> => {
     const matches: M[] = [];
-    for (let page = 0; page < MAX_PAGES; page++) {
-      const { data } = await get<{ data?: M[] }>(`/matches?${filter}&limit=${PAGE_SIZE}&offset=${page * PAGE_SIZE}`);
-      if (!Array.isArray(data)) throw new SourceError("Highlightly svarede med noget, vi ikke kan læse. Prøv igen senere.");
+    for (let i = 0; i < MAX_PAGES; i++) {
+      const data = await page(filter, i * PAGE_SIZE);
       matches.push(...data);
       if (data.length < PAGE_SIZE || data.some((m) => new Date(m.date) <= ctx.now)) break;
     }
     return matches.filter((m) => new Date(m.date) > ctx.now);
   };
 
-  return { get, upcoming };
+  /**
+   * Like upcoming, for an API whose order we haven't seen: stops early only on a
+   * page that runs newest to oldest, and otherwise reads them all.
+   */
+  const upcomingAnyOrder = async (filter: string): Promise<M[]> => {
+    const matches: M[] = [];
+    for (let i = 0; i < MAX_PAGES_ANY_ORDER; i++) {
+      const data = await page(filter, i * PAGE_SIZE);
+      matches.push(...data);
+      const newestFirst = data.every((m, n) => n === 0 || new Date(m.date) <= new Date(data[n - 1].date));
+      if (data.length < PAGE_SIZE || (newestFirst && data.some((m) => new Date(m.date) <= ctx.now))) {
+        return matches.filter((m) => new Date(m.date) > ctx.now);
+      }
+    }
+    throw new SourceError(`Highlightly har flere kampe i ${product}, end vi kan læse.`);
+  };
+
+  return { get, upcoming, upcomingAnyOrder };
 }
 
 async function fetchFootball(ctx: SourceContext): Promise<ImportCandidate[]> {
@@ -516,6 +539,239 @@ async function fetchHockey(ctx: SourceContext): Promise<ImportCandidate[]> {
 }
 
 // ---------------------------------------------------------------------------
+// Danish handball via Highlightly's Handball API (https://highlightly.net/handball-api/documentation/):
+// every match in Herreligaen and Kvindeligaen at the home team's hall, and every
+// match of the men's and the women's national team, also abroad. All tagged
+// "Håndboldkampe". Same HIGHLIGHTLY_KEY, with the Handball API plan added (free:
+// 100 requests a day, counted apart from the other sports).
+//
+// Written from the documentation, before we had seen the API's answers. So
+// leagues and clubs are found by name, not by id.
+
+const HANDBALL_SOURCE_ID = "highlightly-handball";
+const HANDBALL_INTEREST = "haandboldkampe";
+
+/** Handball team ids are stored this much higher, like the hockey ones. See HOCKEY_TEAM_ID_OFFSET. */
+export const HANDBALL_TEAM_ID_OFFSET = 2_000_000_000;
+
+type HandballGender = "men" | "women";
+
+interface HandballClub extends Club {
+  /** Matches the club's name at Highlightly, after `spelledPlain`. */
+  match: RegExp;
+}
+
+/** Lower case without accents, and æ ø å spelled out, so "Sønderjyske" and "SonderjyskE" are the same. */
+const spelledPlain = (name: string) => plain(name.toLowerCase().replace(/æ/g, "ae").replace(/ø/g, "o").replace(/å/g, "aa"));
+
+// Halls 2026-27, positions from OpenStreetMap. Sponsor names change, so a hall
+// may be called something else at its own door.
+const HALL_POSITIONS: Record<string, [number, number]> = {
+  "Gigantium": [57.01808, 9.96289],
+  "Jysk Arena": [56.18427, 9.57279],
+  "Fredericia Idrætscenter": [55.5772, 9.72865],
+  "Gudmehallerne": [55.1483, 10.71038],
+  "Sydbank Arena": [55.4642, 9.4766],
+  "Jyske Bank Mors Arena": [56.78239, 8.83936],
+  "Royal Stage": [55.92152, 12.29952],
+  "Blue Water Dokken": [55.48305, 8.43896],
+  "Fælledhallen": [56.0495, 9.96311],
+  "Kulturcenter Limfjord": [56.54541, 9.02708],
+  "Skjern Bank Arena": [55.95404, 8.5019],
+  "Skansen": [54.91124, 9.76977],
+  "Poul Christensen Arena": [55.44746, 11.80016],
+  "Gråkjær Arena": [56.37197, 8.62289],
+  "Nørresundby Idrætscenter": [57.0637, 9.9345],
+  "Ølstykkehallen": [55.78369, 12.14659],
+  "Forum Horsens": [55.87168, 9.85585],
+  "IBF Arena": [56.14473, 9.14487],
+  "Frederiksberghallerne": [55.67612, 12.49739],
+  "Spar Nord Arena": [54.77117, 11.87475],
+  "Odense Idrætshal": [55.39848, 10.34874],
+  "ROFI-Centret": [56.09722, 8.26503],
+  "Arena Aabenraa": [55.03884, 9.41047],
+  "Viborg Stadionhal": [56.45667, 9.40221],
+};
+
+const hall = (name: keyof typeof HALL_POSITIONS, place: string): Venue => {
+  const [latitude, longitude] = HALL_POSITIONS[name];
+  return { name, place, latitude, longitude };
+};
+
+// The top leagues 2026-27. A newly promoted club is missing, and its home matches
+// are reported to the admins until it is added.
+const HANDBALL_CLUBS: Record<HandballGender, HandballClub[]> = {
+  men: [
+    { match: /aalborg/, name: "Aalborg Håndbold", color: null, stadium: hall("Gigantium", "Aalborg") },
+    { match: /bjerringbro/, name: "Bjerringbro-Silkeborg", color: null, stadium: hall("Jysk Arena", "Silkeborg") },
+    { match: /fredericia/, name: "Fredericia HK", color: null, stadium: hall("Fredericia Idrætscenter", "Fredericia") },
+    { match: /\bgog\b/, name: "GOG", color: null, stadium: hall("Gudmehallerne", "Gudme") },
+    { match: /kolding/, name: "KIF Kolding", color: null, stadium: hall("Sydbank Arena", "Kolding") },
+    { match: /mors/, name: "Mors-Thy Håndbold", color: null, stadium: hall("Jyske Bank Mors Arena", "Nykøbing Mors") },
+    { match: /nordsjaelland/, name: "Nordsjælland Håndbold", color: null, stadium: hall("Royal Stage", "Hillerød") },
+    { match: /ribe/, name: "Ribe-Esbjerg HH", color: null, stadium: hall("Blue Water Dokken", "Esbjerg") },
+    { match: /skanderborg|aarhus/, name: "Skanderborg AGF", color: null, stadium: hall("Fælledhallen", "Skanderborg") },
+    { match: /skive/, name: "Skive fH", color: null, stadium: hall("Kulturcenter Limfjord", "Skive") },
+    { match: /skjern/, name: "Skjern Håndbold", color: null, stadium: hall("Skjern Bank Arena", "Skjern") },
+    { match: /sonderjyske/, name: "Sønderjyske", color: null, stadium: hall("Skansen", "Sønderborg") },
+    { match: /ringsted/, name: "TMS Ringsted", color: null, stadium: hall("Poul Christensen Arena", "Ringsted") },
+    { match: /holstebro|tth/, name: "TTH Holstebro", color: null, stadium: hall("Gråkjær Arena", "Holstebro") },
+  ],
+  women: [
+    { match: /aalborg/, name: "EH Aalborg", color: null, stadium: hall("Nørresundby Idrætscenter", "Nørresundby") },
+    { match: /\bhoj\b/, name: "HØJ Elite", color: null, stadium: hall("Ølstykkehallen", "Ølstykke") },
+    { match: /horsens/, name: "HH Elite", color: null, stadium: hall("Forum Horsens", "Horsens") },
+    { match: /ikast/, name: "Ikast Håndbold", color: null, stadium: hall("IBF Arena", "Ikast") },
+    { match: /kobenhavn|copenhagen/, name: "København Håndbold", color: null, stadium: hall("Frederiksberghallerne", "Frederiksberg") },
+    { match: /nordvest/, name: "Nordvestjysk Elite", color: null, stadium: hall("Gråkjær Arena", "Holstebro") },
+    { match: /nykobing/, name: "Nykøbing Falster Håndboldklub", color: null, stadium: hall("Spar Nord Arena", "Nykøbing Falster") },
+    { match: /odense/, name: "Odense Håndbold", color: null, stadium: hall("Odense Idrætshal", "Odense") },
+    { match: /ringkobing/, name: "Ringkøbing Håndbold", color: null, stadium: hall("ROFI-Centret", "Ringkøbing") },
+    { match: /silkeborg|voel/, name: "Silkeborg-Voel KFUM", color: null, stadium: hall("Jysk Arena", "Silkeborg") },
+    { match: /skanderborg/, name: "Skanderborg Håndbold", color: null, stadium: hall("Fælledhallen", "Skanderborg") },
+    { match: /sonderjyske/, name: "SønderjyskE", color: null, stadium: hall("Arena Aabenraa", "Aabenraa") },
+    { match: /esbjerg/, name: "Team Esbjerg", color: null, stadium: hall("Blue Water Dokken", "Esbjerg") },
+    { match: /viborg/, name: "Viborg HK", color: null, stadium: hall("Viborg Stadionhal", "Viborg") },
+  ],
+};
+
+interface HandballLeague {
+  id: number;
+  name: string;
+}
+
+/** The two top leagues. Their names change with the sponsor ("Bambuni Herreligaen"). */
+const HANDBALL_LEAGUES: { gender: HandballGender; competition: string; match: RegExp }[] = [
+  { gender: "men", competition: "Herreligaen", match: /herre.*liga/i },
+  { gender: "women", competition: "Kvindeligaen", match: /(kvinde|dame|women).*liga|liga.*women/i },
+];
+
+/** Youth teams ("Denmark U19") are left out. */
+const HANDBALL_NATIONAL_NAMES = ["Denmark", "Denmark W", "Denmark Women"];
+
+/** Tournaments, by the league name. Friendlies and cups between nations don't match. */
+const HANDBALL_FINALS = /world|europ|olympic|championship/i;
+const HANDBALL_QUALIFIER = /qualif/i;
+
+/** Where a tournament is played, by kind and year. Missing: "Udlandet". */
+const HANDBALL_HOSTS: Record<HandballGender, Record<number, string>> = {
+  // World Championships 2027
+  men: { 2027: "DE" },
+  women: { 2027: "HU" },
+};
+
+const isWomens = (m: Match) =>
+  [m.homeTeam.name, m.awayTeam.name].some((n) => withoutWomenMark(n) !== n) || /women|kvinde/i.test(m.league.name);
+
+/** "VM i håndbold", "EM i håndbold for kvinder". The ending tells the app it's the women's team. */
+export function handballCompetition(leagueName: string, women: boolean): string {
+  const qualifier = HANDBALL_QUALIFIER.test(leagueName);
+  let name = leagueName.replace(/\s+(W|Women)$/i, "");
+  if (/world.*champ/i.test(leagueName)) name = qualifier ? "VM-kvalifikation i håndbold" : "VM i håndbold";
+  else if (/euro.*champ|ehf euro(?!.*cup)/i.test(leagueName)) name = qualifier ? "EM-kvalifikation i håndbold" : "EM i håndbold";
+  else if (/olympic/i.test(leagueName)) name = "OL i håndbold";
+  else if (/friendl/i.test(leagueName)) name = "Venskabskamp i håndbold";
+  return women ? `${name} for kvinder` : name;
+}
+
+export function handballTeamId(id: number): number {
+  const stored = id + HANDBALL_TEAM_ID_OFFSET;
+  if (stored > MAX_TEAM_ID) throw new SourceError(`Highlightly har et håndboldhold med et id, vi ikke kan gemme (${id}).`);
+  return stored;
+}
+
+const handballClub = (gender: HandballGender, name: string) =>
+  HANDBALL_CLUBS[gender].find((c) => c.match.test(spelledPlain(name)));
+
+function importHandballTeam(t: Team, kind: ImportTeam["kind"], gender: HandballGender): ImportTeam {
+  const team = importTeam(t, kind);
+  const club = kind === "club" ? handballClub(gender, t.name) : undefined;
+  // importTeam looks the name and colour up among the football clubs, by id
+  const name = kind === "club" ? (club?.name ?? withoutWomenMark(t.name)) : team.name;
+  return { ...team, id: handballTeamId(t.id), name, color: club?.color ?? null };
+}
+
+/** A national team match Highlightly names no hall for: only the country, as far as we know it. */
+function handballNationalCountry(m: Match, gender: HandballGender): string {
+  if (HANDBALL_FINALS.test(m.league.name) && !HANDBALL_QUALIFIER.test(m.league.name)) {
+    const host = HANDBALL_HOSTS[gender][new Date(m.date).getUTCFullYear()];
+    return (host && new Intl.DisplayNames("da", { type: "region" }).of(host)) || "Udlandet";
+  }
+  return country(withoutWomenMark(m.homeTeam.name)).name;
+}
+
+async function fetchHandball(ctx: SourceContext): Promise<ImportCandidate[]> {
+  const { get, upcomingAnyOrder } = highlightly<Match>(ctx, "handball.highlightly.net", "håndbold");
+
+  const teams = (m: Match, kind: ImportTeam["kind"], gender: HandballGender) => ({
+    home: importHandballTeam(m.homeTeam, kind, gender),
+    away: importHandballTeam(m.awayTeam, kind, gender),
+  });
+  const candidate = (
+    m: Match,
+    sides: { home: ImportTeam; away: ImportTeam },
+    rest: Pick<ImportCandidate, "venue" | "nationwide" | "competition">,
+  ): ImportCandidate => {
+    const state = m.state.description;
+    return {
+      external_id: String(m.id),
+      title: `${sides.home.name} – ${sides.away.name}`,
+      starts_at: new Date(m.date).toISOString(),
+      schedule:
+        state === "Postponed" ? "postponed"
+        : state === "Cancelled" || state === "Abandoned" ? "cancelled"
+        : state === "To be announced" ? "tbd"
+        : "fixed",
+      interest_slug: HANDBALL_INTEREST,
+      teams: sides,
+      ...rest,
+    };
+  };
+
+  const candidates: ImportCandidate[] = [];
+
+  const { data: leagues } = await get<{ data?: HandballLeague[] }>("/leagues?countryCode=DK&limit=100");
+  if (!Array.isArray(leagues)) throw new SourceError("Highlightly svarede med noget, vi ikke kan læse. Prøv igen senere.");
+  for (const { gender, competition, match } of HANDBALL_LEAGUES) {
+    const found = leagues.filter((l) => match.test(l.name));
+    if (found.length === 0) {
+      throw new SourceError(`Vi kan ikke finde ${competition} hos Highlightly. Danske ligaer dér: ${leagues.map((l) => l.name).join(", ") || "ingen"}.`);
+    }
+    for (const league of found) {
+      for (const m of await upcomingAnyOrder(`leagueId=${league.id}`)) {
+        candidates.push(candidate(m, teams(m, "club", gender), {
+          venue: handballClub(gender, m.homeTeam.name)?.stadium ?? null,
+          nationwide: false,
+          competition,
+        }));
+      }
+    }
+  }
+
+  const national = new Map<number, Match>();
+  for (const name of HANDBALL_NATIONAL_NAMES) {
+    for (const side of ["homeTeamName", "awayTeamName"]) {
+      for (const m of await upcomingAnyOrder(`${side}=${encodeURIComponent(name)}`)) {
+        if ([m.homeTeam.name, m.awayTeam.name].some((n) => HANDBALL_NATIONAL_NAMES.includes(n))) national.set(m.id, m);
+      }
+    }
+  }
+  for (const m of national.values()) {
+    const gender: HandballGender = isWomens(m) ? "women" : "men";
+    const hall = (await get<MatchDetail[]>(`/matches/${m.id}`))[0]?.venue;
+    const place = hall?.country ? country(hall.country).name : handballNationalCountry(m, gender);
+    candidates.push(candidate(m, teams(m, "national", gender), {
+      venue: hall?.name
+        ? { name: hall.name, place: [hall.city, place].filter(Boolean).join(", "), ...NO_POSITION }
+        : { name: VENUE_TBD, place, ...NO_POSITION },
+      nationwide: true,
+      competition: handballCompetition(m.league.name, gender === "women"),
+    }));
+  }
+  return candidates;
+}
+
+// ---------------------------------------------------------------------------
 
 export const SOURCES: Record<string, EventSource> = {
   football: {
@@ -527,5 +783,10 @@ export const SOURCES: Record<string, EventSource> = {
     id: HOCKEY_SOURCE_ID,
     interests: [HOCKEY_INTEREST],
     fetch: fetchHockey,
+  },
+  handball: {
+    id: HANDBALL_SOURCE_ID,
+    interests: [HANDBALL_INTEREST],
+    fetch: fetchHandball,
   },
 };
