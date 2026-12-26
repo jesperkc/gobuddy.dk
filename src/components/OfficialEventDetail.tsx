@@ -1,3 +1,4 @@
+import L from "leaflet";
 import { Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { Calendar, Check, ExternalLink, MapPin, MessageCircle, Plus, Trophy, Users } from "lucide-react";
@@ -15,6 +16,11 @@ import { type EventWithDetails, formatEventDate, hasPosition, isHidden, useEvent
 import { useChatPopupStore } from "@/store/chatPopup";
 import { requireVerifiedEmail, useEmailVerificationStore } from "@/store/emailVerification";
 import type { UserProfile } from "@/store/userProfile";
+
+/** Official events are national, so the map shows the whole country with the event marked in it. */
+const DENMARK = { center: { lat: 56.1, lng: 11.3 }, zoom: 5 };
+// Smaller than the default marker, which would cover much of the country at this zoom.
+const PIN = L.icon({ iconUrl: "/location-icon.svg", iconSize: [48, 48], iconAnchor: [24, 24] });
 
 interface OfficialEventDetailProps {
   event: EventWithDetails;
@@ -266,7 +272,7 @@ export function OfficialEventDetail({ event, profile, isOpen, busy, hideJoin = f
 
           {hasPosition(event) && (
             <div className="isolate mt-5 h-52 overflow-hidden">
-              <Map coords={{ lat: event.latitude, lng: event.longitude }} />
+              <Map coords={{ lat: event.latitude, lng: event.longitude }} view={DENMARK} icon={PIN} />
             </div>
           )}
 
