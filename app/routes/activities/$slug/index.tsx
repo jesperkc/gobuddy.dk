@@ -4,7 +4,7 @@ import { ArrowLeft, Calendar, Check, MapPin, Users, AlertTriangle, Pencil, Ticke
 import { toast } from "sonner";
 import { DefaultLayout } from "../../../../src/components/AppShell";
 import { ProtectedRoute, type AuthedProps } from "../../../../src/components/ProtectedRoute";
-import { useEventsStore, formatEventDate, isOfficial, matchArtTeams, type EventWithDetails } from "../../../../src/store/events";
+import { useEventsStore, formatEventDate, isOfficial, matchArtTeams, type EventWithDetails, isEventExpired } from "../../../../src/store/events";
 import { Button } from "../../../../src/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "../../../../src/components/ui/avatar";
 import { Map } from "../../../../src/components/Map";
@@ -65,7 +65,7 @@ function EventDetailPage({ user, profile }: AuthedProps) {
   const isCreator = user?.id === event.creator_id;
   const isParticipant = event.event_participants.some((p) => p.profile_id === user?.id);
   const isCancelled = !!event.cancelled_at;
-  const isPast = event.date_type === "specific" && event.event_date && event.event_date < new Date().toISOString().split("T")[0];
+  const isPast = isEventExpired(event, new Date().toISOString().split("T")[0]);
   const isFull = event.max_participants != null && event.event_participants.length >= event.max_participants;
   // A two-person event with one seat left is a personal invitation (see sendProposal).
   const isInvitation = event.max_participants === 2 && !isCreator && !isParticipant && !isFull && event.date_type === "specific";
