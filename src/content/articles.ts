@@ -29,41 +29,6 @@ const gobuddy: Inline = { text: "GoBuddy", to: "signup" };
 /** Newest first. Add new slugs to public/sitemap.xml too. */
 const ALL_ARTICLES: Article[] = [
   {
-    slug: "ingen-at-tage-paa-festival-med",
-    title: "Ingen at tage på festival med?",
-    summary: "Smukfest er i gang. Sådan finder du en at følges med til festival og koncert.",
-    published: "2027-08-01",
-    image: { src: festivalImg, alt: "Publikum med armene i vejret foran en oplyst scene" },
-    body: [
-      p(
-        "Du kender navnene på plakaten og har lyst til at tage afsted. Men vennerne skal noget andet, eller de synes, de er blevet for gamle til at stå på en mark. Så ender det med, at du bliver hjemme.",
-      ),
-      p(
-        "I år løber Smukfest i Skanderborg fra den 1. til den 8. august. Vil du gerne en tur i bøgeskoven og mangler nogen at følges med, så er det nu, du skal finde dem.",
-      ),
-      p(
-        "Det behøver du ikke. En festival eller en koncert er et godt sted at møde nogen. I er der af samme grund, og musikken giver jer noget at tale om før, under og efter.",
-      ),
-      h2("Start med én dag"),
-      p(
-        "En hel uge i telt med en, du ikke kender, er en stor mundfuld. Aftal i stedet en enkelt dag eller en enkelt koncert. Går det godt, kan I altid tage mere med næste gang.",
-      ),
-      h2("Sådan gør du"),
-      {
-        type: "ol",
-        items: [
-          { text: ["Vælg festivalen eller koncerten, og køb kun din egen billet."] },
-          { text: ["Find en, der også skal derhen eller gerne vil. På ", gobuddy, " kan du se, hvem i nærheden der går op i det samme som dig."] },
-          { text: ["Mød hinanden inden, for eksempel til en kop kaffe eller en øl."] },
-          { text: ["Aftal et fast mødested på pladsen. Telefonen svigter tit, når mange er samlet."] },
-          { text: ["Gå hver til sit, når I har lyst. I behøver ikke se alt sammen."] },
-        ],
-      },
-      h2("Efter festivalen"),
-      p("Skriv et par dage efter, mens I stadig husker det. Foreslå en koncert til efteråret. Så bliver en god dag til starten på noget fast."),
-    ],
-  },
-  {
     slug: "nytaarsforsaet-faa-en-ny-ven",
     title: "Nytårsforsæt 2027: Få en ny ven",
     summary: "Venskaber kræver anledninger. Her er tre ting, du kan gøre i januar.",
@@ -155,6 +120,48 @@ const ALL_ARTICLES: Article[] = [
       ),
       h2("Er det ikke lidt akavet?"),
       p("De første fem minutter måske. Men den anden har meldt sig af samme grund som dig: Han vil gerne afsted og have nogen at dele det med."),
+    ],
+  },
+  {
+    slug: "ingen-at-tage-paa-festival-med",
+    title: "Ingen at tage på festival med?",
+    summary: "Roskilde, Heartland eller Smukfest? Sådan finder du en at følges med.",
+    published: "2026-10-01",
+    image: { src: festivalImg, alt: "Publikum med armene i vejret foran en oplyst scene" },
+    body: [
+      p(
+        "Du kender navnene på plakaten og har lyst til at tage afsted. Men vennerne skal noget andet, eller de synes, de er blevet for gamle til at stå på en mark. Så ender det med, at du bliver hjemme.",
+      ),
+      p(
+        "Det behøver du ikke. En festival eller en koncert er et godt sted at møde nogen. I er der af samme grund, og musikken giver jer noget at tale om før, under og efter.",
+      ),
+      h2("Tre festivaler i 2027"),
+      {
+        type: "ul",
+        items: [
+          { lead: "Heartland", text: ["på Egeskov Slot på Fyn, 10.–12. juni."] },
+          { lead: "Roskilde Festival", text: ["26. juni til 3. juli."] },
+          { lead: "Smukfest", text: ["i Skanderborg, 1.–8. august."] },
+        ],
+      },
+      p("Billetsalget starter længe før sommeren, og nogle billetter bliver hurtigt revet væk. Så find gerne en at følges med i god tid."),
+      h2("Start med én dag"),
+      p(
+        "En hel uge i telt med en, du ikke kender, er en stor mundfuld. Aftal i stedet en enkelt dag eller en enkelt koncert. Går det godt, kan I altid tage mere med næste gang.",
+      ),
+      h2("Sådan gør du"),
+      {
+        type: "ol",
+        items: [
+          { text: ["Vælg festivalen eller koncerten, og køb kun din egen billet."] },
+          { text: ["Find en, der også skal derhen eller gerne vil. På ", gobuddy, " kan du se, hvem i nærheden der går op i det samme som dig."] },
+          { text: ["Mød hinanden inden, for eksempel til en kop kaffe eller en øl."] },
+          { text: ["Aftal et fast mødested på pladsen. Telefonen svigter tit, når mange er samlet."] },
+          { text: ["Gå hver til sit, når I har lyst. I behøver ikke se alt sammen."] },
+        ],
+      },
+      h2("Efter festivalen"),
+      p("Skriv et par dage efter, mens I stadig husker det. Foreslå en koncert til efteråret. Så bliver en god dag til starten på noget fast."),
     ],
   },
 ];
