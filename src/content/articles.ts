@@ -28,7 +28,7 @@ const p = (...text: Inline[]): Block => ({ type: "p", text });
 const h2 = (text: string): Block => ({ type: "h2", text });
 const gobuddy: Inline = { text: "GoBuddy", to: "signup" };
 
-/** Newest first. Add new slugs to public/sitemap.xml too. */
+/** Newest first. The sitemap picks them up at build. */
 const ALL_ARTICLES: Article[] = [
   {
     slug: "nytaarsforsaet-faa-en-ny-ven",
