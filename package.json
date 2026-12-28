@@ -6,13 +6,12 @@
   "scripts": {
     "dev": "vite dev --host=gobuddy.localhost --port=3002",
     "dev:host": "vite dev --host --port=3002",
-    "build": "vite build",
+    "build": "vite build && node scripts/generate-sitemap.mjs",
     "lint": "eslint .",
     "preview": "vite preview",
     "test": "playwright test",
     "test:ui": "playwright test --ui",
     "types": "npx supabase gen types typescript --project-id \"jmgdejprbfotrdtxymgz\" --schema public > database.types.ts",
-    "sitemap": "npx tsx scripts/generate-sitemap.ts",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build"
   },
