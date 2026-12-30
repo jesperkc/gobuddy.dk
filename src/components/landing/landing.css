@@ -112,6 +112,9 @@
   background: #fff;
   color: #111313 !important;
 }
+.lp-btn-light:focus-visible {
+  outline-color: #fff;
+}
 .lp-btn-outline {
   border-color: rgba(255, 255, 255, 0.7);
 }

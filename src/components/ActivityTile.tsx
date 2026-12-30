@@ -19,7 +19,7 @@ const ACTIVITY_COLOURS: Record<string, string> = {
 };
 
 /** Activities without a colour of their own share the dark green. */
-const activityColour = (icon?: string | null) => ACTIVITY_COLOURS[icon ?? ""] ?? "bg-jungle text-heath";
+export const activityColour = (icon?: string | null) => ACTIVITY_COLOURS[icon ?? ""] ?? "bg-jungle text-heath";
 
 /** Small tile with the icon running off the right edge. */
 export function ActivityTile({ icon, className }: { icon?: string | null; className?: string }) {
@@ -41,7 +41,7 @@ interface ActivityBlockProps {
 /** A large field in the activity's colour, with the icon running off the edge behind the content. */
 export function ActivityBlock({ icon, className, iconClassName, children }: ActivityBlockProps) {
   return (
-    <div className={cn("relative isolate overflow-hidden", activityColour(icon), className)}>
+    <div className={cn("on-dark relative isolate overflow-hidden", activityColour(icon), className)}>
       <InterestIcon icon={icon} className={cn("absolute -right-8 -top-3 -z-10 size-44", iconClassName)} />
       {children}
     </div>

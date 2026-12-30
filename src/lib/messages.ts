@@ -1,7 +1,7 @@
 import { supabase } from "./supabase";
 import { track } from "./track";
 import { notifyHi5Unsent } from "./hi5";
-import { parseProposal } from "./proposals";
+import { parseAnswer, parseProposal } from "./proposals";
 import type { Message } from "./chat-types";
 
 export type UnsendKind = "highfive" | "message";
@@ -28,13 +28,14 @@ export function emojiOnlyCount(content: string): number {
 
 /**
  * Like "Unsend" in Messenger: your own highfives can always be unsent, text
- * messages only while unread. Proposals can't (they belong to an activity).
+ * messages only while unread. Proposals can't (they belong to an activity), and
+ * neither can a yes to one (the sign-up would stay).
  * The database (unsend_message) enforces the same rule.
  */
 export function canUnsend(msg: Message, myId: string | undefined): boolean {
   if (!myId || msg.sender_id !== myId || msg.unsent_at) return false;
   if (isHighfiveContent(msg.content)) return true;
-  return !msg.read_at && !parseProposal(msg.content);
+  return !msg.read_at && !parseProposal(msg.content) && parseAnswer(msg.content)?.answer !== "ja";
 }
 
 /** Unsend a message for both people. Returns the updated (placeholder) message. */

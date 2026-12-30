@@ -176,7 +176,7 @@ export function OfficialEventDetail({ event, profile, isOpen, busy, hideJoin = f
             </h2>
             <p className="text-sm text-ink-muted mb-4">Fx en øl inden, fælles transport eller mad bagefter.</p>
             {meetups.length > 0 && (
-              <div className="grid gap-4 sm:grid-cols-2 mb-4">
+              <div className="mb-6">
                 {meetups.map((m, i) => (
                   <EventCard key={m.event_id} event={m} distanceKm={null} index={i} />
                 ))}

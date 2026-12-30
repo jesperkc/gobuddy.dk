@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef, useCallback } from "react";
+import { useEffect, useMemo, useState, useRef, useCallback } from "react";
 import { X, Send, Minimize2, Maximize2, CalendarPlus } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { useAuth } from "../contexts/AuthContext";
@@ -10,7 +10,7 @@ import { Input } from "./ui/input";
 import type { Message } from "../lib/chat-types";
 import { toast } from "sonner";
 import { requireVerifiedEmail } from "../store/emailVerification";
-import { parseProposal } from "../lib/proposals";
+import { messageText, parseProposal, proposalAnswers } from "../lib/proposals";
 import { ProposalMessage } from "./ProposalMessage";
 import { ProposalDialog } from "./ProposalDialog";
 import { canUnsend, emojiOnlyCount, isHighfiveContent, markChatRead, unsendMessage } from "../lib/messages";
@@ -51,6 +51,7 @@ export function ChatPopup() {
   const [proposalOpen, setProposalOpen] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const answers = useMemo(() => proposalAnswers(messages), [messages]);
   const prevBuddyIdRef = useRef<string | null>(null);
 
   const scrollToBottom = useCallback(() => {
@@ -74,11 +75,11 @@ export function ChatPopup() {
     if (buddyId && draft) setNewMessage(draft);
   }, [buddyId, draft]);
 
-  // Escape key closes chat (the proposal dialog handles its own Escape)
+  // Escape key closes chat (an open dialog handles its own Escape)
   useEffect(() => {
     if (!isOpen || proposalOpen) return;
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") closeChat();
+      if (e.key === "Escape" && !e.defaultPrevented) closeChat();
     };
     document.addEventListener("keydown", handleKeyDown);
     return () => document.removeEventListener("keydown", handleKeyDown);
@@ -247,7 +248,7 @@ export function ChatPopup() {
   return (
     <div className="fixed bottom-0 right-4 z-50 w-80 sm:w-96 flex flex-col bg-white rounded-t-none shadow-2xl border border-rule animate-in slide-in-from-bottom-4 duration-300">
       {/* Header */}
-      <div className="flex items-center gap-2 px-4 py-3 bg-ink rounded-t-none shrink-0">
+      <div className="flex items-center on-dark gap-2 px-4 py-3 bg-ink rounded-t-none shrink-0">
         {buddySlug ? (
           <Link
             to="/buddy/$slug"
@@ -328,7 +329,15 @@ export function ChatPopup() {
           const bubble = msg.unsent_at ? (
             <UnsentMessage kind={isHighfive ? "highfive" : "message"} isMe={isMe} buddyName={buddyName} />
           ) : proposal ? (
-            <ProposalMessage text={proposal.text} slug={proposal.slug} isMe={isMe} time={time} onNavigate={closeChat} />
+            <ProposalMessage
+              {...proposal}
+              isMe={isMe}
+              time={time}
+              buddy={{ id: buddyId, name: buddyName }}
+              answer={answers[proposal.slug]}
+              onLoaded={scrollToBottom}
+              onNavigate={closeChat}
+            />
           ) : emojiCount > 0 ? (
             <EmojiMessage content={msg.content} count={emojiCount} isMe={isMe} time={time} />
           ) : (
@@ -337,7 +346,7 @@ export function ChatPopup() {
                 isMe ? "bg-ink text-white" : "border border-[#B9BBB9] text-ink"
               }`}
             >
-              <p className="whitespace-pre-wrap break-words text-base">{msg.content}</p>
+              <p className="whitespace-pre-wrap break-words text-base">{messageText(msg.content)}</p>
               <p className={`text-[10px] mt-0.5 ${isMe ? "text-white/80" : "text-ink-muted"}`}>{time}</p>
             </div>
           );

@@ -4,6 +4,7 @@ import { haversineDistance, isWithinReach } from "@/lib/geo";
 import { useEventInterests } from "@/lib/useEventInterests";
 import { isFavouriteMatch, useMyFavourites } from "@/lib/favouriteTeams";
 import { type EventWithDetails, isOfficial, useEventsStore } from "@/store/events";
+import { useMyProposals } from "@/store/proposals";
 
 /** Meetups arranged around one official event (issue 33). */
 export interface MeetupGroup {
@@ -28,6 +29,7 @@ export function useActivities({ user, profile }: AuthedProps) {
   const { events, loading, error, fetchEvents } = useEventsStore();
   const { ready, matchesMyInterests } = useEventInterests(profile?.user_interests);
   const myFavourites = useMyFavourites();
+  const { isWaiting, isTurnedDown } = useMyProposals(user?.id);
 
   useEffect(() => {
     fetchEvents();
@@ -41,9 +43,9 @@ export function useActivities({ user, profile }: AuthedProps) {
     return haversineDistance(myLat, myLng, event.latitude, event.longitude);
   };
 
-  /** Created or joined by me. */
+  /** Created or joined by me, or waiting for my answer. */
   const isMine = (e: EventWithDetails) =>
-    e.creator_id === user?.id || e.event_participants.some((p) => p.profile_id === user?.id);
+    isWaiting(e) || e.creator_id === user?.id || e.event_participants.some((p) => p.profile_id === user?.id);
 
   // Soonest first. Without a position we can't tell what is near, so show everything.
   const official = useMemo(
@@ -60,10 +62,11 @@ export function useActivities({ user, profile }: AuthedProps) {
   const myOfficial = official.filter(isOfficialForMe).sort((a, b) => Number(isMyTeam(b)) - Number(isMyTeam(a)));
   const joinedOfficial = official.filter(hasJoined);
 
-  // Soonest first, then the standing invitations, nearest first (issue 33).
+  // The ones waiting for my answer, then soonest first, then the standing invitations, nearest first (issue 33).
   const meetups = events
-    .filter((e) => !isOfficial(e))
+    .filter((e) => !isOfficial(e) && !isTurnedDown(e))
     .sort((a, b) => {
+      if (isWaiting(a) !== isWaiting(b)) return isWaiting(a) ? -1 : 1;
       const ka = whenKey(a);
       const kb = whenKey(b);
       if (ka && kb) return ka.localeCompare(kb);

@@ -9,7 +9,7 @@ import { dateLocal } from "@/lib/localDate";
 
 /**
  * UI for suggesting another time on an event and answering the suggestion.
- * Presentational only: no data access yet, so the flow can be judged in Storybook first.
+ * Presentational only. The dialog is used in the chat (ProposalMessage); the card is only in Storybook.
  */
 
 export interface TimeSuggestion {
@@ -31,10 +31,12 @@ interface SuggestTimeDialogProps {
   onOpenChange: (open: boolean) => void;
   creatorName: string;
   onSubmit: (input: { date: string; time: string | null; note: string }) => void;
+  /** In the chat the note is just the next message, so it is left out there. */
+  withNote?: boolean;
 }
 
 /** Invitee picks a date, optional time and an optional note to the creator. */
-export function SuggestTimeDialog({ open, onOpenChange, creatorName, onSubmit }: SuggestTimeDialogProps) {
+export function SuggestTimeDialog({ open, onOpenChange, creatorName, onSubmit, withNote = true }: SuggestTimeDialogProps) {
   const [date, setDate] = useState("");
   const [time, setTime] = useState("");
   const [note, setNote] = useState("");
@@ -67,10 +69,10 @@ export function SuggestTimeDialog({ open, onOpenChange, creatorName, onSubmit }:
               <Input id="suggest-time" type="time" value={time} onChange={(e) => setTime(e.target.value)} className="mt-1" />
             </div>
           </div>
-          <div>
+          {withNote && <div>
             <Label htmlFor="suggest-note">Besked (valgfri)</Label>
             <Textarea id="suggest-note" value={note} onChange={(e) => setNote(e.target.value)} placeholder="Fx: Jeg skal arbejde lørdag" maxLength={200} className="mt-1" />
-          </div>
+          </div>}
           <Button type="submit" disabled={!date} className="w-full" size="lg">
             Send forslag
           </Button>

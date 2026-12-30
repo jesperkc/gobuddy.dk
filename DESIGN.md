@@ -166,6 +166,10 @@ Use the shared ones in `src/components/`.
 - **Button** (`ui/button.tsx`): ink pill by default, `action` (vermilion) for the one main action, e.g. "Jeg skal med" or "Gem ændringer", `outline` as the quiet partner, `link` for lists.
 - **Toggle** `variant="ink"` for filters: outlined pill, filled when active.
 - **Input** and **Textarea**: square, ink border, white.
+- **Keyboard mark**: a 3px ink ring with a 3px gap on everything that can be focused (`:focus-visible` in `src/index.css`). Put `on-dark` on ink and colour fields to make it off-white. Don't remove the outline in components.
+- **MeetupRow**: an activity made by a buddy. Large serif date, activity tile, title, faces (`Faces`) and the answer in the row. Rows that wait for the viewer's answer come first. It follows its own width, so use it in narrow columns too.
+- **ProposalMessage**: a suggested trip in the chat. Yes, no or another time right in the card, which then shows what was agreed.
+- **BuddyCard**: what you share as icons in the activity colours, one line in the person's own words, other interests as plain text, and "Foreslå en tur".
 - **InterestBadge**: no fill. `shared` is bold with an ink outline, `related` has a thin grey outline, `other` has none.
 - **ActivityTile** is the small tile for lists. **ActivityBlock** is the large field with the icon running off the edge, for profiles, posts without a photo, interest pages and proposals.
 - **BuddyPhoto**: a person's picture, large and square-cornered, or big initials on a palette colour. Small avatars stay round.

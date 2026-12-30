@@ -28,6 +28,7 @@ import { ProposalDialog } from "@/components/ProposalDialog";
 import { NoNearbyBuddies } from "@/components/NoNearbyBuddies";
 import { useChatPopupStore } from "../../src/store/chatPopup";
 import { onHi5Unsent, sendHi5 } from "@/lib/hi5";
+import { useMyProposals } from "@/store/proposals";
 import { trackOnce } from "@/lib/track";
 import { toast } from "sonner";
 
@@ -94,6 +95,7 @@ function HomePage({ user, profile }: AuthedProps) {
 
   const { myInterestIds, sharedInterestIds, matchesMyInterests } = useEventInterests(profile?.user_interests);
   const myFavourites = useMyFavourites();
+  const { isWaiting, isTurnedDown } = useMyProposals(user?.id);
 
   const myLat = profile?.latitude;
   const myLng = profile?.longitude;
@@ -107,9 +109,9 @@ function HomePage({ user, profile }: AuthedProps) {
         .from("profiles")
         .select(
           `
-          profile_id, slug, first_name, age, city, latitude:approx_latitude, longitude:approx_longitude, avatar_url,
+          profile_id, slug, first_name, age, city, latitude:approx_latitude, longitude:approx_longitude, avatar_url, bio,
           user_interests (
-            interest_id, is_non_interest,
+            interest_id, is_non_interest, description,
             interests (interest_da, interest_en, icon, category)
           )
         `,
@@ -181,13 +183,16 @@ function HomePage({ user, profile }: AuthedProps) {
   // Sort events by distance, take 4 nearest. Official events only count when they are
   // nearby and match (or are close to) one of my interests, and take at most MAX_OFFICIAL_EVENTS of the spots.
   const nearestEvents = useMemo(() => {
-    const withDistance = events.map((event) => ({
+    const withDistance = events.filter((e) => !isTurnedDown(e)).map((event) => ({
       event,
       distance: myLat == null || myLng == null ? null : haversineDistance(myLat, myLng, event.latitude, event.longitude),
     }));
     if (myLat != null && myLng != null) withDistance.sort((a, b) => a.distance! - b.distance!);
     // My team's matches first, wherever they play (issue 23)
     withDistance.sort((a, b) => Number(isFavouriteMatch(b.event, myFavourites)) - Number(isFavouriteMatch(a.event, myFavourites)));
+
+    // Someone waiting for my answer comes before everything else
+    withDistance.sort((a, b) => Number(isWaiting(b.event)) - Number(isWaiting(a.event)));
 
     let officialCount = 0;
     return withDistance
@@ -199,7 +204,7 @@ function HomePage({ user, profile }: AuthedProps) {
       })
       .slice(0, 4)
       .map(({ event }) => event);
-  }, [events, myLat, myLng, matchesMyInterests, myFavourites]);
+  }, [events, myLat, myLng, matchesMyInterests, myFavourites, isWaiting, isTurnedDown]);
 
   function getBuddyDistance(buddy: BuddyProfile): number | null {
     if (myLat == null || myLng == null || buddy.latitude == null || buddy.longitude == null) return null;
