@@ -39,7 +39,7 @@ export const AcceptInvitation: Story = {
   },
 };
 
-/** The whole path: Jesper gets Mette's message in the chat, opens the proposal from it, and accepts. */
+/** The whole path: Jesper gets Mette's message in the chat and says yes right there. */
 export const ReceiveInChatAndAccept: Story = {
   render: () => <App path="/chat/profile-mette" />,
   beforeEach: () => {
@@ -54,11 +54,12 @@ export const ReceiveInChatAndAccept: Story = {
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(await canvas.findByRole("link", { name: "Se forslaget og svar" }));
+    await userEvent.click(await canvas.findByRole("button", { name: "Jeg skal med" }));
 
-    expect(await canvas.findByText(/har foreslået det her til dig/)).toBeInTheDocument();
-    await userEvent.click(canvas.getByRole("button", { name: "Ja, jeg kommer" }));
-    expect(await canvas.findByRole("button", { name: "Afmeld" })).toBeInTheDocument();
+    expect(await canvas.findByText(/^Aftalt\. I ses/)).toBeInTheDocument();
+    expect(mockDb.rows("event_participants").map((p) => p.profile_id)).toEqual([mette.id, jesper.id]);
+    expect(mockDb.rows("messages")[1]).toMatchObject({ sender_id: jesper.id, receiver_id: mette.id });
+    expect(mockDb.rows("messages")[1].content).toMatch(/^Jeg skal med .*\n\/activities\/loeb-med-jesper#ja$/);
   },
 };
 

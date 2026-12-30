@@ -108,6 +108,11 @@ class Query implements PromiseLike<{ data: any; error: any }> {
     this.filters.push((r) => vals.includes(r[col]));
     return this;
   }
+  like(col: string, pattern: string) {
+    const text = pattern.replace(/^%|%$/g, "");
+    this.filters.push((r) => String(r[col] ?? "").includes(text));
+    return this;
+  }
   or() {
     return this;
   }

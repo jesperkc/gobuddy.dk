@@ -8,7 +8,7 @@ import { supabase } from "../../../src/lib/supabase";
 import { Avatar, AvatarFallback, AvatarImage } from "../../../src/components/ui/avatar";
 import type { Message, ChatThread } from "../../../src/lib/chat-types";
 import { isHighfiveContent, unsentText } from "@/lib/messages";
-import { parseProposal } from "@/lib/proposals";
+import { messageText } from "@/lib/proposals";
 
 function InboxPage({ user }: AuthedProps) {
   const [threads, setThreads] = useState<ChatThread[]>([]);
@@ -151,7 +151,7 @@ function InboxPage({ user }: AuthedProps) {
                             thread.last_message.sender_id === user?.id,
                             thread.buddy_name,
                           )
-                        : `${thread.last_message.sender_id === user?.id ? "Dig: " : ""}${parseProposal(thread.last_message.content)?.text ?? thread.last_message.content}`}
+                        : `${thread.last_message.sender_id === user?.id ? "Dig: " : ""}${messageText(thread.last_message.content)}`}
                     </p>
                   </div>
                   {unread && (

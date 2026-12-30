@@ -104,8 +104,10 @@ function DiscoverPage({ user, profile }: AuthedProps) {
               longitude:approx_longitude,
               avatar_url,
               created_at,
+              bio,
               user_interests (
                 interest_id,
+                description,
                 is_non_interest,
                 interests (
                   interest_da,

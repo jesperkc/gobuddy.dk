@@ -452,11 +452,14 @@
   }
 }
 
-/* Consistent focus-visible ring */
+/* Keyboard mark: a thick ink ring with a gap, so it also shows around ink buttons.
+   Inside .on-dark (ink and colour fields) it is off-white. */
 @layer base {
   :focus-visible {
-    outline: 2px solid var(--brand-blue);
-    outline-offset: 2px;
-    border-radius: 4px;
+    outline: 3px solid var(--focus-ring, #111313);
+    outline-offset: 3px;
+  }
+  .on-dark {
+    --focus-ring: #f5ece3;
   }
 }

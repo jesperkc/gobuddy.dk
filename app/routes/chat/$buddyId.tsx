@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState, useRef, useCallback } from "react";
+import { useEffect, useMemo, useState, useRef, useCallback } from "react";
 import { ArrowLeft, CalendarPlus } from "lucide-react";
 import { DefaultLayout } from "../../../src/components/AppShell";
 import { ProtectedRoute, type AuthedProps } from "../../../src/components/ProtectedRoute";
@@ -8,7 +8,7 @@ import { Button } from "../../../src/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "../../../src/components/ui/avatar";
 import { Input } from "@/components/ui/input";
 import type { Message } from "../../../src/lib/chat-types";
-import { parseProposal } from "@/lib/proposals";
+import { messageText, parseProposal, proposalAnswers } from "@/lib/proposals";
 import { ProposalMessage } from "@/components/ProposalMessage";
 import { ProposalDialog } from "@/components/ProposalDialog";
 import { requireVerifiedEmail } from "@/store/emailVerification";
@@ -31,6 +31,7 @@ function ChatPage({ user }: AuthedProps) {
   const [proposalOpen, setProposalOpen] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const answers = useMemo(() => proposalAnswers(messages), [messages]);
 
   const scrollToBottom = useCallback(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -252,7 +253,14 @@ function ChatPage({ user }: AuthedProps) {
             const bubble = msg.unsent_at ? (
               <UnsentMessage kind={isHighfive ? "highfive" : "message"} isMe={isMe} buddyName={buddyName} size="lg" />
             ) : proposal ? (
-              <ProposalMessage text={proposal.text} slug={proposal.slug} isMe={isMe} time={time} />
+              <ProposalMessage
+                {...proposal}
+                isMe={isMe}
+                time={time}
+                buddy={{ id: buddyId, name: buddyName }}
+                answer={answers[proposal.slug]}
+                onLoaded={scrollToBottom}
+              />
             ) : emojiCount > 0 ? (
               <EmojiMessage content={msg.content} count={emojiCount} isMe={isMe} time={time} size="lg" />
             ) : (
@@ -261,7 +269,7 @@ function ChatPage({ user }: AuthedProps) {
                   isMe ? "bg-ink text-white" : "border border-[#B9BBB9] text-ink"
                 }`}
               >
-                <p className="whitespace-pre-wrap break-words">{msg.content}</p>
+                <p className="whitespace-pre-wrap break-words">{messageText(msg.content)}</p>
                 <p className={`text-xs mt-1 ${isMe ? "text-white/80" : "text-ink-muted"}`}>{time}</p>
               </div>
             );

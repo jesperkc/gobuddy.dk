@@ -97,13 +97,13 @@ const EVENT_SELECT = `
   ),
   event_participants (
     profile_id,
-    profiles (profile_id, first_name, slug)
+    profiles (profile_id, first_name, slug, avatar_url)
   )
 `;
 
 /** The single-event page also shows photos and what people have in common. */
 const EVENT_DETAIL_SELECT = EVENT_SELECT.replace(
-  "profiles (profile_id, first_name, slug)",
+  "profiles (profile_id, first_name, slug, avatar_url)",
   "profiles (profile_id, first_name, slug, avatar_url, user_interests (interest_id, is_non_interest))",
 );
 

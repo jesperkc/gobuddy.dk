@@ -89,7 +89,7 @@ export function MeetupGrid({
   showParent?: boolean;
 }) {
   return (
-    <div className="grid gap-4 sm:grid-cols-2">
+    <div>
       {events.map((event, i) => (
         <EventCard
           key={event.event_id}

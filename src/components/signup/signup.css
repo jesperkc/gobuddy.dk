@@ -48,7 +48,7 @@
   opacity: 0.35;
 }
 .su :focus-visible {
-  outline: 2px solid currentColor;
+  outline: 2px solid var(--su-fg);
   outline-offset: 3px;
   border-radius: 0;
 }

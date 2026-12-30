@@ -81,7 +81,7 @@ export const SendProposal: Story = {
 export const ReceivedProposal: Story = {
   render: () => (
     <Shell>
-      <ProposalMessage text={"Skal vi løbe en tur lørdag 15. november kl. 10:00?\n📍 Søerne – ved Dronning Louises Bro"} slug="loeb-med-jesper" isMe={false} time="14:02" />
+      <ProposalMessage text={"Skal vi løbe en tur lørdag 15. november kl. 10:00?\n📍 Søerne – ved Dronning Louises Bro"} slug="loeb-med-jesper" isMe={false} time="14:02" buddy={{ id: mette.id, name: "Mette" }} />
     </Shell>
   ),
   play: async ({ canvasElement }) => {
@@ -94,7 +94,7 @@ export const ReceivedProposal: Story = {
 export const SentProposal: Story = {
   render: () => (
     <Shell>
-      <ProposalMessage text={"Skal vi løbe en tur lørdag 15. november kl. 10:00?\n📍 Søerne – ved Dronning Louises Bro"} slug="loeb-med-jesper" isMe time="14:02" />
+      <ProposalMessage text={"Skal vi løbe en tur lørdag 15. november kl. 10:00?\n📍 Søerne – ved Dronning Louises Bro"} slug="loeb-med-jesper" isMe time="14:02" buddy={{ id: mette.id, name: "Mette" }} />
     </Shell>
   ),
 };
