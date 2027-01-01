@@ -26,7 +26,7 @@ const BUILT_IN: Record<string, string> = {
 };
 
 export function env(name: string): string {
-  const v = Deno.env.get(name) ?? Deno.env.get(BUILT_IN[name] ?? "");
+  const v = Deno.env.get(name) ?? (BUILT_IN[name] ? Deno.env.get(BUILT_IN[name]) : undefined);
   if (!v) throw new Error(`Missing env var: ${name}`);
   return v;
 }
