@@ -19,14 +19,9 @@
 // Deploy: supabase functions deploy generate-relations
 
 import { createClient, type SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.39.7";
+import { env } from "../_shared/admin-auth.ts";
 
 // ── Env (read lazily so missing secrets yield a clear 500, not a boot failure) ─
-
-function env(name: string): string {
-  const v = Deno.env.get(name);
-  if (!v) throw new Error(`Missing env var: ${name}`);
-  return v;
-}
 
 const SCORE_MIN = 0.3;
 const CLAUDE_MODEL = "claude-sonnet-5-6";
