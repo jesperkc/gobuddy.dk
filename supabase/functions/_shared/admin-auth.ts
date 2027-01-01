@@ -18,8 +18,15 @@ export const json = (status: number, body: unknown): Response =>
     headers: { ...corsHeaders, "Content-Type": "application/json" },
   });
 
+// Our own key names fall back to the ones Supabase sets in every project, so a
+// new project (gobuddy-dev) works without copying keys into its secrets.
+const BUILT_IN: Record<string, string> = {
+  SB_PUBLISHABLE_KEY: "SUPABASE_ANON_KEY",
+  SB_SECRET_KEY: "SUPABASE_SERVICE_ROLE_KEY",
+};
+
 export function env(name: string): string {
-  const v = Deno.env.get(name);
+  const v = Deno.env.get(name) ?? Deno.env.get(BUILT_IN[name] ?? "");
   if (!v) throw new Error(`Missing env var: ${name}`);
   return v;
 }

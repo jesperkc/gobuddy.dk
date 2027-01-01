@@ -66,6 +66,8 @@ Validation, matching `factory/checks.sh`: `npm run build` plus `npx eslint <chan
 
 **Maps:** Leaflet/React-Leaflet for location display. Geoapify for geocoding (`src/lib/geoapify.ts`, key `VITE_GEOAPIFY_API_KEY`; show `GeoapifyCredit` next to results).
 
+**Dev database:** `npm run dev` and Netlify previews use the Supabase project `gobuddy-dev` (`gziifhlecgatnpqwsdiz`, set in `.env.development` and `netlify.toml`); only production uses the live one. Apply each new migration to dev when you write it, and to live at merge time. `supabase/dev/` holds the schema and bot-profile seed it was built from.
+
 **Database types:** Auto-generated from Supabase schema into `database.types.ts`. Regenerate with `npm run types`.
 
 <!-- claude-reflect: learned rules (saved from the band; edit freely) -->

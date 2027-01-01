@@ -17,3 +17,13 @@
 # the Supabase secret CLAUDE_KEY; any VITE_ variable ends up in the browser bundle.
 [build.environment]
   SECRETS_SCAN_OMIT_KEYS = "VITE_APP_URL,VITE_SUPABASE_URL,VITE_SUPABASE_PUBLISHABLE_KEY,VITE_STRAVA_CLIENT_ID,VITE_SENTRY_DSN,VITE_GEOAPIFY_API_KEY"
+
+# Pull request previews and branch deploys use the dev database (gobuddy-dev), so
+# test data stays off gobuddy.dk. Production takes its values from the Netlify UI.
+[context.deploy-preview.environment]
+  VITE_SUPABASE_URL = "https://gziifhlecgatnpqwsdiz.supabase.co"
+  VITE_SUPABASE_PUBLISHABLE_KEY = "sb_publishable_lFTKKUXtwLqUDxGxmX8ihg_M2KNVFH9"
+
+[context.branch-deploy.environment]
+  VITE_SUPABASE_URL = "https://gziifhlecgatnpqwsdiz.supabase.co"
+  VITE_SUPABASE_PUBLISHABLE_KEY = "sb_publishable_lFTKKUXtwLqUDxGxmX8ihg_M2KNVFH9"
